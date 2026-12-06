@@ -8,7 +8,7 @@ from dhatupatha import find_dhatus
 
 
 @dataclass(frozen=True)
-class Step:
+class ExampleStep:
     sutra: str
     form: str
     reason: str
@@ -22,7 +22,7 @@ def dhatupatha(entry):
 
 
 def bhuvadayo_dhatavah(root):
-    return Step("1.3.1", root, "Assign धातु to Dhātupāṭha entry 02.0040 (गतौ).")
+    return ExampleStep("1.3.1", root, "Assign धातु to Dhātupāṭha entry 02.0040 (गतौ).")
 
 
 def halantyam(upadesha):
@@ -35,7 +35,7 @@ def tasya_lopah(upadesha, marker):
 
 
 def upasargah_kriyayoge(prefix, root):
-    return Step(
+    return ExampleStep(
         "1.4.59",
         f"{prefix} | {root}",
         "अनु is in प्रादिगण and qualifies as an उपसर्ग in connection with this action.",
@@ -43,7 +43,9 @@ def upasargah_kriyayoge(prefix, root):
 
 
 def te_prag_dhatoh(prefix, root):
-    return Step("1.4.80", f"{prefix} + {root}", "Place the उपसर्ग before the धातु.")
+    return ExampleStep(
+        "1.4.80", f"{prefix} + {root}", "Place the उपसर्ग before the धातु."
+    )
 
 
 def er_ac(root, sense):
@@ -78,7 +80,7 @@ def echo_yavayavah(vowel, following):
 
 def krt_taddhita_samasas_ca(form, *, krt):
     if krt:
-        return Step(
+        return ExampleStep(
             "1.2.46", form, "Designate the completed कृत् derivative as प्रातिपदिक."
         )
     raise ValueError("No supported basis for प्रातिपदिक designation.")
@@ -92,9 +94,9 @@ def derive(prefix, root_input, sense, suffix=None):
 
     steps = [bhuvadayo_dhatavah(root)]
     marker = halantyam(root)
-    steps.append(Step("1.3.3", root, f"Mark {marker} as इत् in the धातु."))
+    steps.append(ExampleStep("1.3.3", root, f"Mark {marker} as इत् in the धातु."))
     root = tasya_lopah(root, marker)
-    steps.append(Step("1.3.9", root, f"Hide {marker} from the visible form."))
+    steps.append(ExampleStep("1.3.9", root, f"Hide {marker} from the visible form."))
     steps.extend((upasargah_kriyayoge(prefix, root), te_prag_dhatoh(prefix, root)))
 
     if er_ac(root, sense):
@@ -113,32 +115,34 @@ def derive(prefix, root_input, sense, suffix=None):
     stem = f"{prefix} + {root}"
     form = f"{stem} + {suffix}"
     action = "Validate the supplied अच्." if supplied else "Select अच्."
-    steps.append(Step(licensing_rule, form, f"{action} {reason}"))
-    steps.append(Step("3.1.1, 3.1.2", form, "अच् is a प्रत्यय placed after the धातु."))
+    steps.append(ExampleStep(licensing_rule, form, f"{action} {reason}"))
     steps.append(
-        Step("3.1.91, 3.1.93", form, "अच् is a कृत् प्रत्यय in the scope of धातोः.")
+        ExampleStep("3.1.1, 3.1.2", form, "अच् is a प्रत्यय placed after the धातु.")
+    )
+    steps.append(
+        ExampleStep("3.1.91, 3.1.93", form, "अच् is a कृत् प्रत्यय in the scope of धातोः.")
     )
     marker = halantyam(suffix)
-    steps.append(Step("1.3.3", form, f"Mark {marker} as इत् in the प्रत्यय."))
+    steps.append(ExampleStep("1.3.3", form, f"Mark {marker} as इत् in the प्रत्यय."))
     suffix_surface = tasya_lopah(suffix, marker)
     form = f"{stem} + {suffix_surface}"
-    steps.append(Step("1.3.9", form, f"Hide {marker} from the visible form."))
+    steps.append(ExampleStep("1.3.9", form, f"Hide {marker} from the visible form."))
     ardhadhatuka = ardhadhatukam_shesah(
         is_dhatu_suffix=True, is_tin=False, is_shit=marker == "श्"
     )
     steps.append(
-        Step(
+        ExampleStep(
             "3.4.114",
             form,
             "अच् is a धातु suffix outside the तिङ् and शित् classes, so it is आर्धधातुक.",
         )
     )
-    steps.append(Step("1.4.13", form, "इ is the अङ्ग for this suffix."))
+    steps.append(ExampleStep("1.4.13", form, "इ is the अङ्ग for this suffix."))
 
     guna = sarvadhatukardhadhatukayoh(root, ardhadhatuka=ardhadhatuka)
     if guna and iko_yan_aci("उ", root):
         steps.append(
-            Step(
+            ExampleStep(
                 "परिभाषा 50",
                 form,
                 "अन्तरङ्गत्वम् gives root–suffix गुण priority over 6.1.77 at अनु | इ.",
@@ -146,14 +150,14 @@ def derive(prefix, root_input, sense, suffix=None):
         )
     if guna and iko_yan_aci(root, suffix_surface):
         steps.append(
-            Step(
+            ExampleStep(
                 "1.4.2",
                 form,
                 "At इ | अ, 7.3.84 and 6.1.77 both replace इ. विप्रतिषेधम् selects the later rule, 7.3.84.",
             )
         )
     steps.append(
-        Step(
+        ExampleStep(
             "7.3.84",
             f"{prefix} + {guna} + {suffix_surface}",
             "Replace इ with its गुण, ए.",
@@ -163,7 +167,7 @@ def derive(prefix, root_input, sense, suffix=None):
     # Render the newly adjacent न् and व् as a Devanagari consonant cluster.
     prefix_parts = "अन्" + iko_yan_aci("उ", guna)
     steps.append(
-        Step(
+        ExampleStep(
             "6.1.77",
             f"{prefix_parts} + {guna} + {suffix_surface}",
             "Replace the final उ of अनु with व् before ए.",
@@ -171,7 +175,7 @@ def derive(prefix, root_input, sense, suffix=None):
     )
     root_parts = echo_yavayavah(guna, suffix_surface)
     steps.append(
-        Step(
+        ExampleStep(
             "6.1.78",
             f"{prefix_parts} + {root_parts} + {suffix_surface}",
             "Replace ए with अय् before अ. The two sandhi operations can also run in reverse order here.",
