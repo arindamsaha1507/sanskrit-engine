@@ -16,6 +16,26 @@ class UpasargaSense:
 
 
 @dataclass(frozen=True, slots=True)
+class SvaraReference:
+    source_index: str
+    aupadeshika: str
+    source_url: str
+
+
+# Manually checked against the root, meaning, and gaṇa in both editions.
+SVARA_REFERENCES = {
+    "02.0040": SvaraReference(
+        source_index="२.४०",
+        aupadeshika="इ॒ण्",
+        source_url=(
+            "https://sanskritdocuments.org/doc_z_misc_major_works/"
+            "dhatupatha_index_svara.html"
+        ),
+    ),
+}
+
+
+@dataclass(frozen=True, slots=True)
 class Dhatu:
     source_id: str
     base_index: str
@@ -30,6 +50,7 @@ class Dhatu:
     meaning_hindi: str
     tags: tuple[str, ...]
     upasargas: tuple[UpasargaSense, ...]
+    svara_reference: SvaraReference | None = None
 
 
 @cache
@@ -50,6 +71,7 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
             artha=row["artha"],
             meaning_english=row["artha_english"],
             meaning_hindi=row["artha_hindi"],
+            svara_reference=SVARA_REFERENCES.get(row["baseindex"]),
             tags=tuple(tag for tag in row["tags"].split(",") if tag),
             upasargas=tuple(
                 UpasargaSense(item["name"], item["artha_hindi"])

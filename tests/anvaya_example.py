@@ -243,6 +243,12 @@ def main():
             print(f"\n{sense} · {steps[-1].form}")
             if not args.concise:
                 print(f"Input {roots[0]} → Dhātupāṭha 02.0040 {dhatupatha(roots[0])}")
+                reference = find_dhatus("02.0040")[0].svara_reference
+                if reference is not None:
+                    print(
+                        f"Svara reference (Sanskrit Documents {reference.source_index}): "
+                        f"{reference.aupadeshika}"
+                    )
             for step in steps:
                 detail = f"  {step.reason}" if not args.concise else ""
                 print(f"{step.sutra:>16}  {step.form}{detail}")
