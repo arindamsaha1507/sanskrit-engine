@@ -17,14 +17,20 @@ class Sutra(ABC):
     def sutra_id(self) -> str:
         return f"{self.chapter}.{self.quarter}.{self.number}"
 
-    def apply(
-        self, state: DerivationState, targets: tuple[ElementRef, ...]
-    ) -> Step | None:
-        """Try this rule at the given targets and explain the resulting step."""
-        after = self.transform(state, targets)
-        if after is None:
-            return None
-        return self.record(state, after, targets)
+    def apply(self, state: DerivationState) -> tuple[Step, ...]:
+        """Propose each application independently against the supplied state."""
+        steps = []
+        for targets in self.find_targets(state):
+            after = self.transform(state, targets)
+            if after is not None:
+                steps.append(self.record(state, after, targets))
+        return tuple(steps)
+
+    @abstractmethod
+    def find_targets(
+        self, state: DerivationState
+    ) -> tuple[tuple[ElementRef, ...], ...]:
+        """Discover the target groupings for candidate applications."""
 
     @abstractmethod
     def transform(
@@ -65,6 +71,11 @@ class SourceSutra(Sutra):
 
     explanation: str
     source: str
+
+    def find_targets(
+        self, state: DerivationState
+    ) -> tuple[tuple[ElementRef, ...], ...]:
+        return ()
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]

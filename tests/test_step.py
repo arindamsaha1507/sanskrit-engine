@@ -13,6 +13,7 @@ from step import (
     Varna,
     VarnaGroup,
 )
+from sutras import SUTRAS
 
 
 class StepTest(TestCase):
@@ -30,7 +31,10 @@ class StepTest(TestCase):
                 Varna(nasal_u, "उ", nasalized=True),
             ),
             groups=(anu, su, pada),
-            designations=(Designation(anu_ref, "अव्यय", "1.1.37"),),
+            designations=(
+                Designation(anu_ref, "अव्यय", "1.1.37"),
+                Designation(su_ref, "उपदेश", "0.0.0"),
+            ),
             attachments=(Attachment(anu_ref, su_ref),),
         )
         designated = replace(
@@ -39,11 +43,9 @@ class StepTest(TestCase):
             + (Designation(pada_ref, "पद", "1.4.14"),),
         )
         pada_step = Step("1.4.14", attached, designated, (pada_ref,), "सुप्-ending group")
-        marked = replace(
-            designated,
-            designations=designated.designations
-            + (Designation(nasal_u, "इत्", "1.3.2"),),
-        )
+        (it_step,) = SUTRAS["1.3.2"].apply(pada_step.after)
+        marked = it_step.after
+        self.assertEqual(it_step.targets, (nasal_u,))
         it_lopa = replace(
             marked,
             varnas=marked.varnas[:-1] + (replace(marked.varnas[-1], lupta=True),),

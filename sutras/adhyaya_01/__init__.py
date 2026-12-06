@@ -1,0 +1,1 @@
+"""Aṣṭādhyāyī, first adhyāya."""

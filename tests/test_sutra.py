@@ -4,47 +4,52 @@ from dataclasses import replace
 from unittest import TestCase
 
 from step import DerivationState, Designation, ElementRef, Varna, VarnaGroup
-from sutra import SourceSutra, Sutra
-
-
-class MarkExample(Sutra):
-    """A test rule with an explanation that depends on the targeted sound."""
-
-    chapter, quarter, number = 1, 3, 2
-    text = "उपदेशेऽजनुनासिक इत्"
-
-    def transform(
-        self, state: DerivationState, targets: tuple[ElementRef, ...]
-    ) -> DerivationState | None:
-        for varna in state.varnas:
-            if targets == (varna.ref,) and varna.nasalized:
-                fact = Designation(varna.ref, "इत्", self.sutra_id)
-                return replace(state, designations=state.designations + (fact,))
-        return None
-
-    def explain(
-        self,
-        before: DerivationState,
-        after: DerivationState,
-        targets: tuple[ElementRef, ...],
-    ) -> str:
-        sound = next(varna.sound for varna in before.varnas if varna.ref in targets)
-        return f"The nasalized {sound} receives इत्."
+from sutra import SourceSutra
+from sutras import SUTRAS
+from sutras.adhyaya_01.pada_03.sutra_002 import UpadesheAjanunasikaIt
 
 
 class SutraTest(TestCase):
     def test_rule_returns_a_contextual_step_or_no_application(self) -> None:
-        s, u = ElementRef(0), ElementRef(1)
-        state = DerivationState((Varna(s, "स्"), Varna(u, "उ", nasalized=True)))
-        rule = MarkExample()
+        s, u, aa, outside, plain, taught_group, other_group = map(ElementRef, range(7))
+        state = DerivationState(
+            (
+                Varna(s, "स्", nasalized=True),
+                Varna(u, "उ", nasalized=True),
+                Varna(aa, "आ", nasalized=True),
+                Varna(outside, "उ", nasalized=True),
+                Varna(plain, "इ"),
+            ),
+            groups=(
+                VarnaGroup(taught_group, (s, u, aa, plain), "सुँआँइ"),
+                VarnaGroup(other_group, (outside,), "उँ"),
+            ),
+            designations=(Designation(taught_group, "उपदेश", "0.0.0"),),
+        )
+        rule = SUTRAS["1.3.2"]
+        self.assertIsInstance(rule, UpadesheAjanunasikaIt)
+        self.assertEqual((rule.chapter, rule.quarter, rule.number), (1, 3, 2))
+        self.assertEqual(rule.text, "उपदेशेऽजनुनासिक इत्")
 
-        self.assertIsNone(rule.apply(state, (s,)))
-        step = rule.apply(state, (u,))
-        assert step is not None
-        self.assertEqual(step.sutra, "1.3.2")
-        self.assertEqual(step.targets, (u,))
-        self.assertEqual(step.reason, "The nasalized उ receives इत्.")
-        self.assertEqual(step.after.visible_varnas(), step.before.visible_varnas())
+        self.assertEqual(rule.apply(replace(state, designations=())), ())
+        steps = rule.apply(state)
+        self.assertEqual([step.targets for step in steps], [(u,), (aa,)])
+        for step, sound in zip(steps, ("उँ", "आँ"), strict=True):
+            self.assertEqual(step.sutra, "1.3.2")
+            self.assertIs(step.before, state)
+            self.assertIn("उपदेश सुँआँइ", step.reason)
+            self.assertIn(sound, step.reason)
+            self.assertNotIn(
+                step.targets,
+                [candidate.targets for candidate in rule.apply(step.after)],
+            )
+            self.assertEqual(step.after.visible_varnas(), state.visible_varnas())
+            (target,) = step.targets
+            self.assertEqual(
+                step.after.designations_for(target),
+                (Designation(target, "इत्", "1.3.2"),),
+            )
+            self.assertEqual(step.after.designations_for(outside), ())
 
     def test_source_fact_requires_explicit_recording(self) -> None:
         s, u, group = map(ElementRef, range(3))
@@ -56,7 +61,7 @@ class SutraTest(TestCase):
         source = SourceSutra("Introduce सुँ in its taught form.", "सिद्धान्तकौमुदी")
         step = source.record(before, after, (group,))
 
-        self.assertIsNone(source.apply(before, (group,)))
+        self.assertEqual(source.apply(before), ())
         self.assertEqual(step.sutra, "0.0.0")
         self.assertEqual(step.targets, (group,))
         self.assertIn("सिद्धान्तकौमुदी", step.reason)
