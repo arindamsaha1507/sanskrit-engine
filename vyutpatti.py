@@ -4,6 +4,8 @@ from argparse import ArgumentParser
 from dataclasses import dataclass
 from unicodedata import normalize
 
+from dhatupatha import find_dhatus
+
 
 @dataclass(frozen=True)
 class Step:
@@ -15,7 +17,7 @@ class Step:
 def dhatupatha(entry):
     """Resolve input spellings to Ashtadhyayi.com's Dhātupāṭha 02.0040."""
     if normalize("NFC", entry) in {"इण्", "इणँ", "02.0040", "०२.००४०"}:
-        return "इण्"
+        return find_dhatus("02.0040")[0].aupadeshika
     raise ValueError(f"Dhātupāṭha entry outside current coverage: {entry}")
 
 
