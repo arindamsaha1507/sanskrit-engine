@@ -1,7 +1,13 @@
 """State and trace records for a grammatical derivation."""
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 from enum import Enum
+
+from akshara.varnakaarya import get_vinyaasa  # type: ignore[import-not-found, import-untyped]
+
+_SVARA_MARKS = "॒॑᳚᳛"
+_VARNA_ANNOTATIONS = re.compile(f"([{_SVARA_MARKS}ँ३]+)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +32,39 @@ class Varna:
     svara: str | None = None
     nasalized: bool = False
     lupta: bool = False
+
+
+def _parse_varnas(form: str, first_id: int) -> tuple[Varna, ...]:
+    """Use Akshara to split the spelling, then attach its written annotations."""
+    varnas: list[Varna] = []
+    for index, part in enumerate(_VARNA_ANNOTATIONS.split(form)):
+        if not part:
+            continue
+        if index % 2 == 0:
+            try:
+                sounds = get_vinyaasa(part)
+            except AssertionError as error:
+                raise ValueError(f"Cannot split form {form!r}: {error}") from error
+            for sound in sounds:
+                # Avagraha marks a written boundary, rather than a varṇa.
+                if sound == "ऽ":
+                    continue
+                if not (sound[0].isalpha() or sound in {"ं", "ः"}):
+                    raise ValueError(f"Expected a वर्ण in {form!r}, got {sound!r}.")
+                varnas.append(Varna(ElementRef(first_id + len(varnas)), sound))
+            continue
+
+        if not varnas:
+            raise ValueError(f"Annotation without a preceding varṇa in {form!r}.")
+        last = varnas[-1]
+        svara = "".join(mark for mark in part if mark in _SVARA_MARKS)
+        varnas[-1] = replace(
+            last,
+            sound=last.sound + ("३" if "३" in part else ""),
+            svara=svara or last.svara,
+            nasalized="ँ" in part or last.nasalized,
+        )
+    return tuple(varnas)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +94,27 @@ class DerivationState:
     groups: tuple[VarnaGroup, ...] = ()
     designations: tuple[Designation, ...] = ()
     attachments: tuple[Attachment, ...] = ()
+
+    @classmethod
+    def from_forms(cls, *forms: str) -> "DerivationState":
+        """Build one group of ordered वर्णs per supplied Devanagari form."""
+        varnas: list[Varna] = []
+        spans = []
+        for form in forms:
+            if not form or any(ch.isspace() for ch in form):
+                raise ValueError(f"Expected one Devanagari form, got {form!r}.")
+            members = _parse_varnas(form, len(varnas))
+            if not members:
+                raise ValueError(f"No वर्णs in form {form!r}.")
+            spans.append(tuple(varna.ref for varna in members))
+            varnas.extend(members)
+        groups = tuple(
+            VarnaGroup(ElementRef(group_id), members, form)
+            for group_id, (form, members) in enumerate(
+                zip(forms, spans, strict=True), start=len(varnas)
+            )
+        )
+        return cls(tuple(varnas), groups)
 
     def visible_varnas(self, group: VarnaGroup | None = None) -> tuple[Varna, ...]:
         """Project the visible sequence, optionally within a particular group."""

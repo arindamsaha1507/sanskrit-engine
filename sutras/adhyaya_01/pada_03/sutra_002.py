@@ -34,7 +34,7 @@ class UpadesheAjanunasikaIt(Sutra):
             for varna in state.visible_varnas()
             if varna.ref in taught_members
             and varna.nasalized
-            and varna.sound in _VOWELS
+            and varna.sound.removesuffix("३") in _VOWELS
             and varna.ref not in existing_it
         )
 
@@ -58,7 +58,10 @@ class UpadesheAjanunasikaIt(Sutra):
         group = next(
             group for group in self._taught_groups(before) if target in group.members
         )
-        return f"उपदेश {group.original_form} contains the nasalized vowel {varna.sound}ँ, which receives इत्."
+        vowel = varna.sound.removesuffix("३") + "ँ"
+        if varna.sound.endswith("३"):
+            vowel += "३"
+        return f"उपदेश {group.original_form} contains the nasalized vowel {vowel}, which receives इत्."
 
     @staticmethod
     def _taught_groups(state: DerivationState) -> tuple[VarnaGroup, ...]:
