@@ -1,0 +1,196 @@
+# Each input is a plain spelling, a Dhātupāṭha ID, or a sourced प्रत्यय.
+# Targets use zero-based input group and वर्ण positions. Omit positions for the whole group.
+# expected_steps are in trace order. expected_blocks may be omitted if no block is expected.
+- name: एधँ · root and nasalized marker
+  initial_forms:
+    - dhatu: "01.0002"
+  expected_steps:
+    - rule: 1.3.1
+      target:
+        group: 0
+      designation: धातु
+    - rule: 1.3.2
+      target:
+        group: 0
+        positions:
+          - 2
+      designation: इत्
+  visible_varnas:
+    - ए
+    - ध्
+    - अँ
+- name: डुपचँष् · three independent markers after धातु-संज्ञा
+  initial_forms:
+    - dhatu: "01.1151"
+  expected_steps:
+    - rule: 1.3.1
+      target:
+        group: 0
+      designation: धातु
+    - rule: 1.3.2
+      target:
+        group: 0
+        positions:
+          - 5
+      designation: इत्
+    - rule: 1.3.3
+      target:
+        group: 0
+        positions:
+          - 6
+      designation: इत्
+    - rule: 1.3.5
+      target:
+        group: 0
+        positions:
+          - 0
+          - 1
+      designation: इत्
+  visible_varnas:
+    - ड्
+    - उ
+    - प्
+    - अ
+    - च्
+    - अँ
+    - ष्
+- name: जस् · initial ज् marked and final स् protected
+  initial_forms:
+    - pratyaya: जस्
+      introduced_by: 4.1.2
+      vibhakti: true
+      taddhita: false
+  expected_steps:
+    - rule: 1.3.7
+      target:
+        group: 0
+        positions:
+          - 0
+      designation: इत्
+  visible_varnas:
+    - ज्
+    - अ
+    - स्
+  expected_blocks:
+    - blocker: 1.3.4
+      rule: 1.3.3
+      target:
+        group: 0
+        positions:
+          - 2
+- name: दृशिँर् · one marker and two blocked applications
+  initial_forms:
+    - dhatu: "01.1143"
+  expected_steps:
+    - rule: 1.3.1
+      target:
+        group: 0
+      designation: धातु
+    - rule: varttika.ir-it
+      target:
+        group: 0
+        positions:
+          - 3
+          - 4
+      designation: इत्
+  visible_varnas:
+    - द्
+    - ऋ
+    - श्
+    - इँ
+    - र्
+  expected_blocks:
+    - blocker: varttika.ir-it
+      rule: 1.3.2
+      target:
+        group: 0
+        positions:
+          - 3
+    - blocker: varttika.ir-it
+      rule: 1.3.3
+      target:
+        group: 0
+        positions:
+          - 4
+- name: अत् · confirmed exception to 1.3.4
+  initial_forms:
+    - pratyaya: अत्
+      introduced_by: 5.3.12
+      vibhakti: true
+      taddhita: true
+  expected_steps:
+    - rule: 1.3.3
+      target:
+        group: 0
+        positions:
+          - 1
+      designation: इत्
+  visible_varnas:
+    - अ
+    - त्
+- name: ष्वुन् · independent initial and final marks
+  initial_forms:
+    - pratyaya: ष्वुन्
+      introduced_by: 3.1.145
+      vibhakti: false
+      taddhita: false
+  expected_steps:
+    - rule: 1.3.3
+      target:
+        group: 0
+        positions:
+          - 3
+      designation: इत्
+    - rule: 1.3.6
+      target:
+        group: 0
+        positions:
+          - 0
+      designation: इत्
+  visible_varnas:
+    - ष्
+    - व्
+    - उ
+    - न्
+- name: क्त and लच् · non-तद्धित distinction
+  initial_forms:
+    - pratyaya: क्त
+      introduced_by: 3.2.102
+      vibhakti: false
+      taddhita: false
+    - pratyaya: लच्
+      introduced_by: 5.2.96
+      vibhakti: false
+      taddhita: true
+  expected_steps:
+    - rule: 1.3.3
+      target:
+        group: 1
+        positions:
+          - 2
+      designation: इत्
+    - rule: 1.3.8
+      target:
+        group: 0
+        positions:
+          - 0
+      designation: इत्
+  visible_varnas:
+    - क्
+    - त्
+    - अ
+    - ल्
+    - अ
+    - च्
+- name: अग्निचित् · plain spelling has no उपदेश
+  initial_forms:
+    - अग्निचित्
+  expected_steps: []
+  visible_varnas:
+    - अ
+    - ग्
+    - न्
+    - इ
+    - च्
+    - इ
+    - त्

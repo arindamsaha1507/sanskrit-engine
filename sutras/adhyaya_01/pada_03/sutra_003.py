@@ -20,21 +20,20 @@ class Halantyam(EdgeItSutra):
     initial = False
     required_designations = ()
 
+    def blocked_refs(self, state: DerivationState) -> set[ElementRef]:
+        return {final for _, final in ir_endings(state)} | {
+            targets[0] for targets in NaVibhaktauTusmah().find_targets(state)
+        }
+
     def accepts(self, state: DerivationState, group: VarnaGroup, varna: Varna) -> bool:
         if varna.sound not in _HAL:
             return False
-        if varna.sound == "र्" and any(
-            final == varna.ref for _, final in ir_endings(state)
-        ):
-            return False
-        protection = NaVibhaktauTusmah()
-        if protection.accepts(state, group, varna):
-            return False
         if varna.sound in TUSMAH and group.pratyaya is not None:
-            # An unclassified affix could be a विभक्ति. Wait for evidence.
+            # Eligibility is conditional when the affix classification is unknown.
             return (
-                group.pratyaya.vibhakti is False
-                or protection.exception_source(group) is not None
+                group.pratyaya.vibhakti is not None
+                or NaVibhaktauTusmah().accepts(state, group, varna)
+                or NaVibhaktauTusmah.exception_source(group) is not None
             )
         return True
 

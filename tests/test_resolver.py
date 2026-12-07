@@ -1,0 +1,170 @@
+"""Run the declarative cases and check that unknown precedence halts safely."""
+
+from dataclasses import replace
+from unittest import TestCase
+
+from dhatupatha import Dhatu, find_dhatus
+from pratyaya import Pratyaya
+from resolver import StopReason, derive
+from step import DerivationState, Designation, ElementRef
+from sutra import Sutra
+from tests.derivation_cases import RootInput, Target, load_cases
+
+
+def _refs(state: DerivationState, target: Target) -> tuple[ElementRef, ...]:
+    group = state.groups[target.group]
+    if not target.positions:
+        return (group.ref,)
+    return tuple(group.members[index] for index in target.positions)
+
+
+class _Rewrite(Sutra):
+    """A test operation that reads one occurrence and replaces another."""
+
+    chapter = quarter = number = 0
+    text = "Test rewrite"
+
+    def __init__(self, rule: str, target: int, reads: int, new_sound: str) -> None:
+        self.rule = rule
+        self.target = target
+        self.reads = reads
+        self.new_sound = new_sound
+
+    @property
+    def sutra_id(self) -> str:
+        return self.rule
+
+    def find_targets(
+        self, state: DerivationState
+    ) -> tuple[tuple[ElementRef, ...], ...]:
+        target = state.varnas[self.target]
+        if state.varnas[self.reads].sound == "अ" and target.sound != self.new_sound:
+            return ((target.ref,),)
+        return ()
+
+    def transform(
+        self, state: DerivationState, targets: tuple[ElementRef, ...]
+    ) -> DerivationState | None:
+        if targets not in self.find_targets(state):
+            return None
+        target = replace(state.varnas[self.target], sound=self.new_sound)
+        return replace(
+            state,
+            varnas=(
+                *state.varnas[: self.target],
+                target,
+                *state.varnas[self.target + 1 :],
+            ),
+        )
+
+    def explain(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> str:
+        return f"Replace the target with {self.new_sound}."
+
+
+class ResolverTest(TestCase):
+    def test_derivation_cases(self) -> None:
+        for case in load_cases():
+            with self.subTest(case=case.name):
+                inputs: list[str | Dhatu | Pratyaya] = []
+                for item in case.initial_forms:
+                    if isinstance(item, RootInput):
+                        (root,) = find_dhatus(item.dhatupatha_index)
+                        inputs.append(root)
+                    else:
+                        inputs.append(item)
+                initial = DerivationState.from_forms(*inputs)
+                result = derive(initial)
+                self.assertEqual(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(
+                    [(step.sutra, step.targets) for step in result.steps],
+                    [
+                        (item.rule, _refs(initial, item.target))
+                        for item in case.expected_steps
+                    ],
+                )
+                self.assertEqual(
+                    tuple(
+                        v.sound + ("ँ" if v.nasalized else "")
+                        for v in result.state.visible_varnas()
+                    ),
+                    case.visible_varnas,
+                )
+                blocks = set()
+                for round_ in result.rounds:
+                    for decision in round_.blocks:
+                        self.assertIn(decision.candidate, round_.candidates)
+                        self.assertIn(decision.blocker, round_.candidates)
+                        blocks.add(
+                            (
+                                decision.blocker.sutra,
+                                decision.candidate.sutra,
+                                decision.candidate.targets,
+                            )
+                        )
+                self.assertEqual(
+                    blocks,
+                    {
+                        (item.blocker, item.rule, _refs(initial, item.target))
+                        for item in case.expected_blocks
+                    },
+                )
+
+                expected_facts = set()
+                for expected in case.expected_steps:
+                    if expected.designation is None:
+                        continue
+                    refs = _refs(initial, expected.target)
+                    if len(refs) == 1:
+                        (bearer,) = refs
+                    else:
+                        (marker,) = (
+                            group
+                            for group in result.state.groups
+                            if group.members == refs
+                        )
+                        bearer = marker.ref
+                    expected_facts.add(
+                        Designation(bearer, expected.designation, expected.rule)
+                    )
+                self.assertEqual(
+                    set(result.state.designations) - set(initial.designations),
+                    expected_facts,
+                )
+                self.assertEqual(
+                    [step.before for step in result.steps],
+                    [initial, *(step.after for step in result.steps[:-1])]
+                    if result.steps
+                    else [],
+                )
+
+    def test_two_independent_group_assignments_can_allocate_in_either_order(
+        self,
+    ) -> None:
+        (pac,) = find_dhatus("01.1151")
+        (drsh,) = find_dhatus("01.1143")
+        state = DerivationState.from_forms(pac, drsh)
+        result = derive(state)
+        self.assertEqual(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(
+            {group.original_form for group in result.state.groups[len(state.groups) :]},
+            {"डु", "इँर्"},
+        )
+
+    def test_distinct_targets_can_conflict_when_a_condition_is_overwritten(
+        self,
+    ) -> None:
+        state = DerivationState.from_forms("अअ")
+        rules = (_Rewrite("test.a", 0, 0, "इ"), _Rewrite("test.b", 1, 0, "उ"))
+        result = derive(state, rules)
+        self.assertEqual(result.stop_reason, StopReason.UNRESOLVED)
+        self.assertEqual(result.state, state)
+        self.assertEqual(result.steps, ())
+        (conflict,) = result.rounds[0].conflicts
+        self.assertEqual(
+            {step.sutra for step in conflict.applications}, {"test.a", "test.b"}
+        )

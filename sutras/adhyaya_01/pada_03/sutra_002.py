@@ -23,8 +23,10 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
     chapter, quarter, number = 1, 3, 2
     text = "उपदेशेऽजनुनासिक इत्"
 
+    def blocked_refs(self, state: DerivationState) -> set[ElementRef]:
+        return {vowel for vowel, _ in ir_endings(state)}
+
     def candidates(self, state: DerivationState) -> Iterator[tuple[VarnaGroup, Varna]]:
-        blocked_vowels = {vowel for vowel, _ in ir_endings(state)}
         owner: dict[ElementRef, VarnaGroup] = {}
         for taught_group in upadesha_groups(state):
             for member in taught_group.members:
@@ -33,7 +35,6 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
             group = owner.get(varna.ref)
             if (
                 group is not None
-                and varna.ref not in blocked_vowels
                 and varna.nasalized
                 and varna.sound.removesuffix("३") in _VOWELS
             ):

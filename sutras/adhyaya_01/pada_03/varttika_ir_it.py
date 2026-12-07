@@ -45,6 +45,23 @@ class IrItSanjnaVachya(Sutra):
     def sutra_id(self) -> str:
         return "varttika.ir-it"
 
+    def propose(self, state: DerivationState) -> tuple[Step, ...]:
+        # Keep the two exclusions active after the compound marker is recorded.
+        assigned = {
+            fact.bearer
+            for fact in state.designations
+            if fact.name == "इत्" and fact.sutra == self.sutra_id
+        }
+        recorded = {group.members for group in state.groups if group.ref in assigned}
+        return (
+            *self.apply(state),
+            *(
+                self.record(state, state, refs)
+                for refs in ir_endings(state)
+                if refs in recorded
+            ),
+        )
+
     def find_targets(
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:

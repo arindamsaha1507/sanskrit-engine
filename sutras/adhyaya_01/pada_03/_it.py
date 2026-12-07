@@ -4,7 +4,7 @@ from abc import abstractmethod
 from collections.abc import Iterator
 from dataclasses import replace
 
-from step import DerivationState, Designation, ElementRef, Varna, VarnaGroup
+from step import DerivationState, Designation, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
 
 
@@ -58,6 +58,15 @@ class SingleVarnaItSutra(Sutra):
     def candidates(self, state: DerivationState) -> Iterator[tuple[VarnaGroup, Varna]]:
         """Find the taught context and वर्ण that satisfy this rule's conditions."""
 
+    def propose(self, state: DerivationState) -> tuple[Step, ...]:
+        return tuple(
+            self.record(state, self._mark(state, ref), (ref,))
+            for ref in self.matches(state)
+        )
+
+    def blocked_refs(self, state: DerivationState) -> set[ElementRef]:
+        return set()
+
     def matches(
         self, state: DerivationState
     ) -> dict[ElementRef, tuple[VarnaGroup, Varna]]:
@@ -71,14 +80,18 @@ class SingleVarnaItSutra(Sutra):
     def find_targets(
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:
-        return tuple((ref,) for ref in self.matches(state))
+        blocked = self.blocked_refs(state)
+        return tuple((ref,) for ref in self.matches(state) if ref not in blocked)
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]
     ) -> DerivationState | None:
-        if len(targets) != 1 or targets[0] not in self.matches(state):
+        if targets not in self.find_targets(state):
             return None
-        fact = Designation(targets[0], "इत्", self.sutra_id)
+        return self._mark(state, targets[0])
+
+    def _mark(self, state: DerivationState, ref: ElementRef) -> DerivationState:
+        fact = Designation(ref, "इत्", self.sutra_id)
         return replace(state, designations=state.designations + (fact,))
 
 

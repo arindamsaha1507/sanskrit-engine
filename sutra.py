@@ -27,6 +27,10 @@ class Sutra(ABC):
                 steps.append(self.record(state, after, targets))
         return tuple(steps)
 
+    def propose(self, state: DerivationState) -> tuple[Step, ...]:
+        """Expose prāpti to the resolver, including candidates a blocker may reject."""
+        return self.apply(state)
+
     @abstractmethod
     def find_targets(
         self, state: DerivationState

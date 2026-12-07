@@ -1,0 +1,209 @@
+"""Resolve explicit rule competition and advance one derivation step at a time."""
+
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from enum import Enum
+from itertools import combinations
+
+from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
+from sutra import Sutra
+from sutras import SUTRAS, VARTTIKAS
+
+
+class StopReason(Enum):
+    SETTLED = "settled"
+    UNRESOLVED = "unresolved"
+    CYCLE = "cycle"
+
+
+@dataclass(frozen=True, slots=True)
+class BlockDecision:
+    blocker: Step
+    candidate: Step
+
+
+@dataclass(frozen=True, slots=True)
+class Conflict:
+    applications: tuple[Step, ...]
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class ResolutionRound:
+    state: DerivationState
+    candidates: tuple[Step, ...]
+    blocks: tuple[BlockDecision, ...]
+    selected: Step | None = None
+    conflicts: tuple[Conflict, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class DerivationResult:
+    state: DerivationState
+    rounds: tuple[ResolutionRound, ...]
+    stop_reason: StopReason
+
+    @property
+    def steps(self) -> tuple[Step, ...]:
+        return tuple(round_.selected for round_ in self.rounds if round_.selected)
+
+
+def _key(step: Step) -> BlockedApplication:
+    return BlockedApplication(step.sutra, step.targets)
+
+
+def _blocks(step: Step) -> tuple[BlockedApplication, ...]:
+    if step.blocked_sutra is not None:
+        return (
+            BlockedApplication(step.blocked_sutra, step.targets),
+            *step.blocked_applications,
+        )
+    return step.blocked_applications
+
+
+def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:
+    return tuple(step for rule in rules for step in rule.propose(state))
+
+
+def _resolve_blocks(
+    candidates: tuple[Step, ...],
+) -> tuple[tuple[Step, ...], tuple[BlockDecision, ...], tuple[Conflict, ...]]:
+    remaining = {_key(step): step for step in candidates}
+    survivors: list[Step] = []
+    decisions: list[BlockDecision] = []
+    while remaining:
+        challenged = {target for step in remaining.values() for target in _blocks(step)}
+        unchallenged = [key for key in remaining if key not in challenged]
+        if not unchallenged:
+            return (
+                tuple(survivors),
+                tuple(decisions),
+                (
+                    Conflict(
+                        tuple(remaining.values()), "The documented blocks are circular."
+                    ),
+                ),
+            )
+
+        active = [remaining.pop(key) for key in unchallenged]
+        survivors.extend(active)
+        # A blocked candidate cannot exercise its own blocks.
+        blocked_now = set()
+        for blocker in active:
+            for target in _blocks(blocker):
+                if target in remaining:
+                    decisions.append(BlockDecision(blocker, remaining[target]))
+                    blocked_now.add(target)
+        for target in blocked_now:
+            remaining.pop(target)
+
+    return tuple(survivors), tuple(decisions), ()
+
+
+def _outcome_key(
+    state: DerivationState, original: DerivationState
+) -> tuple[object, ...]:
+    """Compare grammatical results independently of new subgroup IDs and fact order."""
+    original_refs = {group.ref for group in original.groups}
+    new_groups = {
+        group.ref: replace(group, ref=ElementRef(-1))
+        for group in state.groups
+        if group.ref not in original_refs
+    }
+
+    def canonical_ref(ref: ElementRef) -> ElementRef | VarnaGroup:
+        return new_groups[ref] if ref in new_groups else ref
+
+    return (
+        state.varnas,
+        tuple(group for group in state.groups if group.ref in original_refs),
+        frozenset(new_groups.values()),
+        frozenset(
+            (canonical_ref(fact.bearer), fact.name, fact.sutra)
+            for fact in state.designations
+        ),
+        frozenset(
+            (canonical_ref(link.base), canonical_ref(link.affix))
+            for link in state.attachments
+        ),
+    )
+
+
+def _unresolved_pairs(
+    state: DerivationState, choices: tuple[Step, ...], rules: tuple[Sutra, ...]
+) -> tuple[Conflict, ...]:
+    if len(choices) < 2:
+        return ()
+
+    following: dict[BlockedApplication, dict[BlockedApplication, Step]] = {}
+    for first in choices:
+        survivors, _, conflicts = _resolve_blocks(_candidates(first.after, rules))
+        following[_key(first)] = (
+            {}
+            if conflicts
+            else {_key(step): step for step in survivors if step.before != step.after}
+        )
+
+    unresolved = []
+    for first, second in combinations(choices, 2):
+        first_key, second_key = _key(first), _key(second)
+        then_second = following[first_key].get(second_key)
+        then_first = following[second_key].get(first_key)
+        if (
+            then_second is None
+            or then_first is None
+            or _outcome_key(then_second.after, state)
+            != _outcome_key(then_first.after, state)
+        ):
+            unresolved.append(
+                Conflict(
+                    (first, second),
+                    "The applications do not commute and no precedence is established.",
+                ),
+            )
+    return tuple(unresolved)
+
+
+def derive(
+    initial: DerivationState, rules: Iterable[Sutra] | None = None
+) -> DerivationResult:
+    """Resolve and re-evaluate until registered rules settle or a decision is needed."""
+    installed = (
+        (*SUTRAS.values(), *VARTTIKAS.values()) if rules is None else tuple(rules)
+    )
+    # Use textual order only to display applications whose independence was checked.
+    ordered = tuple(
+        sorted(
+            installed,
+            key=lambda rule: (
+                rule.chapter == 0,
+                rule.chapter,
+                rule.quarter,
+                rule.number,
+                rule.sutra_id,
+            ),
+        )
+    )
+    state = initial
+    rounds: list[ResolutionRound] = []
+    seen = set()
+    while state not in seen:
+        seen.add(state)
+        candidates = _candidates(state, ordered)
+        survivors, blocks, conflicts = _resolve_blocks(candidates)
+        choices = tuple(step for step in survivors if step.before != step.after)
+        conflicts = conflicts or _unresolved_pairs(state, choices, ordered)
+        if conflicts:
+            rounds.append(
+                ResolutionRound(state, candidates, blocks, conflicts=conflicts)
+            )
+            return DerivationResult(state, tuple(rounds), StopReason.UNRESOLVED)
+        if not choices:
+            rounds.append(ResolutionRound(state, candidates, blocks))
+            return DerivationResult(state, tuple(rounds), StopReason.SETTLED)
+
+        selected = choices[0]
+        rounds.append(ResolutionRound(state, candidates, blocks, selected))
+        state = selected.after
+
+    return DerivationResult(state, tuple(rounds), StopReason.CYCLE)
