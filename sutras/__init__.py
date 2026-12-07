@@ -9,6 +9,7 @@ from sutras.adhyaya_01.pada_03.sutra_005 import AdirNitudavah
 from sutras.adhyaya_01.pada_03.sutra_006 import ShahPratyayasya
 from sutras.adhyaya_01.pada_03.sutra_007 import Chutu
 from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
+from sutras.adhyaya_01.pada_03.sutra_009 import TasyaLopah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
 
 SUTRAS: dict[str, Sutra] = {
@@ -22,6 +23,7 @@ SUTRAS: dict[str, Sutra] = {
         ShahPratyayasya(),
         Chutu(),
         Lashakvataddhite(),
+        TasyaLopah(),
     )
 }
 

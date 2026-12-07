@@ -6,7 +6,7 @@ from unittest import TestCase
 from dhatupatha import Dhatu, find_dhatus
 from pratyaya import Pratyaya
 from resolver import StopReason, derive
-from step import DerivationState, Designation, ElementRef
+from step import DerivationState, Designation, ElementRef, LopaKind
 from sutra import Sutra
 from tests.derivation_cases import RootInput, Target, load_cases
 
@@ -15,7 +15,15 @@ def _refs(state: DerivationState, target: Target) -> tuple[ElementRef, ...]:
     group = state.groups[target.group]
     if not target.positions:
         return (group.ref,)
-    return tuple(group.members[index] for index in target.positions)
+    members = tuple(group.members[index] for index in target.positions)
+    if target.subgroup:
+        (subgroup,) = (
+            child
+            for child in state.groups
+            if child.ref != group.ref and child.members == members
+        )
+        return (subgroup.ref,)
+    return members
 
 
 class _Rewrite(Sutra):
@@ -80,13 +88,21 @@ class ResolverTest(TestCase):
                 initial = DerivationState.from_forms(*inputs)
                 result = derive(initial)
                 self.assertEqual(result.stop_reason, StopReason.SETTLED)
-                self.assertEqual(
-                    [(step.sutra, step.targets) for step in result.steps],
-                    [
-                        (item.rule, _refs(initial, item.target))
-                        for item in case.expected_steps
-                    ],
-                )
+                self.assertEqual(len(result.steps), len(case.expected_steps))
+                for step, expected in zip(
+                    result.steps, case.expected_steps, strict=True
+                ):
+                    self.assertEqual(
+                        (step.sutra, step.targets),
+                        (expected.rule, _refs(step.before, expected.target)),
+                    )
+                    if expected.target.subgroup and step.sutra == "1.3.9":
+                        (group,) = (
+                            g for g in step.after.groups if g.ref in step.targets
+                        )
+                        self.assertIs(group.elision, LopaKind.LOPA)
+                        self.assertEqual(step.after.visible_varnas(group), ())
+                        self.assertEqual(step.before.varnas, step.after.varnas)
                 self.assertEqual(
                     tuple(
                         v.sound + ("ँ" if v.nasalized else "")

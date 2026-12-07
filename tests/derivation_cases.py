@@ -16,10 +16,11 @@ class RootInput:
 
 @dataclass(frozen=True, slots=True)
 class Target:
-    """Zero-based input group and positions; an empty tuple means the whole group."""
+    """Identify an input group, its वर्णs, or a subgroup formed from those वर्णs."""
 
     group: int
     positions: tuple[int, ...] = ()
+    subgroup: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,7 +60,11 @@ def _initial_form(item: str | dict[str, Any]) -> RootInput | Pratyaya | str:
 
 
 def _target(item: dict[str, Any]) -> Target:
-    return Target(item["group"], tuple(item.get("positions", ())))
+    return Target(
+        item["group"],
+        tuple(item.get("positions", ())),
+        subgroup=item.get("subgroup", False),
+    )
 
 
 def load_cases(

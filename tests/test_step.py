@@ -40,10 +40,10 @@ class StepTest(TestCase):
         (it_step,) = SUTRAS["1.3.2"].apply(pada_step.after)
         marked = it_step.after
         self.assertEqual(it_step.targets, (nasal_u,))
-        it_lopa = replace(
-            marked,
-            varnas=marked.varnas[:-1] + (replace(marked.varnas[-1], lupta=True),),
-        )
+        (it_lopa_step,) = SUTRAS["1.3.9"].apply(marked)
+        self.assertEqual(it_lopa_step.targets, (nasal_u,))
+        self.assertEqual(it_lopa_step.supporting_sutras, ("1.3.2",))
+        it_lopa = it_lopa_step.after
         final = replace(it_lopa, groups=(anu, replace(su, elision=LopaKind.LUK), pada))
         luk_step = Step("2.4.82", it_lopa, final, (su.ref,), "Elide सुप् after अव्यय")
         pada_after_luk = Step(
