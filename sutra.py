@@ -12,6 +12,7 @@ class Sutra(ABC):
     quarter: ClassVar[int]
     number: ClassVar[int]
     text: ClassVar[str]
+    anitya: ClassVar[bool | None] = None
 
     @property
     def sutra_id(self) -> str:

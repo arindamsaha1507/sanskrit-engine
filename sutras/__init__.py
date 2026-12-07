@@ -3,7 +3,23 @@
 from sutra import Sutra
 from sutras.adhyaya_01.pada_03.sutra_001 import BhuvadayoDhatavah
 from sutras.adhyaya_01.pada_03.sutra_002 import UpadesheAjanunasikaIt
+from sutras.adhyaya_01.pada_03.sutra_003 import Halantyam
+from sutras.adhyaya_01.pada_03.sutra_004 import NaVibhaktauTusmah
+from sutras.adhyaya_01.pada_03.sutra_005 import AdirNitudavah
+from sutras.adhyaya_01.pada_03.sutra_006 import ShahPratyayasya
+from sutras.adhyaya_01.pada_03.sutra_007 import Chutu
+from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
 
 SUTRAS: dict[str, Sutra] = {
-    sutra.sutra_id: sutra for sutra in (BhuvadayoDhatavah(), UpadesheAjanunasikaIt())
+    sutra.sutra_id: sutra
+    for sutra in (
+        BhuvadayoDhatavah(),
+        UpadesheAjanunasikaIt(),
+        Halantyam(),
+        NaVibhaktauTusmah(),
+        AdirNitudavah(),
+        ShahPratyayasya(),
+        Chutu(),
+        Lashakvataddhite(),
+    )
 }

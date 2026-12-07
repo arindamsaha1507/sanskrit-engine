@@ -7,6 +7,7 @@ from enum import Enum
 from akshara.varnakaarya import get_vinyaasa  # type: ignore[import-not-found, import-untyped]
 
 from dhatupatha import Dhatu
+from pratyaya import Pratyaya
 
 _SVARA_MARKS = "॒॑᳚᳛"
 _VARNA_ANNOTATIONS = re.compile(f"([{_SVARA_MARKS}ँ३]+)")
@@ -76,6 +77,7 @@ class VarnaGroup:
     original_form: str
     elision: LopaKind | None = None
     dhatupatha_entry: Dhatu | None = None
+    pratyaya: Pratyaya | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +85,19 @@ class Designation:
     bearer: ElementRef
     name: str
     sutra: str
+
+
+def _source_designations(group: VarnaGroup) -> tuple[Designation, ...]:
+    if group.dhatupatha_entry is None and group.pratyaya is None:
+        return ()
+    names = ["उपदेश"]
+    if group.pratyaya is not None:
+        names.append("प्रत्यय")
+        if group.pratyaya.vibhakti is True:
+            names.append("विभक्ति")
+        if group.pratyaya.taddhita is True:
+            names.append("तद्धित")
+    return tuple(Designation(group.ref, name, "0.0.0") for name in names)
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,28 +114,31 @@ class DerivationState:
     attachments: tuple[Attachment, ...] = ()
 
     @classmethod
-    def from_forms(cls, *forms: str | Dhatu) -> "DerivationState":
-        """Build one group per spelling or selected Dhātupāṭha entry."""
+    def from_forms(cls, *forms: str | Dhatu | Pratyaya) -> "DerivationState":
+        """Build one group per spelling, Dhātupāṭha entry, or taught affix."""
         varnas: list[Varna] = []
         spans = []
         for item in forms:
-            entry = item if isinstance(item, Dhatu) else None
-            form = item.aupadeshika if isinstance(item, Dhatu) else item
+            form = item if isinstance(item, str) else item.aupadeshika
             if not form or any(ch.isspace() for ch in form):
                 raise ValueError(f"Expected one Devanagari form, got {form!r}.")
             members = _parse_varnas(form, len(varnas))
             if not members:
                 raise ValueError(f"No वर्णs in form {form!r}.")
-            spans.append((form, tuple(varna.ref for varna in members), entry))
+            spans.append((form, tuple(varna.ref for varna in members), item))
             varnas.extend(members)
         groups = tuple(
-            VarnaGroup(ElementRef(group_id), members, form, dhatupatha_entry=entry)
-            for group_id, (form, members, entry) in enumerate(spans, start=len(varnas))
+            VarnaGroup(
+                ElementRef(group_id),
+                members,
+                form,
+                dhatupatha_entry=item if isinstance(item, Dhatu) else None,
+                pratyaya=item if isinstance(item, Pratyaya) else None,
+            )
+            for group_id, (form, members, item) in enumerate(spans, start=len(varnas))
         )
         designations = tuple(
-            Designation(group.ref, "उपदेश", "0.0.0")
-            for group in groups
-            if group.dhatupatha_entry is not None
+            fact for group in groups for fact in _source_designations(group)
         )
         return cls(tuple(varnas), groups, designations)
 
@@ -154,3 +172,4 @@ class Step:
     targets: tuple[ElementRef, ...]
     reason: str
     supporting_sutras: tuple[str, ...] = ()
+    blocked_sutra: str | None = None
