@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from pratyahara import adir_antyena_sah_eta
 from step import DerivationState, ElementRef, Varna, VarnaGroup
 from sutras.adhyaya_01.pada_03._it import SingleVarnaItSutra, upadesha_groups
+from sutras.adhyaya_01.pada_03.varttika_ir_it import ir_endings
 
 # The pratyāhāra supplies the basic vowels. Include their long counterparts
 # for the current Varna model, which stores vowel quality and length together.
@@ -23,6 +24,7 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
     text = "उपदेशेऽजनुनासिक इत्"
 
     def candidates(self, state: DerivationState) -> Iterator[tuple[VarnaGroup, Varna]]:
+        blocked_vowels = {vowel for vowel, _ in ir_endings(state)}
         owner: dict[ElementRef, VarnaGroup] = {}
         for taught_group in upadesha_groups(state):
             for member in taught_group.members:
@@ -31,6 +33,7 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
             group = owner.get(varna.ref)
             if (
                 group is not None
+                and varna.ref not in blocked_vowels
                 and varna.nasalized
                 and varna.sound.removesuffix("३") in _VOWELS
             ):

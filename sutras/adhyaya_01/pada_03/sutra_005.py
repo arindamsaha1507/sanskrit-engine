@@ -3,11 +3,9 @@
 See https://ashtadhyayi.com/kashika/4.
 """
 
-from dataclasses import replace
-
-from step import DerivationState, Designation, ElementRef, VarnaGroup
+from step import DerivationState, ElementRef, VarnaGroup
 from sutra import Sutra
-from sutras.adhyaya_01.pada_03._it import upadesha_groups
+from sutras.adhyaya_01.pada_03._it import mark_it_group, upadesha_groups
 
 _MARKERS = {("ञ्", "इ"): "ञि", ("ट्", "उ"): "टु", ("ड्", "उ"): "डु"}
 
@@ -48,17 +46,7 @@ class AdirNitudavah(Sutra):
         if match is None:
             return None
         _, marker = match
-        last_ref = max(
-            [group.ref.id for group in state.groups]
-            + [varna.ref.id for varna in state.varnas]
-        )
-        group = VarnaGroup(ElementRef(last_ref + 1), targets, marker)
-        fact = Designation(group.ref, "इत्", self.sutra_id)
-        return replace(
-            state,
-            groups=state.groups + (group,),
-            designations=state.designations + (fact,),
-        )
+        return mark_it_group(state, targets, marker, self.sutra_id)
 
     def explain(
         self,

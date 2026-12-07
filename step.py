@@ -165,6 +165,12 @@ class DerivationState:
 
 
 @dataclass(frozen=True, slots=True)
+class BlockedApplication:
+    sutra: str
+    targets: tuple[ElementRef, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Step:
     sutra: str
     before: DerivationState
@@ -173,3 +179,4 @@ class Step:
     reason: str
     supporting_sutras: tuple[str, ...] = ()
     blocked_sutra: str | None = None
+    blocked_applications: tuple[BlockedApplication, ...] = ()

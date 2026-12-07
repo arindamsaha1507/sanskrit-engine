@@ -34,6 +34,23 @@ def unmarked_visible_refs(state: DerivationState) -> set[ElementRef]:
     return {varna.ref for varna in state.visible_varnas()} - marked
 
 
+def mark_it_group(
+    state: DerivationState, targets: tuple[ElementRef, ...], marker: str, rule: str
+) -> DerivationState:
+    """Add a subgroup and assign इत् to that group as one unit."""
+    last_ref = max(
+        [group.ref.id for group in state.groups]
+        + [varna.ref.id for varna in state.varnas]
+    )
+    group = VarnaGroup(ElementRef(last_ref + 1), targets, marker)
+    fact = Designation(group.ref, "इत्", rule)
+    return replace(
+        state,
+        groups=state.groups + (group,),
+        designations=state.designations + (fact,),
+    )
+
+
 class SingleVarnaItSutra(Sutra):
     """Record इत् on one visible, previously unmarked वर्ण."""
 

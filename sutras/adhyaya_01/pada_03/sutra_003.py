@@ -7,6 +7,7 @@ from pratyahara import adir_antyena_sah_eta
 from step import DerivationState, ElementRef, Varna, VarnaGroup
 from sutras.adhyaya_01.pada_03._it import EdgeItSutra
 from sutras.adhyaya_01.pada_03.sutra_004 import TUSMAH, NaVibhaktauTusmah
+from sutras.adhyaya_01.pada_03.varttika_ir_it import ir_endings
 
 _HAL = frozenset(adir_antyena_sah_eta("ह्", "ल्")[0].sounds)
 
@@ -21,6 +22,10 @@ class Halantyam(EdgeItSutra):
 
     def accepts(self, state: DerivationState, group: VarnaGroup, varna: Varna) -> bool:
         if varna.sound not in _HAL:
+            return False
+        if varna.sound == "र्" and any(
+            final == varna.ref for _, final in ir_endings(state)
+        ):
             return False
         protection = NaVibhaktauTusmah()
         if protection.accepts(state, group, varna):
