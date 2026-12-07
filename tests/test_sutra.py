@@ -32,6 +32,15 @@ class SutraTest(TestCase):
         self.assertEqual(rule.text, "उपदेशेऽजनुनासिक इत्")
 
         self.assertEqual(rule.apply(replace(state, designations=())), ())
+        hidden_u = replace(
+            state,
+            varnas=(
+                state.varnas[0],
+                replace(state.varnas[1], lupta=True),
+                *state.varnas[2:],
+            ),
+        )
+        self.assertEqual([step.targets for step in rule.apply(hidden_u)], [(aa,)])
         steps = rule.apply(state)
         self.assertEqual([step.targets for step in steps], [(u,), (aa,)])
         for step, sound in zip(steps, ("उँ", "आँ"), strict=True):

@@ -1,6 +1,7 @@
-"""Shared उपदेश boundary matching for the इत् rules in this pāda."""
+"""Shared target discovery and single-वर्ण assignments for the इत् rules."""
 
 from abc import abstractmethod
+from collections.abc import Iterator
 from dataclasses import replace
 
 from step import DerivationState, Designation, ElementRef, Varna, VarnaGroup
@@ -17,35 +18,38 @@ def upadesha_groups(state: DerivationState, *required: str) -> tuple[VarnaGroup,
     )
 
 
-class EdgeItSutra(Sutra):
-    """Assign इत् to one वर्ण at an original taught boundary."""
+def upadesha_edges(
+    state: DerivationState, position: int, *required: str
+) -> Iterator[tuple[VarnaGroup, Varna]]:
+    """Read the first or last occurrence in the taught group."""
+    varnas = {varna.ref: varna for varna in state.varnas}
+    for group in upadesha_groups(state, *required):
+        # A hidden member still defines the original boundary.
+        if group.members and (varna := varnas.get(group.members[position])) is not None:
+            yield group, varna
 
-    initial = True
-    required_designations: tuple[str, ...] = ("प्रत्यय",)
+
+def unmarked_visible_refs(state: DerivationState) -> set[ElementRef]:
+    marked = {fact.bearer for fact in state.designations if fact.name == "इत्"}
+    return {varna.ref for varna in state.visible_varnas()} - marked
+
+
+class SingleVarnaItSutra(Sutra):
+    """Record इत् on one visible, previously unmarked वर्ण."""
+
+    @abstractmethod
+    def candidates(self, state: DerivationState) -> Iterator[tuple[VarnaGroup, Varna]]:
+        """Find the taught context and वर्ण that satisfy this rule's conditions."""
 
     def matches(
         self, state: DerivationState
     ) -> dict[ElementRef, tuple[VarnaGroup, Varna]]:
-        visible = {varna.ref: varna for varna in state.visible_varnas()}
-        marked = {fact.bearer for fact in state.designations if fact.name == "इत्"}
+        available = unmarked_visible_refs(state)
         matches: dict[ElementRef, tuple[VarnaGroup, Varna]] = {}
-        for group in upadesha_groups(state, *self.required_designations):
-            if not group.members:
-                continue
-            # Use the taught boundary, even after another member undergoes लोप.
-            ref = group.members[0 if self.initial else -1]
-            varna = visible.get(ref)
-            if (
-                varna is not None
-                and ref not in marked
-                and self.accepts(state, group, varna)
-            ):
-                matches.setdefault(ref, (group, varna))
+        for group, varna in self.candidates(state):
+            if varna.ref in available:
+                matches.setdefault(varna.ref, (group, varna))
         return matches
-
-    @abstractmethod
-    def accepts(self, state: DerivationState, group: VarnaGroup, varna: Varna) -> bool:
-        """Check the rule-specific conditions on a boundary वर्ण."""
 
     def find_targets(
         self, state: DerivationState
@@ -59,6 +63,25 @@ class EdgeItSutra(Sutra):
             return None
         fact = Designation(targets[0], "इत्", self.sutra_id)
         return replace(state, designations=state.designations + (fact,))
+
+
+class EdgeItSutra(SingleVarnaItSutra):
+    """Assign इत् to one वर्ण at an original taught boundary."""
+
+    initial = True
+    required_designations: tuple[str, ...] = ("प्रत्यय",)
+
+    def candidates(self, state: DerivationState) -> Iterator[tuple[VarnaGroup, Varna]]:
+        position = 0 if self.initial else -1
+        for group, varna in upadesha_edges(
+            state, position, *self.required_designations
+        ):
+            if self.accepts(state, group, varna):
+                yield group, varna
+
+    @abstractmethod
+    def accepts(self, state: DerivationState, group: VarnaGroup, varna: Varna) -> bool:
+        """Check the rule-specific conditions on a boundary वर्ण."""
 
     def explain(
         self,
