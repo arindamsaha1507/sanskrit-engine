@@ -6,6 +6,8 @@ from enum import Enum
 
 from akshara.varnakaarya import get_vinyaasa  # type: ignore[import-not-found, import-untyped]
 
+from dhatupatha import Dhatu
+
 _SVARA_MARKS = "॒॑᳚᳛"
 _VARNA_ANNOTATIONS = re.compile(f"([{_SVARA_MARKS}ँ३]+)")
 
@@ -73,6 +75,7 @@ class VarnaGroup:
     members: tuple[ElementRef, ...]
     original_form: str
     elision: LopaKind | None = None
+    dhatupatha_entry: Dhatu | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,25 +99,30 @@ class DerivationState:
     attachments: tuple[Attachment, ...] = ()
 
     @classmethod
-    def from_forms(cls, *forms: str) -> "DerivationState":
-        """Build one group of ordered वर्णs per supplied Devanagari form."""
+    def from_forms(cls, *forms: str | Dhatu) -> "DerivationState":
+        """Build one group per spelling or selected Dhātupāṭha entry."""
         varnas: list[Varna] = []
         spans = []
-        for form in forms:
+        for item in forms:
+            entry = item if isinstance(item, Dhatu) else None
+            form = item.aupadeshika if isinstance(item, Dhatu) else item
             if not form or any(ch.isspace() for ch in form):
                 raise ValueError(f"Expected one Devanagari form, got {form!r}.")
             members = _parse_varnas(form, len(varnas))
             if not members:
                 raise ValueError(f"No वर्णs in form {form!r}.")
-            spans.append(tuple(varna.ref for varna in members))
+            spans.append((form, tuple(varna.ref for varna in members), entry))
             varnas.extend(members)
         groups = tuple(
-            VarnaGroup(ElementRef(group_id), members, form)
-            for group_id, (form, members) in enumerate(
-                zip(forms, spans, strict=True), start=len(varnas)
-            )
+            VarnaGroup(ElementRef(group_id), members, form, dhatupatha_entry=entry)
+            for group_id, (form, members, entry) in enumerate(spans, start=len(varnas))
         )
-        return cls(tuple(varnas), groups)
+        designations = tuple(
+            Designation(group.ref, "उपदेश", "0.0.0")
+            for group in groups
+            if group.dhatupatha_entry is not None
+        )
+        return cls(tuple(varnas), groups, designations)
 
     def visible_varnas(self, group: VarnaGroup | None = None) -> tuple[Varna, ...]:
         """Project the visible sequence, optionally within a particular group."""
