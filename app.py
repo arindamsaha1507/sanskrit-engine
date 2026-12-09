@@ -177,7 +177,7 @@ def main() -> None:
     st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
     st.title("Sanskrit Vyutpatti")
     st.caption(
-        "Current coverage: sūtras 1.1.47, 1.1.65, 1.2.27, 1.3.1–1.3.9, 6.1.64–65, 6.1.73, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.58, and the "
+        "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, 6.1.64–65, 6.1.73, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.58, and the "
         "इर्-इत् vārttika. "
         "This is not yet a complete word-derivation engine."
     )

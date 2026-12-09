@@ -3,9 +3,11 @@
 See https://ashtadhyayi.com/sutraani/6/1/73.
 """
 
-from step import DerivationState, ElementRef, Varna
+from dataclasses import replace
+
+from step import DerivationState, ElementRef, Step, Varna
 from sutra import Sutra
-from sutras._augment import insert_after
+from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
 from sutras.adhyaya_01.pada_02.sutra_027 import UkaloJjhrasvaDirghaplutah
 
 
@@ -39,7 +41,17 @@ class Chhe(Sutra):
         if len(targets) != 1 or targets[0] not in self._matches(state):
             return None
         anchor = next(varna for varna in state.varnas if varna.ref == targets[0])
-        return insert_after(state, anchor, "त्", "तुक्", self.sutra_id)
+        return AdyantauTakitau.place_kit(state, anchor, "त्", "तुक्", self.sutra_id)
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        return replace(
+            super().record(before, after, targets), supporting_sutras=("1.1.46",)
+        )
 
     def explain(
         self,

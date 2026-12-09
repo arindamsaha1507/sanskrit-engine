@@ -209,6 +209,8 @@ class DhatuDerivationAuditTest(TestCase):
                     [s.sutra for s in trace if s.sutra in {"6.1.73", "8.4.40"}],
                     ["6.1.73", "8.4.40"],
                 )
+                tuk = next(s for s in trace if s.sutra == "6.1.73")
+                self.assertEqual(tuk.supporting_sutras, ("1.1.46",))
 
     def test_num_prevails_over_tuk_after_the_same_vowel(self) -> None:
         entry = next(r for r in load_dhatupatha() if r.base_index == "01.0243")
