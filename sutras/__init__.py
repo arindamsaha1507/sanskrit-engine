@@ -15,8 +15,10 @@ from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_08.pada_03.sutra_024 import NashchaApadantasyaJhali
 from sutras.adhyaya_08.pada_04.sutra_040 import StohShchunaShchuh
 from sutras.adhyaya_08.pada_04.sutra_041 import ShtunaShtuh
+from sutras.adhyaya_08.pada_04.sutra_058 import AnusvarasyaYayiParasavarnah
 
 SUTRAS: dict[str, Sutra] = {
     sutra.sutra_id: sutra
@@ -34,8 +36,10 @@ SUTRAS: dict[str, Sutra] = {
         DhatvaderShahSah(),
         NoNah(),
         IditoNumDhatoh(),
+        NashchaApadantasyaJhali(),
         StohShchunaShchuh(),
         ShtunaShtuh(),
+        AnusvarasyaYayiParasavarnah(),
     )
 }
 

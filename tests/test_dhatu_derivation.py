@@ -11,7 +11,7 @@ from audit import (
 )
 from dhatupatha import load_dhatupatha
 from render import render_varnas
-from resolver import derive
+from resolver import StopReason, derive
 from step import DerivationState
 from sutras import SUTRAS
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
@@ -61,13 +61,14 @@ class DhatuDerivationAuditTest(TestCase):
 
     def test_idito_num_inserts_after_last_vowel(self) -> None:
         entry = next(root for root in load_dhatupatha() if root.base_index == "01.0011")
-        actual, trace, _ = derive_dhatu(entry)
+        _, trace, _ = derive_dhatu(entry)
 
-        self.assertEqual(actual, entry.dhatu)
         self.assertEqual(
-            [step.sutra for step in trace], ["1.3.1", "1.3.2", "1.3.9", "7.1.58"]
+            [step.sutra for step in trace[:4]], ["1.3.1", "1.3.2", "1.3.9", "7.1.58"]
         )
-        self.assertEqual(trace[-1].supporting_sutras, ("1.1.47",))
+        inserted = trace[3]
+        self.assertEqual(render_varnas(inserted.after.visible_varnas()), entry.dhatu)
+        self.assertEqual(inserted.supporting_sutras, ("1.1.47",))
 
     def test_midacho_ntyat_parah_only_places_the_augment(self) -> None:
         entry = next(root for root in load_dhatupatha() if root.base_index == "01.0011")
@@ -101,7 +102,9 @@ class DhatuDerivationAuditTest(TestCase):
             ("तत्श्", "8.4.40"): "तच्श्",
             ("इष्त्", "8.4.41"): "इष्ट्",
             ("त्ट्", "8.4.41"): "ट्ट्",
-            ("पन्ड्", "8.4.41"): "पण्ड्",
+            ("न्ण्", "8.4.41"): "ण्ण्",
+            ("पन्श्", "8.3.24"): "पंश्",
+            ("पम्श्", "8.3.24"): "पंश्",
         }
         for (form, sutra_id), expected in cases.items():
             with self.subTest(form=form):
@@ -109,6 +112,38 @@ class DhatuDerivationAuditTest(TestCase):
                 result = derive(state)
                 self.assertIn(sutra_id, [step.sutra for step in result.steps])
                 self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+
+    def test_anusvara_blocks_stu_assimilation_before_a_jhal(self) -> None:
+        result = derive(DerivationState.from_forms("न्ज्"))
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "ञ्ज्")
+        self.assertEqual([step.sutra for step in result.steps], ["8.3.24", "8.4.58"])
+
+    def test_parasavarna_follows_the_next_sound(self) -> None:
+        cases = {"पंत्": "पन्त्", "पंब्": "पम्ब्", "कंच्": "कञ्च्", "गंड्": "गण्ड्"}
+        for form, expected in cases.items():
+            with self.subTest(form=form):
+                result = derive(DerivationState.from_forms(form))
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                self.assertEqual([s.sutra for s in result.steps], ["8.4.58"])
+
+    def test_parasavarna_leaves_anusvara_before_sibilants_and_h(self) -> None:
+        for form in ("पंश्", "पंस्", "पंह्", "पं"):
+            with self.subTest(form=form):
+                result = derive(DerivationState.from_forms(form))
+                self.assertEqual(result.steps, ())
+
+    def test_labial_result_is_not_reduced_to_anusvara_again(self) -> None:
+        result = derive(DerivationState.from_forms("म्प्"))
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "म्प्")
+        self.assertEqual(result.stop_reason, StopReason.SETTLED)
+
+    def test_tripadi_waits_for_earlier_rules(self) -> None:
+        # The म् only precedes the इत् ष्, which is elided first, so it stays.
+        entry = next(root for root in load_dhatupatha() if root.base_index == "01.0510")
+        actual, trace, stop = derive_dhatu(entry)
+        self.assertEqual(stop, StopReason.SETTLED)
+        self.assertEqual(actual, entry.dhatu)
+        self.assertNotIn("8.3.24", [step.sutra for step in trace])
 
     def test_stu_assimilation_ignores_distant_sounds(self) -> None:
         result = derive(DerivationState.from_forms("सत्"))

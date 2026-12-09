@@ -62,7 +62,14 @@ def _blocks(step: Step) -> tuple[BlockedApplication, ...]:
 
 
 def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:
-    return tuple(step for rule in rules for step in rule.propose(state))
+    steps = tuple(step for rule in rules for step in rule.propose(state))
+    # The tripādī (8.2.1 पूर्वत्रासिद्धम्) is asiddha for the earlier rules, so it
+    # waits until none of them can still change the state.
+    if any(
+        not step.sutra.startswith("8.") and step.before != step.after for step in steps
+    ):
+        return tuple(step for step in steps if not step.sutra.startswith("8."))
+    return steps
 
 
 def _resolve_blocks(
