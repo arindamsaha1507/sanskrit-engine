@@ -2,7 +2,13 @@
 
 from unittest import TestCase
 
-from audit import DhatuAudit, audit_dhatupatha, derive_dhatu
+from audit import (
+    DhatuAudit,
+    audit_dhatupatha,
+    derive_dhatu,
+    load_snapshot,
+    snapshot,
+)
 from dhatupatha import load_dhatupatha
 from resolver import derive
 from step import DerivationState
@@ -86,6 +92,13 @@ class DhatuDerivationAuditTest(TestCase):
                 entry = next(r for r in load_dhatupatha() if r.base_index == index)
                 _, trace, _ = derive_dhatu(entry)
                 self.assertNotIn("7.1.58", [step.sutra for step in trace])
+
+    def test_recorded_mismatches_are_current(self) -> None:
+        self.assertEqual(
+            load_snapshot(),
+            snapshot(audit_dhatupatha()),
+            "Run `uv run python -m audit` to refresh data/audit-mismatches.json.",
+        )
 
     def test_entire_dhatupatha_matches_listed_dhatu(self) -> None:
         audit = audit_dhatupatha()

@@ -41,3 +41,11 @@ vārttika, then compares each resulting visible form with its listed `dhatu`.
 The full-catalogue test intentionally fails while mismatches remain; its
 failure message reports the count and representative entries. Gaṇasūtra
 catalogue records are excluded because they are not individual dhātus.
+
+The current mismatches are recorded in
+[data/audit-mismatches.json](data/audit-mismatches.json). A test fails when the
+record is stale, so refresh it after changing the rules:
+
+```sh
+uv run python -m audit
+```

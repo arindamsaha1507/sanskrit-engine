@@ -1,6 +1,9 @@
 """Check whether the installed rules reduce each aupadeśika form to its dhātu."""
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas
@@ -58,3 +61,40 @@ def audit_dhatupatha() -> DhatuAudit:
                 )
             )
     return DhatuAudit(len(entries), excluded, tuple(mismatches))
+
+
+SNAPSHOT_PATH = Path(__file__).with_name("data") / "audit-mismatches.json"
+
+
+def snapshot(audit: DhatuAudit) -> dict[str, Any]:
+    """Describe the audit in a stable form that diffs cleanly under version control."""
+    return {
+        "checked": audit.checked,
+        "excluded_ganasutras": len(audit.excluded_records),
+        "mismatches": [
+            {
+                "index": mismatch.entry.base_index,
+                "gana": mismatch.entry.gana,
+                "aupadeshika": mismatch.entry.aupadeshika,
+                "expected": mismatch.expected,
+                "derived": mismatch.actual,
+                "rules": list(mismatch.applied_sutras),
+                "stopped": mismatch.stop_reason.value,
+            }
+            for mismatch in audit.mismatches
+        ],
+    }
+
+
+def load_snapshot(path: Path = SNAPSHOT_PATH) -> dict[str, Any]:
+    with path.open(encoding="utf-8") as source:
+        return json.load(source)
+
+
+def write_snapshot(path: Path = SNAPSHOT_PATH) -> None:
+    text = json.dumps(snapshot(audit_dhatupatha()), ensure_ascii=False, indent=2)
+    path.write_text(text + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    write_snapshot()
