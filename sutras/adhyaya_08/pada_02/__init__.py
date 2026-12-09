@@ -1,0 +1,1 @@
+"""Eighth adhyāya, second pāda."""

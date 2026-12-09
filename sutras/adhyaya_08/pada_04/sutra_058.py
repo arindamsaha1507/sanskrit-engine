@@ -57,7 +57,7 @@ class AnusvarasyaYayiParasavarnah(Sutra):
                 else varna
                 for varna in state.varnas
             ),
-            # Later in the tripādī, so 8.3.24 must not act on this result again.
+            # Records this later tripādī effect, which earlier rules cannot see.
             designations=(
                 *state.designations,
                 Designation(targets[0], "परसवर्ण", self.sutra_id),

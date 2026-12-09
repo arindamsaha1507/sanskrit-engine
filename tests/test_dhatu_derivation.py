@@ -15,6 +15,9 @@ from resolver import StopReason, derive
 from step import DerivationState
 from sutras import SUTRAS
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
+from sutras.adhyaya_01.pada_01.sutra_065 import AloNtyatPurvaUpadha
+from sutras.adhyaya_01.pada_02.sutra_027 import UkaloJjhrasvaDirghaplutah
+from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 
 
 def _format_mismatches(audit: DhatuAudit, limit: int = 20) -> str:
@@ -136,6 +139,71 @@ class DhatuDerivationAuditTest(TestCase):
         result = derive(DerivationState.from_forms("म्प्"))
         self.assertEqual(render_varnas(result.state.visible_varnas()), "म्प्")
         self.assertEqual(result.stop_reason, StopReason.SETTLED)
+
+    def test_purvatra_asiddham_orders_the_tripadi(self) -> None:
+        asiddha = PurvatraAsiddham.is_asiddha_for
+        self.assertTrue(asiddha("8.3.24", "8.4.58"))
+        self.assertFalse(asiddha("8.4.58", "8.3.24"))
+        self.assertTrue(asiddha("7.1.58", "8.3.24"))
+        self.assertFalse(asiddha("8.3.24", "7.1.58"))
+        self.assertFalse(PurvatraAsiddham.in_tripadi("test.a"))
+
+    def test_tripadi_candidates_are_recorded_as_deferred(self) -> None:
+        entry = next(root for root in load_dhatupatha() if root.base_index == "01.0510")
+        result = derive(DerivationState.from_forms(entry))
+        first = next(r for r in result.rounds if r.deferred)
+        self.assertEqual([s.sutra for s in first.deferred], ["8.3.24"])
+        self.assertNotIn("8.3.24", [s.sutra for s in first.candidates])
+
+    def test_upadhayam_cha_lengthens_ik_before_upadha_r_or_va(self) -> None:
+        cases = {"01.0020": "ऊर्द्", "01.0021": "कूर्द्", "01.0657": "पूर्व्"}
+        for index, expected in cases.items():
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, _ = derive_dhatu(entry)
+                self.assertEqual(actual, expected)
+                self.assertIn("8.2.78", [step.sutra for step in trace])
+
+    def test_upadha_is_the_varna_before_the_last(self) -> None:
+        state = DerivationState.from_forms("कुर्द्")
+        group = state.groups[0]
+        upadha = AloNtyatPurvaUpadha.of(state, group)
+        self.assertEqual(upadha.sound if upadha else None, "र्")
+        self.assertIsNone(
+            AloNtyatPurvaUpadha.of(DerivationState.from_forms("ह्"), group)
+        )
+
+    def test_upadha_follows_elision_and_augments(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "01.0011")
+        state = DerivationState.from_forms(entry)
+        before = AloNtyatPurvaUpadha.of(state, state.groups[0])
+        _, trace, _ = derive_dhatu(entry)
+        after = AloNtyatPurvaUpadha.of(trace[-1].after, trace[-1].after.groups[0])
+        # वदिँ has द् before its इत् इ; after elision and नुँम्, the उपधा is न्.
+        self.assertEqual(before.sound if before else None, "द्")
+        self.assertEqual(after.sound if after else None, "न्")
+
+    def test_hrasva_dirgha_and_pluta_by_length(self) -> None:
+        classify = UkaloJjhrasvaDirghaplutah.classify
+        self.assertEqual(
+            [classify(sound) for sound in ("उ", "ऊ", "ऊ३", "ए", "क्")],
+            ["ह्रस्व", "दीर्घ", "प्लुत", "दीर्घ", None],
+        )
+        self.assertEqual(UkaloJjhrasvaDirghaplutah.dirgha_of("उ"), "ऊ")
+        self.assertIsNone(UkaloJjhrasvaDirghaplutah.dirgha_of("ऊ"))
+
+    def test_upadhayam_cha_records_its_definitions(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "01.0021")
+        _, trace, _ = derive_dhatu(entry)
+        step = next(s for s in trace if s.sutra == "8.2.78")
+        self.assertEqual(step.supporting_sutras, ("1.1.65", "1.2.27"))
+
+    def test_upadhayam_cha_needs_the_ik_before_an_upadha_r(self) -> None:
+        for index in ("06.0121", "01.0572", "01.0002"):
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                _, trace, _ = derive_dhatu(entry)
+                self.assertNotIn("8.2.78", [step.sutra for step in trace])
 
     def test_tripadi_waits_for_earlier_rules(self) -> None:
         # The म् only precedes the इत् ष्, which is elided first, so it stays.

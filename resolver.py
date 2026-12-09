@@ -8,6 +8,7 @@ from itertools import combinations
 from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
 from sutra import Sutra
 from sutras import SUTRAS, VARTTIKAS
+from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 
 
 class StopReason(Enum):
@@ -35,6 +36,8 @@ class ResolutionRound:
     blocks: tuple[BlockDecision, ...]
     selected: Step | None = None
     conflicts: tuple[Conflict, ...] = ()
+    # Tripādī candidates held back by 8.2.1 पूर्वत्रासिद्धम्.
+    deferred: tuple[Step, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,15 +64,15 @@ def _blocks(step: Step) -> tuple[BlockedApplication, ...]:
     return step.blocked_applications
 
 
-def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:
+def _propose(
+    state: DerivationState, rules: tuple[Sutra, ...]
+) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
     steps = tuple(step for rule in rules for step in rule.propose(state))
-    # The tripādī (8.2.1 पूर्वत्रासिद्धम्) is asiddha for the earlier rules, so it
-    # waits until none of them can still change the state.
-    if any(
-        not step.sutra.startswith("8.") and step.before != step.after for step in steps
-    ):
-        return tuple(step for step in steps if not step.sutra.startswith("8."))
-    return steps
+    return PurvatraAsiddham.defer(steps)
+
+
+def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:
+    return _propose(state, rules)[0]
 
 
 def _resolve_blocks(
@@ -196,21 +199,25 @@ def derive(
     seen = set()
     while state not in seen:
         seen.add(state)
-        candidates = _candidates(state, ordered)
+        candidates, deferred = _propose(state, ordered)
         survivors, blocks, conflicts = _resolve_blocks(candidates)
         choices = tuple(step for step in survivors if step.before != step.after)
         conflicts = conflicts or _unresolved_pairs(state, choices, ordered)
         if conflicts:
             rounds.append(
-                ResolutionRound(state, candidates, blocks, conflicts=conflicts)
+                ResolutionRound(
+                    state, candidates, blocks, conflicts=conflicts, deferred=deferred
+                )
             )
             return DerivationResult(state, tuple(rounds), StopReason.UNRESOLVED)
         if not choices:
-            rounds.append(ResolutionRound(state, candidates, blocks))
+            rounds.append(ResolutionRound(state, candidates, blocks, deferred=deferred))
             return DerivationResult(state, tuple(rounds), StopReason.SETTLED)
 
         selected = choices[0]
-        rounds.append(ResolutionRound(state, candidates, blocks, selected))
+        rounds.append(
+            ResolutionRound(state, candidates, blocks, selected, deferred=deferred)
+        )
         state = selected.after
 
     return DerivationResult(state, tuple(rounds), StopReason.CYCLE)

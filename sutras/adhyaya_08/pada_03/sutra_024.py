@@ -7,6 +7,7 @@ from dataclasses import replace
 
 from step import BlockedApplication, DerivationState, ElementRef, Step, Varna
 from sutra import Sutra
+from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 
 _JHAL = frozenset(
     ("झ्", "भ्", "घ्", "ढ्", "ध्", "ज्", "ब्", "ग्", "ड्", "द्", "ख्", "फ्", "छ्")
@@ -24,12 +25,17 @@ class NashchaApadantasyaJhali(Sutra):
         # A marked इत् is about to be elided, so it does not stand next to the न्.
         marked = {fact.bearer for fact in state.designations if fact.name == "इत्"}
         visible = tuple(v for v in state.visible_varnas() if v.ref not in marked)
-        settled = {fact.bearer for fact in state.designations if fact.name == "परसवर्ण"}
+        # Effects of later tripādī rules, such as 8.4.58, are asiddha here.
+        unseen = {
+            fact.bearer
+            for fact in state.designations
+            if PurvatraAsiddham.is_asiddha_for(self.sutra_id, fact.sutra)
+        }
         return {
             varna.ref: (varna, following)
             for varna, following in zip(visible, visible[1:])
             if varna.sound in {"न्", "म्"}
-            and varna.ref not in settled
+            and varna.ref not in unseen
             and following.sound in _JHAL
         }
 

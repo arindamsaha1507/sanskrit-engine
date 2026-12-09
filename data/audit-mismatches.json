@@ -3,42 +3,6 @@
   "excluded_ganasutras": 30,
   "mismatches": [
     {
-      "index": "01.0020",
-      "gana": 1,
-      "aupadeshika": "उर्दँ",
-      "expected": "ऊर्द्",
-      "derived": "उर्द्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0021",
-      "gana": 1,
-      "aupadeshika": "कुर्दँ",
-      "expected": "कूर्द्",
-      "derived": "कुर्द्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0022",
-      "gana": 1,
-      "aupadeshika": "खुर्दँ",
-      "expected": "खूर्द्",
-      "derived": "खुर्द्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0023",
-      "gana": 1,
-      "aupadeshika": "गुर्दँ",
-      "expected": "गूर्द्",
-      "derived": "गुर्द्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0167",
       "gana": 1,
       "aupadeshika": "कक्ख",
@@ -93,33 +57,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0239",
-      "gana": 1,
-      "aupadeshika": "हुर्छाँ",
-      "expected": "हूर्छ्",
-      "derived": "हुर्छ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0240",
-      "gana": 1,
-      "aupadeshika": "मुर्छाँ",
-      "expected": "मूर्छ्",
-      "derived": "मुर्छ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0241",
-      "gana": 1,
-      "aupadeshika": "स्फुर्छाँ",
-      "expected": "स्फूर्छ्",
-      "derived": "स्फुर्छ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0242",
       "gana": 1,
       "aupadeshika": "युछँ",
@@ -138,93 +75,12 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0506",
-      "gana": 1,
-      "aupadeshika": "घुर्णँ",
-      "expected": "घूर्ण्",
-      "derived": "घुर्ण्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0535",
       "gana": 1,
       "aupadeshika": "षणँ",
       "expected": "सन्",
       "derived": "सण्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0650",
-      "gana": 1,
-      "aupadeshika": "उर्वीँ",
-      "expected": "ऊर्व्",
-      "derived": "उर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0651",
-      "gana": 1,
-      "aupadeshika": "तुर्वीँ",
-      "expected": "तूर्व्",
-      "derived": "तुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0652",
-      "gana": 1,
-      "aupadeshika": "थुर्वीँ",
-      "expected": "थूर्व्",
-      "derived": "थुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0653",
-      "gana": 1,
-      "aupadeshika": "दुर्वीँ",
-      "expected": "दूर्व्",
-      "derived": "दुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0654",
-      "gana": 1,
-      "aupadeshika": "धुर्वीँ",
-      "expected": "धूर्व्",
-      "derived": "धुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0655",
-      "gana": 1,
-      "aupadeshika": "गुर्वीँ",
-      "expected": "गूर्व्",
-      "derived": "गुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0656",
-      "gana": 1,
-      "aupadeshika": "मुर्वीँ",
-      "expected": "मूर्व्",
-      "derived": "मुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0657",
-      "gana": 1,
-      "aupadeshika": "पुर्वँ",
-      "expected": "पूर्व्",
-      "derived": "पुर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -345,24 +201,6 @@
       "stopped": "settled"
     },
     {
-      "index": "10.0023",
-      "gana": 10,
-      "aupadeshika": "उर्जँ",
-      "expected": "ऊर्ज्",
-      "derived": "उर्ज्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0026",
-      "gana": 10,
-      "aupadeshika": "चुर्णँ",
-      "expected": "चूर्ण्",
-      "derived": "चुर्ण्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "10.0061",
       "gana": 10,
       "aupadeshika": "पिछँ",
@@ -385,8 +223,8 @@
       "gana": 10,
       "aupadeshika": "गुर्दँ",
       "expected": "गूद्",
-      "derived": "गुर्द्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
+      "derived": "गूर्द्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "8.2.78"],
       "stopped": "settled"
     },
     {
