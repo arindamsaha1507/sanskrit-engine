@@ -13,6 +13,8 @@ from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
 from sutras.adhyaya_01.pada_03.sutra_009 import TasyaLopah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_08.pada_04.sutra_040 import StohShchunaShchuh
+from sutras.adhyaya_08.pada_04.sutra_041 import ShtunaShtuh
 
 SUTRAS: dict[str, Sutra] = {
     sutra.sutra_id: sutra
@@ -28,6 +30,8 @@ SUTRAS: dict[str, Sutra] = {
         Lashakvataddhite(),
         TasyaLopah(),
         IditoNumDhatoh(),
+        StohShchunaShchuh(),
+        ShtunaShtuh(),
     )
 }
 

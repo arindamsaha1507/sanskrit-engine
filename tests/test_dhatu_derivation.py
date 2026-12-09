@@ -10,6 +10,7 @@ from audit import (
     snapshot,
 )
 from dhatupatha import load_dhatupatha
+from render import render_varnas
 from resolver import derive
 from step import DerivationState
 from sutras import SUTRAS
@@ -92,6 +93,26 @@ class DhatuDerivationAuditTest(TestCase):
                 entry = next(r for r in load_dhatupatha() if r.base_index == index)
                 _, trace, _ = derive_dhatu(entry)
                 self.assertNotIn("7.1.58", [step.sutra for step in trace])
+
+    def test_stu_assimilation_in_both_directions(self) -> None:
+        cases = {
+            ("प्रश्न्", "8.4.40"): "प्रश्ञ्",
+            ("यज्न्", "8.4.40"): "यज्ञ्",
+            ("तत्श्", "8.4.40"): "तच्श्",
+            ("इष्त्", "8.4.41"): "इष्ट्",
+            ("त्ट्", "8.4.41"): "ट्ट्",
+            ("पन्ड्", "8.4.41"): "पण्ड्",
+        }
+        for (form, sutra_id), expected in cases.items():
+            with self.subTest(form=form):
+                state = DerivationState.from_forms(form)
+                result = derive(state)
+                self.assertIn(sutra_id, [step.sutra for step in result.steps])
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+
+    def test_stu_assimilation_ignores_distant_sounds(self) -> None:
+        result = derive(DerivationState.from_forms("सत्"))
+        self.assertFalse({"8.4.40", "8.4.41"} & {step.sutra for step in result.steps})
 
     def test_recorded_mismatches_are_current(self) -> None:
         self.assertEqual(
