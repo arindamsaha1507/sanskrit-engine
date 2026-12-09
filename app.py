@@ -1,0 +1,209 @@
+"""Explore the current derivation engine with a Dhātupāṭha entry."""
+
+import streamlit as st
+
+from audit import DhatuAudit, audit_dhatupatha
+from dhatupatha import Dhatu, load_dhatupatha
+from render import render_varnas, varna_text
+from resolver import DerivationResult, StopReason, derive
+from step import DerivationState, ElementRef
+from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+
+
+def visible_text(state: DerivationState) -> str:
+    return render_varnas(state.visible_varnas()) or "—"
+
+
+def target_text(state: DerivationState, targets: tuple[ElementRef, ...]) -> str:
+    varnas = {varna.ref: varna for varna in state.varnas}
+    groups = {group.ref: group.original_form for group in state.groups}
+    if all(target in varnas for target in targets):
+        return render_varnas(tuple(varnas[target] for target in targets))
+    return ", ".join(
+        varna_text(varnas[target])
+        if target in varnas
+        else groups.get(target, f"element {target.id}")
+        for target in targets
+    )
+
+
+def show_result(root: Dhatu, result: DerivationResult) -> None:
+    st.divider()
+    st.header(f"Derivation: {root.aupadeshika}")
+    st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}")
+
+    if result.stop_reason is StopReason.SETTLED:
+        st.success("Settled: no further changes from the currently installed rules.")
+    elif result.stop_reason is StopReason.UNRESOLVED:
+        st.warning("Unresolved: the engine needs a rule-precedence decision.")
+    else:
+        st.error("Cycle detected: the engine returned to a previous state.")
+
+    st.subheader("Visible form")
+    st.write(visible_text(result.state))
+    st.caption("A settled result does not necessarily represent a complete derivation.")
+
+    st.subheader("Prakriyā · rule trace")
+    st.caption(
+        "Each step shows the visible form before and after the rule. "
+        "A designation can change without changing the visible form."
+    )
+    if not result.steps:
+        st.info("No state-changing rule was applied.")
+    for number, step in enumerate(result.steps, start=1):
+        with st.container(border=True):
+            rule = (
+                SUTRAS.get(step.sutra)
+                or VARTTIKAS.get(step.sutra)
+                or SOURCE_RULES.get(step.sutra)
+            )
+            heading = f"{number}. {step.sutra}"
+            if rule and rule.text:
+                heading += f" · {rule.text}"
+            st.markdown(f"**{heading}**")
+            st.caption(f"Target: {target_text(step.before, step.targets)}")
+            st.write(step.reason)
+            before, after = st.columns(2)
+            with before:
+                st.caption("Before")
+                st.write(visible_text(step.before))
+            with after:
+                st.caption("After")
+                st.write(visible_text(step.after))
+            if step.supporting_sutras:
+                st.caption(f"Supporting rules: {', '.join(step.supporting_sutras)}")
+
+    blocks = [decision for round_ in result.rounds for decision in round_.blocks]
+    if blocks:
+        st.subheader("Blocked applications")
+        for decision in blocks:
+            st.write(
+                f"{decision.blocker.sutra} blocked {decision.candidate.sutra}"
+                f" on {target_text(decision.candidate.before, decision.candidate.targets)}."
+            )
+
+    conflicts = [conflict for round_ in result.rounds for conflict in round_.conflicts]
+    if conflicts:
+        st.subheader("Unresolved conflicts")
+        for conflict in conflicts:
+            st.write(conflict.reason)
+            for application in conflict.applications:
+                st.write(
+                    f"{application.sutra} · "
+                    f"{target_text(application.before, application.targets)}"
+                )
+
+
+@st.cache_resource(show_spinner="Deriving every dhātu…")
+def cached_audit() -> DhatuAudit:
+    return audit_dhatupatha()
+
+
+def show_audit() -> None:
+    audit = cached_audit()
+    mismatched = len(audit.mismatches)
+    st.write(
+        "Each dhātu's aupadeśika form is run through the installed rules, then "
+        "compared with its listed dhātu form. Many mismatches are expected "
+        "until more sūtras are implemented."
+    )
+    checked, matched, failed, excluded = st.columns(4)
+    checked.metric("Checked", audit.checked)
+    matched.metric("Matching", audit.checked - mismatched)
+    failed.metric("Mismatching", mismatched)
+    excluded.metric("Gaṇasūtras excluded", len(audit.excluded_records))
+
+    if not mismatched:
+        st.info("No mismatches under the installed rules and source annotations.")
+        return
+
+    by_gana: dict[int, int] = {}
+    for mismatch in audit.mismatches:
+        by_gana[mismatch.entry.gana] = by_gana.get(mismatch.entry.gana, 0) + 1
+    st.subheader("Mismatches by gaṇa")
+    st.bar_chart({"Mismatches": dict(sorted(by_gana.items()))})
+
+    st.subheader("Mismatching entries")
+    ganas = st.multiselect(
+        "Filter by gaṇa",
+        sorted(by_gana),
+        key="audit_ganas",
+        placeholder="All gaṇas",
+    )
+    st.dataframe(
+        [
+            {
+                "Index": mismatch.entry.base_index,
+                "Gaṇa": mismatch.entry.gana,
+                "Aupadeśika": mismatch.entry.aupadeshika,
+                "Expected": mismatch.expected,
+                "Derived": mismatch.actual,
+                "Rules applied": ", ".join(mismatch.applied_sutras),
+                "Stopped": mismatch.stop_reason.value,
+            }
+            for mismatch in audit.mismatches
+            if not ganas or mismatch.entry.gana in ganas
+        ],
+        hide_index=True,
+        width="stretch",
+    )
+
+
+def show_derivation() -> None:
+    st.write("Explore how the current rules act on a Dhātupāṭha entry.")
+    roots = load_dhatupatha()
+    with st.form("derivation"):
+        root = st.selectbox(
+            "Choose a dhātu",
+            roots,
+            index=None,
+            placeholder="Search by form, index, or meaning",
+            format_func=lambda entry: (
+                f"{entry.base_index} · {entry.aupadeshika} · "
+                f"{entry.artha} · {entry.meaning_english}"
+            ),
+            help="Search the list by typing part of a displayed entry.",
+        )
+        submitted = st.form_submit_button("Run derivation", type="primary")
+
+    if submitted:
+        if root is None:
+            st.warning("Choose a dhātu before running the derivation.")
+        else:
+            st.session_state["derivation_result"] = (
+                root,
+                derive(DerivationState.from_forms(root)),
+            )
+
+    saved = st.session_state.get("derivation_result")
+    if saved is not None:
+        selected_root, result = saved
+        show_result(selected_root, result)
+
+
+def main() -> None:
+    st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
+    st.title("Sanskrit Vyutpatti")
+    st.caption(
+        "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53, 8.4.58, and the "
+        "इर्-इत् vārttika. "
+        "This is not yet a complete word-derivation engine."
+    )
+    derive_tab, audit_tab = st.tabs(["Derive", "Audit"])
+    with derive_tab:
+        show_derivation()
+    with audit_tab:
+        show_audit()
+    with st.expander("About the source"):
+        st.write(
+            "Dhātupāṭha entries are from Ashtadhyayi.com. "
+            "The repository's data notes document the snapshot and svara comparison."
+        )
+        st.link_button(
+            "View Dhātupāṭha source",
+            "https://github.com/ashtadhyayi-com/data/tree/1ad4bfdf66bf73763e4be689d37382e46288bfe4/dhatu",
+        )
+
+
+if __name__ == "__main__":
+    main()

@@ -125,6 +125,17 @@ class DerivationState:
             members = _parse_varnas(form, len(varnas))
             if not members:
                 raise ValueError(f"No वर्णs in form {form!r}.")
+            if isinstance(item, Dhatu):
+                for position, sound in (*item.pronunciation_only, *item.citation_only):
+                    if (
+                        position < 0
+                        or position >= len(members)
+                        or members[position].sound != sound
+                    ):
+                        raise ValueError(
+                            f"Invalid source annotation for {form!r}: "
+                            f"position {position}, sound {sound!r}."
+                        )
             spans.append((form, tuple(varna.ref for varna in members), item))
             varnas.extend(members)
         groups = tuple(
@@ -139,6 +150,18 @@ class DerivationState:
         )
         designations = tuple(
             fact for group in groups for fact in _source_designations(group)
+        )
+        designations += tuple(
+            Designation(group.members[position], "उच्चारणार्थ", "source.pronunciation")
+            for group in groups
+            if group.dhatupatha_entry is not None
+            for position, _ in group.dhatupatha_entry.pronunciation_only
+        )
+        designations += tuple(
+            Designation(group.members[position], "निर्देशार्थ", "source.citation")
+            for group in groups
+            if group.dhatupatha_entry is not None
+            for position, _ in group.dhatupatha_entry.citation_only
         )
         return cls(tuple(varnas), groups, designations)
 

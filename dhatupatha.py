@@ -34,6 +34,16 @@ SVARA_REFERENCES = {
     ),
 }
 
+# Explicitly identified non-root varṇas, indexed in the source spelling.
+PRONUNCIATION_ONLY = {
+    "02.0007": ("चक्षिङ्", ((4, "इ"),)),
+    "05.0038": ("ऋक्षि", ((3, "इ"),)),
+}
+CITATION_ONLY = {
+    "01.0925": ("छदिः", ((3, "इ"), (4, "ः"))),
+    "01.1166": ("ऋति", ((2, "इ"),)),
+}
+
 
 @dataclass(frozen=True, slots=True)
 class Dhatu:
@@ -51,6 +61,8 @@ class Dhatu:
     tags: tuple[str, ...]
     upasargas: tuple[UpasargaSense, ...]
     svara_reference: SvaraReference | None = None
+    pronunciation_only: tuple[tuple[int, str], ...] = ()
+    citation_only: tuple[tuple[int, str], ...] = ()
 
 
 @cache
@@ -58,6 +70,14 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
     """Load the entries in source order, preserving their lexical identities."""
     with path.open(encoding="utf-8") as source:
         entries = json.load(source)["data"]
+    for row in entries:
+        for annotations in (PRONUNCIATION_ONLY, CITATION_ONLY):
+            annotation = annotations.get(row["baseindex"])
+            if annotation is not None and row["aupadeshik"] != annotation[0]:
+                raise ValueError(
+                    f"Source annotation for {row['baseindex']} expects "
+                    f"{annotation[0]!r}, got {row['aupadeshik']!r}."
+                )
     return tuple(
         Dhatu(
             source_id=row["i"],
@@ -72,6 +92,16 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
             meaning_english=row["artha_english"],
             meaning_hindi=row["artha_hindi"],
             svara_reference=SVARA_REFERENCES.get(row["baseindex"]),
+            pronunciation_only=(
+                PRONUNCIATION_ONLY[row["baseindex"]][1]
+                if row["baseindex"] in PRONUNCIATION_ONLY
+                else ()
+            ),
+            citation_only=(
+                CITATION_ONLY[row["baseindex"]][1]
+                if row["baseindex"] in CITATION_ONLY
+                else ()
+            ),
             tags=tuple(tag for tag in row["tags"].split(",") if tag),
             upasargas=tuple(
                 UpasargaSense(item["name"], item["artha_hindi"])

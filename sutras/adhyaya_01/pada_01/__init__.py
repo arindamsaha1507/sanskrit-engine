@@ -1,0 +1,1 @@
+"""First adhyāya, first pāda."""

@@ -8,6 +8,7 @@ from pratyaya import Pratyaya
 from resolver import StopReason, derive
 from step import DerivationState, Designation, ElementRef, LopaKind
 from sutra import Sutra
+from sutras import SUTRAS, VARTTIKAS
 from tests.derivation_cases import RootInput, Target, load_cases
 
 
@@ -164,7 +165,13 @@ class ResolverTest(TestCase):
         (pac,) = find_dhatus("01.1151")
         (drsh,) = find_dhatus("01.1143")
         state = DerivationState.from_forms(pac, drsh)
-        result = derive(state)
+        # The adjacent roots would otherwise assimilate, which is beside the point.
+        rules = [
+            rule
+            for sutra_id, rule in (*SUTRAS.items(), *VARTTIKAS.items())
+            if not sutra_id.startswith("8.4.")
+        ]
+        result = derive(state, rules)
         self.assertEqual(result.stop_reason, StopReason.SETTLED)
         self.assertEqual(
             {group.original_form for group in result.state.groups[len(state.groups) :]},

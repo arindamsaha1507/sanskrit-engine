@@ -7,7 +7,8 @@ from itertools import combinations
 
 from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
 from sutra import Sutra
-from sutras import SUTRAS, VARTTIKAS
+from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 
 
 class StopReason(Enum):
@@ -35,6 +36,8 @@ class ResolutionRound:
     blocks: tuple[BlockDecision, ...]
     selected: Step | None = None
     conflicts: tuple[Conflict, ...] = ()
+    # Candidates held back by 8.2.1 पूर्वत्रासिद्धम् or until the इत् rules settle.
+    deferred: tuple[Step, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,8 +64,26 @@ def _blocks(step: Step) -> tuple[BlockedApplication, ...]:
     return step.blocked_applications
 
 
+def _is_upadesha_rule(step: Step) -> bool:
+    return step.sutra.startswith(
+        ("1.3.", "varttika.ir-it", "source.pronunciation", "source.citation")
+    )
+
+
+def _propose(
+    state: DerivationState, rules: tuple[Sutra, ...]
+) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
+    steps = tuple(step for rule in rules for step in rule.propose(state))
+    kept, deferred = PurvatraAsiddham.defer(steps)
+    # Process इत् and explicit non-root material before other kāryas apply.
+    if any(_is_upadesha_rule(step) and step.before != step.after for step in kept):
+        deferred += tuple(step for step in kept if not _is_upadesha_rule(step))
+        kept = tuple(step for step in kept if _is_upadesha_rule(step))
+    return kept, deferred
+
+
 def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:
-    return tuple(step for rule in rules for step in rule.propose(state))
+    return _propose(state, rules)[0]
 
 
 def _resolve_blocks(
@@ -169,7 +190,9 @@ def derive(
 ) -> DerivationResult:
     """Resolve and re-evaluate until registered rules settle or a decision is needed."""
     installed = (
-        (*SUTRAS.values(), *VARTTIKAS.values()) if rules is None else tuple(rules)
+        (*SUTRAS.values(), *VARTTIKAS.values(), *SOURCE_RULES.values())
+        if rules is None
+        else tuple(rules)
     )
     # Use textual order only to display applications whose independence was checked.
     ordered = tuple(
@@ -189,21 +212,25 @@ def derive(
     seen = set()
     while state not in seen:
         seen.add(state)
-        candidates = _candidates(state, ordered)
+        candidates, deferred = _propose(state, ordered)
         survivors, blocks, conflicts = _resolve_blocks(candidates)
         choices = tuple(step for step in survivors if step.before != step.after)
         conflicts = conflicts or _unresolved_pairs(state, choices, ordered)
         if conflicts:
             rounds.append(
-                ResolutionRound(state, candidates, blocks, conflicts=conflicts)
+                ResolutionRound(
+                    state, candidates, blocks, conflicts=conflicts, deferred=deferred
+                )
             )
             return DerivationResult(state, tuple(rounds), StopReason.UNRESOLVED)
         if not choices:
-            rounds.append(ResolutionRound(state, candidates, blocks))
+            rounds.append(ResolutionRound(state, candidates, blocks, deferred=deferred))
             return DerivationResult(state, tuple(rounds), StopReason.SETTLED)
 
         selected = choices[0]
-        rounds.append(ResolutionRound(state, candidates, blocks, selected))
+        rounds.append(
+            ResolutionRound(state, candidates, blocks, selected, deferred=deferred)
+        )
         state = selected.after
 
     return DerivationResult(state, tuple(rounds), StopReason.CYCLE)
