@@ -15,7 +15,9 @@ uv run streamlit run app.py
 Search the dhātu list by its displayed index, form, or meaning, select an entry,
 and choose **Run derivation**. The result shows the combined visible form, the
 uncollapsed prakriyā with rule text, explanations, before-and-after forms, and
-any recorded blocks or unresolved conflicts.
+any recorded blocks or unresolved conflicts. The **Audit** tab runs every
+dhātu through the installed rules and lists the entries whose derived form
+differs from the listed dhātu.
 
 The engine currently implements sūtras 1.3.1–1.3.9 and an इर्-इत् vārttika.
 “Settled” means those installed rules have no further changes to make; it does
@@ -24,3 +26,17 @@ is not run by this app.
 
 See [data/README.md](data/README.md) for the Dhātupāṭha source and svara
 comparison.
+
+## Audit aupadeśika-to-dhātu reduction
+
+Run the catalogue-wide diagnostic with:
+
+```sh
+uv run python -m unittest -v tests.test_dhatu_derivation
+```
+
+It uses the same resolver as the app to apply the registered sūtras and
+vārttika, then compares each resulting visible form with its listed `dhatu`.
+The full-catalogue test intentionally fails while mismatches remain; its
+failure message reports the count and representative entries. Gaṇasūtra
+catalogue records are excluded because they are not individual dhātus.

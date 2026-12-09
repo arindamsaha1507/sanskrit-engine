@@ -41,6 +41,20 @@ class AppTestCase(TestCase):
         self.assertIn("Target: अँ", [item.value for item in app.caption])
         self.assertIn("Supporting rules: 1.3.2", [item.value for item in app.caption])
 
+    def test_audit_tab_reports_mismatches(self) -> None:
+        app = AppTest.from_file("../app.py").run(timeout=60)
+
+        self.assertFalse(app.exception)
+        self.assertEqual([tab.label for tab in app.tabs], ["Derive", "Audit"])
+        metrics = {item.label: item.value for item in app.metric}
+        self.assertEqual(metrics["Gaṇasūtras excluded"], "30")
+        self.assertEqual(
+            int(metrics["Matching"]) + int(metrics["Mismatching"]),
+            int(metrics["Checked"]),
+        )
+        self.assertGreater(int(metrics["Mismatching"]), 0)
+        self.assertEqual(len(app.dataframe[0].value), int(metrics["Mismatching"]))
+
     def test_requires_a_selection(self) -> None:
         app = AppTest.from_file("../app.py").run()
         app.button[0].click().run()

@@ -1,41 +1,13 @@
 """Explore the current derivation engine with a Dhātupāṭha entry."""
 
 import streamlit as st
-from akshara.varnakaarya import get_shabda  # type: ignore[import-not-found, import-untyped]
 
+from audit import DhatuAudit, audit_dhatupatha
 from dhatupatha import Dhatu, load_dhatupatha
+from render import render_varnas, varna_text
 from resolver import DerivationResult, StopReason, derive
-from step import DerivationState, ElementRef, Varna
+from step import DerivationState, ElementRef
 from sutras import SUTRAS, VARTTIKAS
-
-
-def varna_text(varna: Varna) -> str:
-    sound = varna.sound.removesuffix("३")
-    return (
-        sound
-        + ("ँ" if varna.nasalized else "")
-        + ("३" if varna.sound.endswith("३") else "")
-        + (varna.svara or "")
-    )
-
-
-def render_varnas(varnas: tuple[Varna, ...]) -> str:
-    parts = []
-    pending = []
-    for varna in varnas:
-        pending.append(varna.sound.removesuffix("३"))
-        annotations = (
-            ("ँ" if varna.nasalized else "")
-            + ("३" if varna.sound.endswith("३") else "")
-            + (varna.svara or "")
-        )
-        if annotations:
-            # Akshara combines plain varṇas, but does not handle svara marks.
-            parts.append(get_shabda(pending) + annotations)
-            pending = []
-    if pending:
-        parts.append(get_shabda(pending))
-    return "".join(parts)
 
 
 def visible_text(state: DerivationState) -> str:
@@ -118,15 +90,59 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
                 )
 
 
-def main() -> None:
-    st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
-    st.title("Sanskrit Vyutpatti")
-    st.write("Explore how the current rules act on a Dhātupāṭha entry.")
-    st.caption(
-        "Current coverage: sūtras 1.3.1–1.3.9 and the इर्-इत् vārttika. "
-        "This is not yet a complete word-derivation engine."
+@st.cache_resource(show_spinner="Deriving every dhātu…")
+def cached_audit() -> DhatuAudit:
+    return audit_dhatupatha()
+
+
+def show_audit() -> None:
+    audit = cached_audit()
+    mismatched = len(audit.mismatches)
+    st.write(
+        "Each dhātu's aupadeśika form is run through the installed rules, then "
+        "compared with its listed dhātu form. Many mismatches are expected "
+        "until more sūtras are implemented."
+    )
+    checked, matched, failed, excluded = st.columns(4)
+    checked.metric("Checked", audit.checked)
+    matched.metric("Matching", audit.checked - mismatched)
+    failed.metric("Mismatching", mismatched)
+    excluded.metric("Gaṇasūtras excluded", len(audit.excluded_records))
+
+    by_gana: dict[int, int] = {}
+    for mismatch in audit.mismatches:
+        by_gana[mismatch.entry.gana] = by_gana.get(mismatch.entry.gana, 0) + 1
+    st.subheader("Mismatches by gaṇa")
+    st.bar_chart({"Mismatches": dict(sorted(by_gana.items()))})
+
+    st.subheader("Mismatching entries")
+    ganas = st.multiselect(
+        "Filter by gaṇa",
+        sorted(by_gana),
+        key="audit_ganas",
+        placeholder="All gaṇas",
+    )
+    st.dataframe(
+        [
+            {
+                "Index": mismatch.entry.base_index,
+                "Gaṇa": mismatch.entry.gana,
+                "Aupadeśika": mismatch.entry.aupadeshika,
+                "Expected": mismatch.expected,
+                "Derived": mismatch.actual,
+                "Rules applied": ", ".join(mismatch.applied_sutras),
+                "Stopped": mismatch.stop_reason.value,
+            }
+            for mismatch in audit.mismatches
+            if not ganas or mismatch.entry.gana in ganas
+        ],
+        hide_index=True,
+        width="stretch",
     )
 
+
+def show_derivation() -> None:
+    st.write("Explore how the current rules act on a Dhātupāṭha entry.")
     roots = load_dhatupatha()
     with st.form("derivation"):
         root = st.selectbox(
@@ -156,6 +172,19 @@ def main() -> None:
         selected_root, result = saved
         show_result(selected_root, result)
 
+
+def main() -> None:
+    st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
+    st.title("Sanskrit Vyutpatti")
+    st.caption(
+        "Current coverage: sūtras 1.3.1–1.3.9 and the इर्-इत् vārttika. "
+        "This is not yet a complete word-derivation engine."
+    )
+    derive_tab, audit_tab = st.tabs(["Derive", "Audit"])
+    with derive_tab:
+        show_derivation()
+    with audit_tab:
+        show_audit()
     with st.expander("About the source"):
         st.write(
             "Dhātupāṭha entries are from Ashtadhyayi.com. "
