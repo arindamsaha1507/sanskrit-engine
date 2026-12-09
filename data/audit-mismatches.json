@@ -3,15 +3,6 @@
   "excluded_ganasutras": 30,
   "mismatches": [
     {
-      "index": "01.0018",
-      "gana": 1,
-      "aupadeshika": "ष्वदँ",
-      "expected": "स्वद्",
-      "derived": "ष्वद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0020",
       "gana": 1,
       "aupadeshika": "उर्दँ",
@@ -45,51 +36,6 @@
       "expected": "गूर्द्",
       "derived": "गुर्द्",
       "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0025",
-      "gana": 1,
-      "aupadeshika": "षूदँ",
-      "expected": "सूद्",
-      "derived": "षूद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0049",
-      "gana": 1,
-      "aupadeshika": "षिधँ",
-      "expected": "सिध्",
-      "derived": "षिध्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0050",
-      "gana": 1,
-      "aupadeshika": "षिधूँ",
-      "expected": "सिध्",
-      "derived": "षिध्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0056",
-      "gana": 1,
-      "aupadeshika": "णदँ",
-      "expected": "नद्",
-      "derived": "णद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0069",
-      "gana": 1,
-      "aupadeshika": "णिदिँ",
-      "expected": "निन्द्",
-      "derived": "णिन्द्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
       "stopped": "settled"
     },
     {
@@ -273,21 +219,12 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0142",
-      "gana": 1,
-      "aupadeshika": "णखँ",
-      "expected": "नख्",
-      "derived": "णख्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0143",
       "gana": 1,
       "aupadeshika": "णखिँ",
       "expected": "नङ्ख्",
-      "derived": "णन्ख्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
+      "derived": "नन्ख्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.65", "7.1.58"],
       "stopped": "settled"
     },
     {
@@ -516,24 +453,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0187",
-      "gana": 1,
-      "aupadeshika": "षचँ",
-      "expected": "सच्",
-      "derived": "षच्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0199",
-      "gana": 1,
-      "aupadeshika": "ष्टुचँ",
-      "expected": "स्तुच्",
-      "derived": "ष्टुच्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0208",
       "gana": 1,
       "aupadeshika": "पेबृ",
@@ -547,8 +466,8 @@
       "gana": 1,
       "aupadeshika": "षस्जँ",
       "expected": "सज्ज्",
-      "derived": "षश्ज्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "8.4.40"],
+      "derived": "सश्ज्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64", "8.4.40"],
       "stopped": "settled"
     },
     {
@@ -624,69 +543,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0253",
-      "gana": 1,
-      "aupadeshika": "षलृँ",
-      "expected": "सल्",
-      "derived": "षल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0257",
-      "gana": 1,
-      "aupadeshika": "षर्जँ",
-      "expected": "सर्ज्",
-      "derived": "षर्ज्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0341",
-      "gana": 1,
-      "aupadeshika": "षिटँ",
-      "expected": "सिट्",
-      "derived": "षिट्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0347",
-      "gana": 1,
-      "aupadeshika": "णटँ",
-      "expected": "नट्",
-      "derived": "णट्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0350",
-      "gana": 1,
-      "aupadeshika": "षटँ",
-      "expected": "सट्",
-      "derived": "षट्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0422",
-      "gana": 1,
-      "aupadeshika": "ष्टिपृँ",
-      "expected": "स्तिप्",
-      "derived": "ष्टिप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0423",
-      "gana": 1,
-      "aupadeshika": "ष्टेपृँ",
-      "expected": "स्तेप्",
-      "derived": "ष्टेप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0435",
       "gana": 1,
       "aupadeshika": "कपिँ",
@@ -750,21 +606,12 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0450",
-      "gana": 1,
-      "aupadeshika": "षिधुँ",
-      "expected": "सिध्",
-      "derived": "षिध्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0451",
       "gana": 1,
       "aupadeshika": "ष्टभिँ",
       "expected": "स्तम्भ्",
-      "derived": "ष्टन्भ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
+      "derived": "स्तन्भ्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64", "7.1.58"],
       "stopped": "settled"
     },
     {
@@ -800,24 +647,6 @@
       "aupadeshika": "स्रन्भुँ",
       "expected": "स्रम्भ्",
       "derived": "स्रन्भ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0460",
-      "gana": 1,
-      "aupadeshika": "ष्टुभुँ",
-      "expected": "स्तुभ्",
-      "derived": "ष्टुभ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0466",
-      "gana": 1,
-      "aupadeshika": "षपँ",
-      "expected": "सप्",
-      "derived": "षप्",
       "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
@@ -867,15 +696,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0490",
-      "gana": 1,
-      "aupadeshika": "षर्बँ",
-      "expected": "सर्ब्",
-      "derived": "षर्ब्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0492",
       "gana": 1,
       "aupadeshika": "कुबिँ",
@@ -912,30 +732,12 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0496",
-      "gana": 1,
-      "aupadeshika": "षृभुँ",
-      "expected": "सृभ्",
-      "derived": "षृभ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0497",
       "gana": 1,
       "aupadeshika": "षृन्भुँ",
       "expected": "सृम्भ्",
-      "derived": "षृन्भ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0498",
-      "gana": 1,
-      "aupadeshika": "षिभुँ",
-      "expected": "सिभ्",
-      "derived": "षिभ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
+      "derived": "सृन्भ्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64"],
       "stopped": "settled"
     },
     {
@@ -943,8 +745,8 @@
       "gana": 1,
       "aupadeshika": "षिन्भुँ",
       "expected": "सिम्भ्",
-      "derived": "षिन्भ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
+      "derived": "सिन्भ्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64"],
       "stopped": "settled"
     },
     {
@@ -966,75 +768,12 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0532",
-      "gana": 1,
-      "aupadeshika": "ष्टनँ",
-      "expected": "स्तन्",
-      "derived": "ष्टन्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0535",
       "gana": 1,
       "aupadeshika": "षणँ",
       "expected": "सन्",
-      "derived": "षण्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0552",
-      "gana": 1,
-      "aupadeshika": "णयँ",
-      "expected": "नय्",
-      "derived": "णय्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0574",
-      "gana": 1,
-      "aupadeshika": "षेवृँ",
-      "expected": "सेव्",
-      "derived": "षेव्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0600",
-      "gana": 1,
-      "aupadeshika": "णीलँ",
-      "expected": "नील्",
-      "derived": "णील्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0624",
-      "gana": 1,
-      "aupadeshika": "षेलृँ",
-      "expected": "सेल्",
-      "derived": "षेल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0628",
-      "gana": 1,
-      "aupadeshika": "षलँ",
-      "expected": "सल्",
-      "derived": "षल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0647",
-      "gana": 1,
-      "aupadeshika": "णीवँ",
-      "expected": "नीव्",
-      "derived": "णीव्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
+      "derived": "सण्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64"],
       "stopped": "settled"
     },
     {
@@ -1119,60 +858,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0669",
-      "gana": 1,
-      "aupadeshika": "षर्वँ",
-      "expected": "सर्व्",
-      "derived": "षर्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0673",
-      "gana": 1,
-      "aupadeshika": "णिविँ",
-      "expected": "निन्व्",
-      "derived": "णिन्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0674",
-      "gana": 1,
-      "aupadeshika": "षिविँ",
-      "expected": "सिन्व्",
-      "derived": "षिन्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0704",
-      "gana": 1,
-      "aupadeshika": "णेषृँ",
-      "expected": "नेष्",
-      "derived": "णेष्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0712",
-      "gana": 1,
-      "aupadeshika": "णासृँ",
-      "expected": "नास्",
-      "derived": "णास्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0714",
-      "gana": 1,
-      "aupadeshika": "णसँ",
-      "expected": "नस्",
-      "derived": "णस्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0716",
       "gana": 1,
       "aupadeshika": "शसिँ",
@@ -1215,51 +900,6 @@
       "expected": "घुंष्",
       "derived": "घुण्ष्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58", "8.4.41"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0747",
-      "gana": 1,
-      "aupadeshika": "णिक्षँ",
-      "expected": "निक्ष्",
-      "derived": "णिक्ष्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0749",
-      "gana": 1,
-      "aupadeshika": "ष्ट्रक्षँ",
-      "expected": "स्त्रक्ष्",
-      "derived": "ष्ट्रक्ष्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0751",
-      "gana": 1,
-      "aupadeshika": "ष्टृक्षँ",
-      "expected": "स्तृक्ष्",
-      "derived": "ष्टृक्ष्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0752",
-      "gana": 1,
-      "aupadeshika": "णक्षँ",
-      "expected": "नक्ष्",
-      "derived": "णक्ष्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0759",
-      "gana": 1,
-      "aupadeshika": "षलृँ",
-      "expected": "सल्",
-      "derived": "षल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -1317,24 +957,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0774",
-      "gana": 1,
-      "aupadeshika": "षूषँ",
-      "expected": "सूष्",
-      "derived": "षूष्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0823",
-      "gana": 1,
-      "aupadeshika": "णिशँ",
-      "expected": "निश्",
-      "derived": "णिश्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0829",
       "gana": 1,
       "aupadeshika": "शन्सुँ",
@@ -1368,24 +990,6 @@
       "expected": "बृंह्",
       "derived": "बृन्ह्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0845",
-      "gana": 1,
-      "aupadeshika": "ञिष्विदाँ",
-      "expected": "स्विद्",
-      "derived": "ष्विद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.5", "1.3.9", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0855",
-      "gana": 1,
-      "aupadeshika": "णभँ",
-      "expected": "नभ्",
-      "derived": "णभ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -1443,51 +1047,6 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0890",
-      "gana": 1,
-      "aupadeshika": "णटँ",
-      "expected": "नट्",
-      "derived": "णट्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0891",
-      "gana": 1,
-      "aupadeshika": "ष्टकँ",
-      "expected": "स्तक्",
-      "derived": "ष्टक्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0898",
-      "gana": 1,
-      "aupadeshika": "षगेँ",
-      "expected": "सग्",
-      "derived": "षग्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0899",
-      "gana": 1,
-      "aupadeshika": "ष्टगेँ",
-      "expected": "स्तग्",
-      "derived": "ष्टग्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0909",
-      "gana": 1,
-      "aupadeshika": "ष्ठगेँ",
-      "expected": "स्थग्",
-      "derived": "ष्ठग्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.0925",
       "gana": 1,
       "aupadeshika": "छदिः",
@@ -1515,210 +1074,12 @@
       "stopped": "settled"
     },
     {
-      "index": "01.0963",
-      "gana": 1,
-      "aupadeshika": "षमँ",
-      "expected": "सम्",
-      "derived": "षम्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0964",
-      "gana": 1,
-      "aupadeshika": "ष्टमँ",
-      "expected": "स्तम्",
-      "derived": "ष्टम्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0970",
-      "gana": 1,
-      "aupadeshika": "ष्ठलँ",
-      "expected": "स्थल्",
-      "derived": "ष्ठल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0972",
-      "gana": 1,
-      "aupadeshika": "णलँ",
-      "expected": "नल्",
-      "derived": "णल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0988",
-      "gana": 1,
-      "aupadeshika": "षहँ",
-      "expected": "सह्",
-      "derived": "षह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.0990",
-      "gana": 1,
-      "aupadeshika": "षदॢँ",
-      "expected": "सद्",
-      "derived": "षद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1012",
-      "gana": 1,
-      "aupadeshika": "णिदृँ",
-      "expected": "निद्",
-      "derived": "णिद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1013",
-      "gana": 1,
-      "aupadeshika": "णेदृँ",
-      "expected": "नेद्",
-      "derived": "णेद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1048",
-      "gana": 1,
-      "aupadeshika": "षूर्क्ष्यँ",
-      "expected": "सूर्क्ष्य्",
-      "derived": "षूर्क्ष्य्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1049",
-      "gana": 1,
-      "aupadeshika": "णीञ्",
-      "expected": "नी",
-      "derived": "णी",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1059",
-      "gana": 1,
-      "aupadeshika": "ष्ट्यै",
-      "expected": "स्त्यै",
-      "derived": "ष्ट्यै",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1063",
-      "gana": 1,
-      "aupadeshika": "षै",
-      "expected": "सै",
-      "derived": "षै",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1071",
-      "gana": 1,
-      "aupadeshika": "ष्टै",
-      "expected": "स्तै",
-      "derived": "ष्टै",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1072",
-      "gana": 1,
-      "aupadeshika": "ष्णै",
-      "expected": "स्नै",
-      "derived": "ष्णै",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1077",
-      "gana": 1,
-      "aupadeshika": "ष्ठा",
-      "expected": "स्था",
-      "derived": "ष्ठा",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1091",
-      "gana": 1,
-      "aupadeshika": "षु",
-      "expected": "सु",
-      "derived": "षु",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1099",
-      "gana": 1,
-      "aupadeshika": "ष्मिङ्",
-      "expected": "स्मि",
-      "derived": "ष्मि",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1131",
-      "gana": 1,
-      "aupadeshika": "ष्वन्जँ",
-      "expected": "स्वञ्ज्",
-      "derived": "ष्वञ्ज्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "8.4.40"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1133",
-      "gana": 1,
-      "aupadeshika": "ञिष्विदाँ",
-      "expected": "स्विद्",
-      "derived": "ष्विद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.5", "1.3.9", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1136",
-      "gana": 1,
-      "aupadeshika": "णमँ",
-      "expected": "नम्",
-      "derived": "णम्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1142",
-      "gana": 1,
-      "aupadeshika": "षन्जँ",
-      "expected": "सञ्ज्",
-      "derived": "षञ्ज्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "8.4.40"],
-      "stopped": "settled"
-    },
-    {
       "index": "01.1144",
       "gana": 1,
       "aupadeshika": "दन्शँ",
       "expected": "दंश्",
       "derived": "दञ्श्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "8.4.40"],
-      "stopped": "settled"
-    },
-    {
-      "index": "01.1152",
-      "gana": 1,
-      "aupadeshika": "षचँ",
-      "expected": "सच्",
-      "derived": "षच्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -1753,89 +1114,8 @@
       "gana": 2,
       "aupadeshika": "णिसिँ",
       "expected": "निंस्",
-      "derived": "णिन्स्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0018",
-      "gana": 2,
-      "aupadeshika": "णिजिँ",
-      "expected": "निञ्ज्",
-      "derived": "णिञ्ज्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58", "8.4.40"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0025",
-      "gana": 2,
-      "aupadeshika": "षूङ्",
-      "expected": "सू",
-      "derived": "षू",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0030",
-      "gana": 2,
-      "aupadeshika": "णु",
-      "expected": "नु",
-      "derived": "णु",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0033",
-      "gana": 2,
-      "aupadeshika": "ष्णु",
-      "expected": "स्नु",
-      "derived": "ष्णु",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0036",
-      "gana": 2,
-      "aupadeshika": "षु",
-      "expected": "सु",
-      "derived": "षु",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0038",
-      "gana": 2,
-      "aupadeshika": "ष्टुञ्",
-      "expected": "स्तु",
-      "derived": "ष्टु",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0047",
-      "gana": 2,
-      "aupadeshika": "ष्णा",
-      "expected": "स्ना",
-      "derived": "ष्णा",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0063",
-      "gana": 2,
-      "aupadeshika": "ञिष्वपँ",
-      "expected": "स्वप्",
-      "derived": "ष्वप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.5", "1.3.9", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "02.0073",
-      "gana": 2,
-      "aupadeshika": "षसँ",
-      "expected": "सस्",
-      "derived": "षस्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
+      "derived": "निन्स्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.65", "7.1.58"],
       "stopped": "settled"
     },
     {
@@ -1843,161 +1123,8 @@
       "gana": 2,
       "aupadeshika": "षस्तिँ",
       "expected": "संस्त्",
-      "derived": "षन्स्त्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "03.0012",
-      "gana": 3,
-      "aupadeshika": "णिजिँर्",
-      "expected": "निज्",
-      "derived": "णिज्",
-      "rules": ["1.3.1", "varttika.ir-it", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0002",
-      "gana": 4,
-      "aupadeshika": "षिवुँ",
-      "expected": "सिव्",
-      "derived": "षिव्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0005",
-      "gana": 4,
-      "aupadeshika": "ष्णुसुँ",
-      "expected": "स्नुस्",
-      "derived": "ष्णुस्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0006",
-      "gana": 4,
-      "aupadeshika": "ष्णसुँ",
-      "expected": "स्नस्",
-      "derived": "ष्णस्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0019",
-      "gana": 4,
-      "aupadeshika": "ष्टिमँ",
-      "expected": "स्तिम्",
-      "derived": "ष्टिम्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0020",
-      "gana": 4,
-      "aupadeshika": "ष्टीमँ",
-      "expected": "स्तीम्",
-      "derived": "ष्टीम्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0023",
-      "gana": 4,
-      "aupadeshika": "षहँ",
-      "expected": "सह्",
-      "derived": "षह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0024",
-      "gana": 4,
-      "aupadeshika": "षुहँ",
-      "expected": "सुह्",
-      "derived": "षुह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0027",
-      "gana": 4,
-      "aupadeshika": "षूङ्",
-      "expected": "सू",
-      "derived": "षू",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0042",
-      "gana": 4,
-      "aupadeshika": "षो",
-      "expected": "सो",
-      "derived": "षो",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0062",
-      "gana": 4,
-      "aupadeshika": "णहँ",
-      "expected": "नह्",
-      "derived": "णह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0085",
-      "gana": 4,
-      "aupadeshika": "ष्विदाँ",
-      "expected": "स्विद्",
-      "derived": "ष्विद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0089",
-      "gana": 4,
-      "aupadeshika": "षिधुँ",
-      "expected": "सिध्",
-      "derived": "षिध्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0091",
-      "gana": 4,
-      "aupadeshika": "णशँ",
-      "expected": "नश्",
-      "derived": "णश्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0096",
-      "gana": 4,
-      "aupadeshika": "ष्णुहँ",
-      "expected": "स्नुह्",
-      "derived": "ष्णुह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0097",
-      "gana": 4,
-      "aupadeshika": "ष्णिहँ",
-      "expected": "स्निह्",
-      "derived": "ष्णिह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0127",
-      "gana": 4,
-      "aupadeshika": "ञिष्विदाँ",
-      "expected": "स्विद्",
-      "derived": "ष्विद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.5", "1.3.9", "1.3.9"],
+      "derived": "सन्स्त्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64", "7.1.58"],
       "stopped": "settled"
     },
     {
@@ -2007,69 +1134,6 @@
       "expected": "भ्रंश्",
       "derived": "भ्रञ्श्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "8.4.40"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0151",
-      "gana": 4,
-      "aupadeshika": "ष्टुपँ",
-      "expected": "स्तुप्",
-      "derived": "ष्टुप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0152",
-      "gana": 4,
-      "aupadeshika": "ष्टूपँ",
-      "expected": "स्तूप्",
-      "derived": "ष्टूप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "04.0155",
-      "gana": 4,
-      "aupadeshika": "णभँ",
-      "expected": "नभ्",
-      "derived": "णभ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "05.0001",
-      "gana": 5,
-      "aupadeshika": "षुञ्",
-      "expected": "सु",
-      "derived": "षु",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "05.0002",
-      "gana": 5,
-      "aupadeshika": "षिञ्",
-      "expected": "सि",
-      "derived": "षि",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "05.0021",
-      "gana": 5,
-      "aupadeshika": "ष्टिघँ",
-      "expected": "स्तिघ्",
-      "derived": "ष्टिघ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "05.0024",
-      "gana": 5,
-      "aupadeshika": "षघँ",
-      "expected": "सघ्",
-      "derived": "षघ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -2088,15 +1152,6 @@
       "expected": "ऋक्ष्",
       "derived": "ऋक्षि",
       "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0002",
-      "gana": 6,
-      "aupadeshika": "णुदँ",
-      "expected": "नुद्",
-      "derived": "णुद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -2226,57 +1281,12 @@
       "stopped": "settled"
     },
     {
-      "index": "06.0066",
-      "gana": 6,
-      "aupadeshika": "षुरँ",
-      "expected": "सुर्",
-      "derived": "षुर्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "06.0077",
       "gana": 6,
       "aupadeshika": "तृन्हूँ",
       "expected": "तृंह्",
       "derived": "तृन्ह्",
       "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0087",
-      "gana": 6,
-      "aupadeshika": "णिलँ",
-      "expected": "निल्",
-      "derived": "णिल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0090",
-      "gana": 6,
-      "aupadeshika": "षिलँ",
-      "expected": "सिल्",
-      "derived": "षिल्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0132",
-      "gana": 6,
-      "aupadeshika": "णू",
-      "expected": "नू",
-      "derived": "णू",
-      "rules": ["1.3.1"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0144",
-      "gana": 6,
-      "aupadeshika": "षू",
-      "expected": "सू",
-      "derived": "षू",
-      "rules": ["1.3.1"],
       "stopped": "settled"
     },
     {
@@ -2307,33 +1317,6 @@
       "stopped": "settled"
     },
     {
-      "index": "06.0162",
-      "gana": 6,
-      "aupadeshika": "णुदँ",
-      "expected": "नुद्",
-      "derived": "णुद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0163",
-      "gana": 6,
-      "aupadeshika": "षदॢँ",
-      "expected": "सद्",
-      "derived": "षद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "06.0170",
-      "gana": 6,
-      "aupadeshika": "षिचँ",
-      "expected": "सिच्",
-      "derived": "षिच्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "07.0019",
       "gana": 7,
       "aupadeshika": "हिसिँ",
@@ -2347,17 +1330,8 @@
       "gana": 8,
       "aupadeshika": "षणुँ",
       "expected": "सन्",
-      "derived": "षण्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "09.0005",
-      "gana": 9,
-      "aupadeshika": "षिञ्",
-      "expected": "सि",
-      "derived": "षि",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
+      "derived": "सण्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64"],
       "stopped": "settled"
     },
     {
@@ -2397,15 +1371,6 @@
       "stopped": "settled"
     },
     {
-      "index": "09.0056",
-      "gana": 9,
-      "aupadeshika": "णभँ",
-      "expected": "नभ्",
-      "derived": "णभ्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "10.0023",
       "gana": 10,
       "aupadeshika": "उर्जँ",
@@ -2428,8 +1393,8 @@
       "gana": 10,
       "aupadeshika": "षन्बँ",
       "expected": "सम्ब्",
-      "derived": "षन्ब्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
+      "derived": "सन्ब्",
+      "rules": ["1.3.1", "1.3.2", "1.3.9", "6.1.64"],
       "stopped": "settled"
     },
     {
@@ -2448,42 +1413,6 @@
       "expected": "साम्ब्",
       "derived": "सान्ब्",
       "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0038",
-      "gana": 10,
-      "aupadeshika": "षुट्टँ",
-      "expected": "सुट्ट्",
-      "derived": "षुट्ट्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0051",
-      "gana": 10,
-      "aupadeshika": "षान्त्वँ",
-      "expected": "सान्त्व्",
-      "derived": "षान्त्व्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0055",
-      "gana": 10,
-      "aupadeshika": "ष्णिहँ",
-      "expected": "स्निह्",
-      "derived": "ष्णिह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0058",
-      "gana": 10,
-      "aupadeshika": "ष्मिङ्",
-      "expected": "स्मि",
-      "derived": "ष्मि",
-      "rules": ["1.3.1", "1.3.3", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -2520,15 +1449,6 @@
       "expected": "क्षम्प्",
       "derived": "क्षन्प्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0128",
-      "gana": 10,
-      "aupadeshika": "षट्टँ",
-      "expected": "सट्ट्",
-      "derived": "षट्ट्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -2640,24 +1560,6 @@
       "stopped": "settled"
     },
     {
-      "index": "10.0190",
-      "gana": 10,
-      "aupadeshika": "ष्टुपँ",
-      "expected": "स्तुप्",
-      "derived": "ष्टुप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0191",
-      "gana": 10,
-      "aupadeshika": "ष्टूपँ",
-      "expected": "स्तूप्",
-      "derived": "ष्टूप्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "10.0193",
       "gana": 10,
       "aupadeshika": "दशिँ",
@@ -2682,15 +1584,6 @@
       "expected": "जम्भ्",
       "derived": "जन्भ्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0242",
-      "gana": 10,
-      "aupadeshika": "षूदँ",
-      "expected": "सूद्",
-      "derived": "षूद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {
@@ -2784,15 +1677,6 @@
       "stopped": "settled"
     },
     {
-      "index": "10.0309",
-      "gana": 10,
-      "aupadeshika": "णदँ",
-      "expected": "नद्",
-      "derived": "णद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "10.0317",
       "gana": 10,
       "aupadeshika": "दसिँ",
@@ -2865,39 +1749,12 @@
       "stopped": "settled"
     },
     {
-      "index": "10.0336",
-      "gana": 10,
-      "aupadeshika": "ष्वदँ",
-      "expected": "स्वद्",
-      "derived": "ष्वद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0341",
-      "gana": 10,
-      "aupadeshika": "षहँ",
-      "expected": "सह्",
-      "derived": "षह्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
-      "stopped": "settled"
-    },
-    {
       "index": "10.0366",
       "gana": 10,
       "aupadeshika": "हिसिँ",
       "expected": "हिंस्",
       "derived": "हिन्स्",
       "rules": ["1.3.1", "1.3.2", "1.3.9", "7.1.58"],
-      "stopped": "settled"
-    },
-    {
-      "index": "10.0368",
-      "gana": 10,
-      "aupadeshika": "षदँ",
-      "expected": "सद्",
-      "derived": "षद्",
-      "rules": ["1.3.1", "1.3.2", "1.3.9"],
       "stopped": "settled"
     },
     {

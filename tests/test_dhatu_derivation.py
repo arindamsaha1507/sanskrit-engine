@@ -114,6 +114,33 @@ class DhatuDerivationAuditTest(TestCase):
         result = derive(DerivationState.from_forms("सत्"))
         self.assertFalse({"8.4.40", "8.4.41"} & {step.sutra for step in result.steps})
 
+    def test_root_initial_substitutions(self) -> None:
+        cases = {
+            "01.0018": ("6.1.64", "स्वद्"),
+            "01.0056": ("6.1.65", "नद्"),
+            "01.0049": ("6.1.64", "सिध्"),
+        }
+        for index, (sutra_id, expected) in cases.items():
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, _ = derive_dhatu(entry)
+                self.assertIn(sutra_id, [step.sutra for step in trace])
+                self.assertEqual(actual, expected)
+
+    def test_retained_initial_s_in_exceptional_roots(self) -> None:
+        for index in ("01.0105", "01.0114", "01.0641"):
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, _ = derive_dhatu(entry)
+                self.assertNotIn("6.1.64", [step.sutra for step in trace])
+                self.assertEqual(actual, entry.dhatu)
+
+    def test_conditioned_tavarga_reverts_with_initial_s(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "01.0199")
+        actual, trace, _ = derive_dhatu(entry)
+        self.assertEqual((entry.aupadeshika, actual), ("ष्टुचँ", "स्तुच्"))
+        self.assertIn("6.1.64", [step.sutra for step in trace])
+
     def test_recorded_mismatches_are_current(self) -> None:
         self.assertEqual(
             load_snapshot(),
