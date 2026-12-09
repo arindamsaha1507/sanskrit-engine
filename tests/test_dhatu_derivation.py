@@ -1,5 +1,6 @@
 """Audit whether the installed इत् rules reduce every taught root correctly."""
 
+from dataclasses import replace
 from unittest import TestCase
 
 from audit import (
@@ -12,7 +13,7 @@ from audit import (
 from dhatupatha import load_dhatupatha
 from render import render_varnas
 from resolver import StopReason, derive
-from step import DerivationState
+from step import DerivationState, Designation
 from sutras import SUTRAS
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
 from sutras.adhyaya_01.pada_01.sutra_065 import AloNtyatPurvaUpadha
@@ -50,6 +51,66 @@ class DhatuDerivationAuditTest(TestCase):
             [step.sutra for step in trace],
             ["1.3.1", "1.3.2", "1.3.9"],
         )
+
+    def test_explicit_pronunciation_only_vowel_is_not_it(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "02.0007")
+        actual, trace, stop = derive_dhatu(entry)
+        self.assertEqual((actual, stop), ("चक्ष्", StopReason.SETTLED))
+        omitted = next(step for step in trace if step.sutra == "source.pronunciation")
+        (vowel,) = omitted.targets
+        self.assertIn("उच्चारणार्थ", omitted.reason)
+        self.assertFalse(
+            any(
+                fact.bearer == vowel and fact.name == "इत्"
+                for fact in omitted.after.designations
+            )
+        )
+        self.assertIn("1.3.3", [step.sutra for step in trace])
+        self.assertIn("1.3.9", [step.sutra for step in trace])
+
+    def test_pronunciation_only_is_not_inferred_from_spelling(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "02.0007")
+        actual, trace, _ = derive_dhatu(replace(entry, pronunciation_only=()))
+        self.assertEqual(actual, "चक्षि")
+        self.assertNotIn("source.pronunciation", [step.sutra for step in trace])
+        with self.assertRaises(ValueError):
+            DerivationState.from_forms(replace(entry, pronunciation_only=((3, "इ"),)))
+
+    def test_explicit_pronunciation_only_nasal_vowel_is_not_it(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "02.0007")
+        state = DerivationState.from_forms(replace(entry, aupadeshika="चक्षिँङ्"))
+        self.assertEqual(SUTRAS["1.3.2"].propose(state), ())
+
+    def test_corrected_catalogue_entries_derive_their_listed_roots(self) -> None:
+        cases = {
+            "01.0167": ("कक्खँ", "कक्ख्"),
+            "01.0208": ("पेबृँ", "पेब्"),
+            "10.0180": ("गुर्दँ", "गूर्द्"),
+            "10.0397": ("रन्हँ", "रंह्"),
+            "10.0470": ("कर्णँ", "कर्ण्"),
+        }
+        for index, (taught, expected) in cases.items():
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                self.assertEqual((entry.aupadeshika, entry.dhatu), (taught, expected))
+                actual, _, stop = derive_dhatu(entry)
+                self.assertEqual((actual, stop), (expected, StopReason.SETTLED))
+
+    def test_irregular_source_forms_exclude_documented_non_root_material(self) -> None:
+        cases = {
+            "01.0925": ("छदिः", "छद्", "source.citation", 2),
+            "01.1166": ("ऋति", "ऋत्", "source.citation", 1),
+            "05.0038": ("ऋक्षि", "ऋक्ष्", "source.pronunciation", 1),
+        }
+        for index, (taught, expected, source_rule, targets) in cases.items():
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                self.assertEqual(entry.aupadeshika, taught)
+                actual, trace, stop = derive_dhatu(entry)
+                self.assertEqual((actual, stop), (expected, StopReason.SETTLED))
+                step = next(s for s in trace if s.sutra == source_rule)
+                self.assertEqual(len(step.targets), targets)
+                self.assertNotIn("1.3.9", [s.sutra for s in trace])
 
     def test_removes_prefix_and_final_it_from_kr(self) -> None:
         entry = next(root for root in load_dhatupatha() if root.base_index == "08.0010")
@@ -212,6 +273,18 @@ class DhatuDerivationAuditTest(TestCase):
                 tuk = next(s for s in trace if s.sutra == "6.1.73")
                 self.assertEqual(tuk.supporting_sutras, ("1.1.46",))
 
+    def test_jhalam_jash_voices_a_jhal_before_a_jhash(self) -> None:
+        cases = {"01.0229": "सज्ज्", "06.0004": "भ्रज्ज्", "06.0011": "लज्ज्"}
+        for index, expected in cases.items():
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, _ = derive_dhatu(entry)
+                self.assertEqual(actual, expected)
+                self.assertEqual(
+                    [s.sutra for s in trace if s.sutra in {"8.4.40", "8.4.53"}],
+                    ["8.4.40", "8.4.53"],
+                )
+
     def test_num_prevails_over_tuk_after_the_same_vowel(self) -> None:
         entry = next(r for r in load_dhatupatha() if r.base_index == "01.0243")
         actual, trace, stop = derive_dhatu(entry)
@@ -222,6 +295,30 @@ class DhatuDerivationAuditTest(TestCase):
         entry = next(r for r in load_dhatupatha() if r.base_index == "01.0238")
         _, trace, _ = derive_dhatu(entry)
         self.assertNotIn("6.1.73", [step.sutra for step in trace])
+
+    def test_dirghat_adds_tuk_before_chha(self) -> None:
+        for index in ("01.0233", "01.0238", "10.0170"):
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, stop = derive_dhatu(entry)
+                self.assertEqual((actual, stop), (entry.dhatu, StopReason.SETTLED))
+                step = next(s for s in trace if s.sutra == "6.1.75")
+                self.assertEqual(step.supporting_sutras, ("1.1.46",))
+                self.assertNotIn("6.1.73", [s.sutra for s in trace])
+
+    def test_dirghat_requires_a_long_vowel_followed_by_chha(self) -> None:
+        rule = SUTRAS["6.1.75"]
+        for form in ("अछ्", "आक्", "आ३छ्"):
+            with self.subTest(form=form):
+                self.assertEqual(rule.apply(DerivationState.from_forms(form)), ())
+
+    def test_num_prevails_over_dirghat_after_the_same_vowel(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "01.0243")
+        entry = replace(entry, aupadeshika="आछिँ")
+        actual, trace, stop = derive_dhatu(entry)
+        self.assertEqual((actual, stop), ("आञ्छ्", StopReason.SETTLED))
+        self.assertIn("7.1.58", [step.sutra for step in trace])
+        self.assertNotIn("6.1.75", [step.sutra for step in trace])
 
     def test_upadhayam_cha_needs_the_ik_before_an_upadha_r(self) -> None:
         for index in ("06.0121", "01.0572", "01.0002"):
@@ -268,6 +365,42 @@ class DhatuDerivationAuditTest(TestCase):
         actual, trace, _ = derive_dhatu(entry)
         self.assertEqual((entry.aupadeshika, actual), ("ष्टुचँ", "स्तुच्"))
         self.assertIn("6.1.64", [step.sutra for step in trace])
+
+    def test_initial_sh_conditioned_natva_reverts(self) -> None:
+        for index in ("01.0535", "08.0002"):
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, stop = derive_dhatu(entry)
+                self.assertEqual((actual, stop), ("सन्", StopReason.SETTLED))
+                step = next(s for s in trace if s.sutra == "6.1.64")
+                self.assertIn("ण्", step.reason)
+
+    def test_initial_sh_natva_reversion_respects_interveners_and_root(self) -> None:
+        rule = SUTRAS["6.1.64"]
+        for form, expected in (
+            ("षकण्", "सकन्"),
+            ("षयण्", "सयन्"),
+            ("षतण्", "सतण्"),
+            ("षरण्", "सरण्"),
+            ("षषण्", "सषण्"),
+        ):
+            with self.subTest(form=form):
+                state = DerivationState.from_forms(form)
+                state = replace(
+                    state,
+                    designations=(Designation(state.groups[0].ref, "धातु", "1.3.1"),),
+                )
+                step = rule.apply(state)[0]
+                self.assertEqual(render_varnas(step.after.visible_varnas()), expected)
+
+        state = DerivationState.from_forms("ष", "ण्")
+        state = replace(
+            state,
+            designations=(Designation(state.groups[0].ref, "धातु", "1.3.1"),),
+        )
+        self.assertEqual(
+            render_varnas(rule.apply(state)[0].after.visible_varnas()), "सण्"
+        )
 
     def test_recorded_mismatches_are_current(self) -> None:
         self.assertEqual(

@@ -15,11 +15,12 @@ class Chhe(Sutra):
     """तुक् is inserted after a ह्रस्व before छ्, as in उछ् → उत्छ्.
 
     The तुक् is a कित्, so 1.1.46 places it at the end of the ह्रस्व, that is,
-    just before the छ्. The दीर्घ case of 6.1.75 is not modelled.
+    just before the छ्.
     """
 
     chapter, quarter, number = 6, 1, 73
     text = "छे च"
+    vowel_length = "ह्रस्व"
 
     def _matches(self, state: DerivationState) -> dict[ElementRef, Varna]:
         visible = state.visible_varnas()
@@ -27,7 +28,7 @@ class Chhe(Sutra):
             varna.ref: following
             for varna, following in zip(visible, visible[1:])
             if following.sound == "छ्"
-            and UkaloJjhrasvaDirghaplutah.classify(varna.sound) == "ह्रस्व"
+            and UkaloJjhrasvaDirghaplutah.classify(varna.sound) == self.vowel_length
         }
 
     def find_targets(
@@ -61,4 +62,7 @@ class Chhe(Sutra):
     ) -> str:
         following = self._matches(before)[targets[0]]
         vowel = next(varna for varna in before.varnas if varna.ref == targets[0])
-        return f"{vowel.sound} is ह्रस्व and {following.sound} follows, so तुक् is added."
+        return (
+            f"{vowel.sound} is {self.vowel_length} and {following.sound} follows, "
+            "so तुक् is added."
+        )

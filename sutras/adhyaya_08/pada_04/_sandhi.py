@@ -3,7 +3,7 @@
 from dataclasses import replace
 from typing import ClassVar
 
-from step import DerivationState, ElementRef, Varna
+from step import BlockedApplication, DerivationState, ElementRef, Step, Varna
 from sutra import Sutra
 
 
@@ -47,6 +47,18 @@ class AssimilationSutra(Sutra):
                 else varna
                 for varna in state.varnas
             ),
+        )
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        # 8.4.53 is asiddha for this earlier rule, so it acts only on the result.
+        return replace(
+            super().record(before, after, targets),
+            blocked_applications=(BlockedApplication("8.4.53", targets),),
         )
 
     def explain(

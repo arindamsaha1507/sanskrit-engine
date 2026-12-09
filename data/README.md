@@ -6,6 +6,33 @@ The snapshot in `dhatupatha.json` comes from
 [dhatu/data.txt at revision 1ad4bfd](https://github.com/ashtadhyayi-com/data/blob/1ad4bfdf66bf73763e4be689d37382e46288bfe4/dhatu/data.txt).
 The project hooks normalize its JSON formatting and line endings.
 
+The following user-confirmed corrections are applied to the snapshot:
+
+| Index   | Field      | Source | Corrected |
+| ------- | ---------- | ------ | --------- |
+| 01.0167 | aupadeshik | कक्ख   | कक्खँ     |
+| 01.0208 | aupadeshik | पेबृ   | पेबृँ     |
+| 10.0180 | dhatu      | गूद्   | गूर्द्    |
+| 10.0397 | aupadeshik | रन्ह्  | रन्हँ     |
+| 10.0470 | dhatu      | कर्ण   | कर्ण्     |
+
+For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
+the user's explanation. This annotation is kept separately from the source
+snapshot; pronunciation-only sounds are not inferred from spelling.
+
+## Irregular dhātu citations
+
+These source forms are retained; their underlying aupadeśika forms are unclear:
+
+- 01.0925 छदिः: the source describes इः as a धातु-निर्देश involving इक्,
+  with इ indicating मित्त्व.
+- 01.1166 ऋति: a सौत्र धातु, described as त्-final but cited with इ.
+- 05.0038 ऋक्षि: the source explicitly describes इ as उच्चारणार्थ.
+
+The audit excludes the explicitly identified citation or pronunciation
+material when deriving the root. This is not a general implementation of इक्,
+मित्त्व, or a method for inferring the underlying aupadeśika form.
+
 ## Svara comparison
 
 `dhatu-svara-comparison.json` pairs all 2,259 catalogue IDs with
@@ -13,6 +40,8 @@ The project hooks normalize its JSON formatting and line endings.
 from the Ambuda project. Vidyut starts from Ashtadhyayi.com and draws its
 svaras partly from SanskritVerb and partly from mechanical inference.
 See [Vidyut's data notes](https://docs.rs/crate/vidyut-prakriya/0.1.0/source/data/README.md).
+The comparison preserves the original Ashtadhyayi.com spellings, before the
+corrections above.
 
 The comparison transliterates Vidyut's SLP1 to Devanagari and compares
 NFC-normalized forms. The second pass ignores only svara marks; it retains

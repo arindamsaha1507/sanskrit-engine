@@ -78,7 +78,10 @@ class IditoNumDhatoh(Sutra):
         return replace(
             super().record(before, after, targets),
             supporting_sutras=("1.1.47",),
-            blocked_applications=(BlockedApplication("6.1.73", (vowel.ref,)),),
+            blocked_applications=(
+                BlockedApplication("6.1.73", (vowel.ref,)),
+                BlockedApplication("6.1.75", (vowel.ref,)),
+            ),
         )
 
     def explain(

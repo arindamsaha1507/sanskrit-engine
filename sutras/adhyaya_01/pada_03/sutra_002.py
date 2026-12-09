@@ -28,6 +28,11 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
 
     def candidates(self, state: DerivationState) -> Iterator[tuple[VarnaGroup, Varna]]:
         owner: dict[ElementRef, VarnaGroup] = {}
+        non_root = {
+            fact.bearer
+            for fact in state.designations
+            if fact.name in {"उच्चारणार्थ", "निर्देशार्थ"}
+        }
         for taught_group in upadesha_groups(state):
             for member in taught_group.members:
                 owner.setdefault(member, taught_group)
@@ -35,6 +40,7 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
             group = owner.get(varna.ref)
             if (
                 group is not None
+                and varna.ref not in non_root
                 and varna.nasalized
                 and varna.sound.removesuffix("३") in VOWELS
             ):

@@ -52,8 +52,17 @@ class AppTestCase(TestCase):
             int(metrics["Matching"]) + int(metrics["Mismatching"]),
             int(metrics["Checked"]),
         )
-        self.assertGreater(int(metrics["Mismatching"]), 0)
-        self.assertEqual(len(app.dataframe[0].value), int(metrics["Mismatching"]))
+        mismatching = int(metrics["Mismatching"])
+        if mismatching:
+            self.assertEqual(len(app.dataframe[0].value), mismatching)
+        else:
+            self.assertTrue(
+                any(
+                    "No mismatches under the installed rules" in i.value
+                    for i in app.info
+                )
+            )
+            self.assertEqual(len(app.dataframe), 0)
 
     def test_requires_a_selection(self) -> None:
         app = AppTest.from_file("../app.py").run()

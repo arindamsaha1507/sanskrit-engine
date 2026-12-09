@@ -20,11 +20,16 @@ dhātu through the installed rules and lists the entries whose derived form
 differs from the listed dhātu.
 
 The engine currently implements sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9,
-6.1.64–65, 6.1.73, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.58, and an
-इर्-इत् vārttika.
+6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53,
+8.4.58,
+and an इर्-इत् vārttika.
 “Settled” means those installed rules have no further changes to make; it does
 not mean a complete word has been derived. The separate worked अन्वय example
 is not run by this app.
+
+For 6.1.64, the engine infers and reverses initial-ष्-conditioned णत्व in a
+root's taught spelling when permitted intervening sounds are present. This
+does not model 8.4.2 as a general forward rule.
 
 See [data/README.md](data/README.md) for the Dhātupāṭha source and svara
 comparison.

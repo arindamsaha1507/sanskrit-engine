@@ -17,11 +17,18 @@ class RootInitialSutra(Sutra):
     # Sounds that depended on the replaced initial and revert with it.
     reverts: ClassVar[dict[str, str]] = {}
 
+    def _dependent_reversions(
+        self, state: DerivationState, visible: tuple[Varna, ...]
+    ) -> tuple[Varna, ...]:
+        if len(visible) > 1 and visible[1].sound in self.reverts:
+            return (visible[1],)
+        return ()
+
     def _matches(
         self, state: DerivationState
-    ) -> dict[ElementRef, tuple[VarnaGroup, Varna, Varna | None]]:
+    ) -> dict[ElementRef, tuple[VarnaGroup, Varna, tuple[Varna, ...]]]:
         roots = {fact.bearer for fact in state.designations if fact.name == "धातु"}
-        matches: dict[ElementRef, tuple[VarnaGroup, Varna, Varna | None]] = {}
+        matches: dict[ElementRef, tuple[VarnaGroup, Varna, tuple[Varna, ...]]] = {}
         for group in state.groups:
             if (
                 group.ref not in roots
@@ -32,10 +39,11 @@ class RootInitialSutra(Sutra):
             visible = state.visible_varnas(group)
             if not visible or visible[0].sound != self.old:
                 continue
-            follower = visible[1] if len(visible) > 1 else None
-            if follower is not None and follower.sound not in self.reverts:
-                follower = None
-            matches[group.ref] = (group, visible[0], follower)
+            matches[group.ref] = (
+                group,
+                visible[0],
+                self._dependent_reversions(state, visible),
+            )
         return matches
 
     def find_targets(
@@ -49,9 +57,9 @@ class RootInitialSutra(Sutra):
         match = self._matches(state).get(targets[0]) if len(targets) == 1 else None
         if match is None:
             return None
-        _, initial, follower = match
+        _, initial, followers = match
         sounds = {initial.ref: self.new}
-        if follower is not None:
+        for follower in followers:
             sounds[follower.ref] = self.reverts[follower.sound]
         return replace(
             state,
@@ -69,11 +77,11 @@ class RootInitialSutra(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> str:
-        group, initial, follower = self._matches(before)[targets[0]]
+        group, initial, followers = self._matches(before)[targets[0]]
         text = f"{group.original_form} begins with {initial.sound}, which becomes {self.new}."
-        if follower is not None:
+        for follower in followers:
             text += (
-                f" The following {follower.sound} was conditioned by it, "
+                f" A following {follower.sound} was conditioned by it, "
                 f"so it becomes {self.reverts[follower.sound]}."
             )
         return text

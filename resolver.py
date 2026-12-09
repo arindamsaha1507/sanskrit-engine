@@ -7,7 +7,7 @@ from itertools import combinations
 
 from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
 from sutra import Sutra
-from sutras import SUTRAS, VARTTIKAS
+from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 
 
@@ -64,8 +64,10 @@ def _blocks(step: Step) -> tuple[BlockedApplication, ...]:
     return step.blocked_applications
 
 
-def _is_it_rule(step: Step) -> bool:
-    return step.sutra.startswith(("1.3.", "varttika.ir-it"))
+def _is_upadesha_rule(step: Step) -> bool:
+    return step.sutra.startswith(
+        ("1.3.", "varttika.ir-it", "source.pronunciation", "source.citation")
+    )
 
 
 def _propose(
@@ -73,10 +75,10 @@ def _propose(
 ) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
     steps = tuple(step for rule in rules for step in rule.propose(state))
     kept, deferred = PurvatraAsiddham.defer(steps)
-    # इत् is marked and elided at the upadeśa stage, before other kāryas apply.
-    if any(_is_it_rule(step) and step.before != step.after for step in kept):
-        deferred += tuple(step for step in kept if not _is_it_rule(step))
-        kept = tuple(step for step in kept if _is_it_rule(step))
+    # Process इत् and explicit non-root material before other kāryas apply.
+    if any(_is_upadesha_rule(step) and step.before != step.after for step in kept):
+        deferred += tuple(step for step in kept if not _is_upadesha_rule(step))
+        kept = tuple(step for step in kept if _is_upadesha_rule(step))
     return kept, deferred
 
 
@@ -188,7 +190,9 @@ def derive(
 ) -> DerivationResult:
     """Resolve and re-evaluate until registered rules settle or a decision is needed."""
     installed = (
-        (*SUTRAS.values(), *VARTTIKAS.values()) if rules is None else tuple(rules)
+        (*SUTRAS.values(), *VARTTIKAS.values(), *SOURCE_RULES.values())
+        if rules is None
+        else tuple(rules)
     )
     # Use textual order only to display applications whose independence was checked.
     ordered = tuple(

@@ -7,7 +7,7 @@ from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
 from resolver import DerivationResult, StopReason, derive
 from step import DerivationState, ElementRef
-from sutras import SUTRAS, VARTTIKAS
+from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 
 
 def visible_text(state: DerivationState) -> str:
@@ -52,7 +52,11 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
         st.info("No state-changing rule was applied.")
     for number, step in enumerate(result.steps, start=1):
         with st.container(border=True):
-            rule = SUTRAS.get(step.sutra) or VARTTIKAS.get(step.sutra)
+            rule = (
+                SUTRAS.get(step.sutra)
+                or VARTTIKAS.get(step.sutra)
+                or SOURCE_RULES.get(step.sutra)
+            )
             heading = f"{number}. {step.sutra}"
             if rule and rule.text:
                 heading += f" · {rule.text}"
@@ -108,6 +112,10 @@ def show_audit() -> None:
     matched.metric("Matching", audit.checked - mismatched)
     failed.metric("Mismatching", mismatched)
     excluded.metric("Gaṇasūtras excluded", len(audit.excluded_records))
+
+    if not mismatched:
+        st.info("No mismatches under the installed rules and source annotations.")
+        return
 
     by_gana: dict[int, int] = {}
     for mismatch in audit.mismatches:
@@ -177,7 +185,7 @@ def main() -> None:
     st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
     st.title("Sanskrit Vyutpatti")
     st.caption(
-        "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, 6.1.64–65, 6.1.73, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.58, and the "
+        "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53, 8.4.58, and the "
         "इर्-इत् vārttika. "
         "This is not yet a complete word-derivation engine."
     )
