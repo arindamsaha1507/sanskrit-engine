@@ -1,6 +1,7 @@
 """Index of executable sūtras keyed by adhyāya.pāda.sūtra."""
 
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
 from sutras.adhyaya_01.pada_03.sutra_001 import BhuvadayoDhatavah
 from sutras.adhyaya_01.pada_03.sutra_002 import UpadesheAjanunasikaIt
 from sutras.adhyaya_01.pada_03.sutra_003 import Halantyam
@@ -11,10 +12,12 @@ from sutras.adhyaya_01.pada_03.sutra_007 import Chutu
 from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
 from sutras.adhyaya_01.pada_03.sutra_009 import TasyaLopah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
+from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
 
 SUTRAS: dict[str, Sutra] = {
     sutra.sutra_id: sutra
     for sutra in (
+        MidachoNtyatParah(),
         BhuvadayoDhatavah(),
         UpadesheAjanunasikaIt(),
         Halantyam(),
@@ -24,6 +27,7 @@ SUTRAS: dict[str, Sutra] = {
         Chutu(),
         Lashakvataddhite(),
         TasyaLopah(),
+        IditoNumDhatoh(),
     )
 }
 

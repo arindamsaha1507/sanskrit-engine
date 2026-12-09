@@ -4,6 +4,10 @@ from unittest import TestCase
 
 from audit import DhatuAudit, audit_dhatupatha, derive_dhatu
 from dhatupatha import load_dhatupatha
+from resolver import derive
+from step import DerivationState
+from sutras import SUTRAS
+from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
 
 
 def _format_mismatches(audit: DhatuAudit, limit: int = 20) -> str:
@@ -47,6 +51,41 @@ class DhatuDerivationAuditTest(TestCase):
             [step.sutra for step in trace],
             ["1.3.1", "1.3.3", "1.3.5", "1.3.9", "1.3.9"],
         )
+
+    def test_idito_num_inserts_after_last_vowel(self) -> None:
+        entry = next(root for root in load_dhatupatha() if root.base_index == "01.0011")
+        actual, trace, _ = derive_dhatu(entry)
+
+        self.assertEqual(actual, entry.dhatu)
+        self.assertEqual(
+            [step.sutra for step in trace], ["1.3.1", "1.3.2", "1.3.9", "7.1.58"]
+        )
+        self.assertEqual(trace[-1].supporting_sutras, ("1.1.47",))
+
+    def test_midacho_ntyat_parah_only_places_the_augment(self) -> None:
+        entry = next(root for root in load_dhatupatha() if root.base_index == "01.0011")
+        state = DerivationState.from_forms(entry)
+        group = state.groups[0]
+        rule = SUTRAS["1.1.47"]
+
+        self.assertEqual(rule.apply(state), ())
+        before = MidachoNtyatParah.anchor(state, group)
+        self.assertIsNotNone(before)
+        self.assertEqual(before.sound if before else None, "इ")
+
+        elided = derive(state, [SUTRAS[i] for i in ("1.3.1", "1.3.2", "1.3.9")]).state
+        after = MidachoNtyatParah.anchor(elided, elided.groups[0])
+        self.assertEqual(after.sound if after else None, "अ")
+        self.assertIsNone(
+            MidachoNtyatParah.anchor(DerivationState.from_forms("ष्"), state.groups[0])
+        )
+
+    def test_idito_num_skips_roots_without_an_it_i(self) -> None:
+        for index in ("01.0002", "01.1143"):
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                _, trace, _ = derive_dhatu(entry)
+                self.assertNotIn("7.1.58", [step.sutra for step in trace])
 
     def test_entire_dhatupatha_matches_listed_dhatu(self) -> None:
         audit = audit_dhatupatha()

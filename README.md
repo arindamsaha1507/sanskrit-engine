@@ -19,7 +19,8 @@ any recorded blocks or unresolved conflicts. The **Audit** tab runs every
 dhātu through the installed rules and lists the entries whose derived form
 differs from the listed dhātu.
 
-The engine currently implements sūtras 1.3.1–1.3.9 and an इर्-इत् vārttika.
+The engine currently implements sūtras 1.1.47, 1.3.1–1.3.9, 7.1.58, and an
+इर्-इत् vārttika.
 “Settled” means those installed rules have no further changes to make; it does
 not mean a complete word has been derived. The separate worked अन्वय example
 is not run by this app.

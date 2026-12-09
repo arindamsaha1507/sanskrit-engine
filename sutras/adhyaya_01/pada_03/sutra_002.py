@@ -12,7 +12,7 @@ from sutras.adhyaya_01.pada_03.varttika_ir_it import ir_endings
 
 # The pratyāhāra supplies the basic vowels. Include their long counterparts
 # for the current Varna model, which stores vowel quality and length together.
-_VOWELS = frozenset(adir_antyena_sah_eta("अ", "च्")[0].sounds) | frozenset(
+VOWELS = frozenset(adir_antyena_sah_eta("अ", "च्")[0].sounds) | frozenset(
     ("आ", "ई", "ऊ", "ॠ", "ॡ")
 )
 
@@ -36,7 +36,7 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
             if (
                 group is not None
                 and varna.nasalized
-                and varna.sound.removesuffix("३") in _VOWELS
+                and varna.sound.removesuffix("३") in VOWELS
             ):
                 yield group, varna
 

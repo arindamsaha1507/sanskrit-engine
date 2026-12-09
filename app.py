@@ -177,7 +177,8 @@ def main() -> None:
     st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
     st.title("Sanskrit Vyutpatti")
     st.caption(
-        "Current coverage: sūtras 1.3.1–1.3.9 and the इर्-इत् vārttika. "
+        "Current coverage: sūtras 1.1.47, 1.3.1–1.3.9, 7.1.58, and the "
+        "इर्-इत् vārttika. "
         "This is not yet a complete word-derivation engine."
     )
     derive_tab, audit_tab = st.tabs(["Derive", "Audit"])
