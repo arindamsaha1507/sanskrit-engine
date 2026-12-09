@@ -36,7 +36,7 @@ class ResolutionRound:
     blocks: tuple[BlockDecision, ...]
     selected: Step | None = None
     conflicts: tuple[Conflict, ...] = ()
-    # Tripādī candidates held back by 8.2.1 पूर्वत्रासिद्धम्.
+    # Candidates held back by 8.2.1 पूर्वत्रासिद्धम् or until the इत् rules settle.
     deferred: tuple[Step, ...] = ()
 
 
@@ -64,11 +64,20 @@ def _blocks(step: Step) -> tuple[BlockedApplication, ...]:
     return step.blocked_applications
 
 
+def _is_it_rule(step: Step) -> bool:
+    return step.sutra.startswith(("1.3.", "varttika.ir-it"))
+
+
 def _propose(
     state: DerivationState, rules: tuple[Sutra, ...]
 ) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
     steps = tuple(step for rule in rules for step in rule.propose(state))
-    return PurvatraAsiddham.defer(steps)
+    kept, deferred = PurvatraAsiddham.defer(steps)
+    # इत् is marked and elided at the upadeśa stage, before other kāryas apply.
+    if any(_is_it_rule(step) and step.before != step.after for step in kept):
+        deferred += tuple(step for step in kept if not _is_it_rule(step))
+        kept = tuple(step for step in kept if _is_it_rule(step))
+    return kept, deferred
 
 
 def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:

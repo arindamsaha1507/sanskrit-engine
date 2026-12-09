@@ -5,8 +5,16 @@ See https://ashtadhyayi.com/sutraani/7/1/58.
 
 from dataclasses import replace
 
-from step import DerivationState, Designation, ElementRef, Step, Varna, VarnaGroup
+from step import (
+    BlockedApplication,
+    DerivationState,
+    ElementRef,
+    Step,
+    Varna,
+    VarnaGroup,
+)
 from sutra import Sutra
+from sutras._augment import insert_after
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
 
 
@@ -56,35 +64,8 @@ class IditoNumDhatoh(Sutra):
         match = self._matches(state).get(targets[0]) if len(targets) == 1 else None
         if match is None:
             return None
-        group, vowel = match
-        new_ref = ElementRef(
-            max([g.ref.id for g in state.groups] + [v.ref.id for v in state.varnas]) + 1
-        )
-        position = next(
-            index for index, varna in enumerate(state.varnas) if varna.ref == vowel.ref
-        )
-        member_position = group.members.index(vowel.ref)
-        members = (
-            group.members[: member_position + 1]
-            + (new_ref,)
-            + group.members[member_position + 1 :]
-        )
-        return replace(
-            state,
-            varnas=(
-                *state.varnas[: position + 1],
-                Varna(new_ref, "न्"),
-                *state.varnas[position + 1 :],
-            ),
-            groups=tuple(
-                replace(span, members=members) if span.ref == group.ref else span
-                for span in state.groups
-            ),
-            designations=(
-                *state.designations,
-                Designation(new_ref, "नुम्", self.sutra_id),
-            ),
-        )
+        _, vowel = match
+        return insert_after(state, vowel, "न्", "नुम्", self.sutra_id)
 
     def record(
         self,
@@ -92,8 +73,12 @@ class IditoNumDhatoh(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> Step:
+        _, vowel = self._matches(before)[targets[0]]
+        # Both want to follow the same vowel; the later rule prevails (1.4.2).
         return replace(
-            super().record(before, after, targets), supporting_sutras=("1.1.47",)
+            super().record(before, after, targets),
+            supporting_sutras=("1.1.47",),
+            blocked_applications=(BlockedApplication("6.1.73", (vowel.ref,)),),
         )
 
     def explain(

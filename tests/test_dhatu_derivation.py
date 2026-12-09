@@ -198,6 +198,29 @@ class DhatuDerivationAuditTest(TestCase):
         step = next(s for s in trace if s.sutra == "8.2.78")
         self.assertEqual(step.supporting_sutras, ("1.1.65", "1.2.27"))
 
+    def test_chhe_adds_tuk_after_a_hrasva_before_chha(self) -> None:
+        cases = {"01.0242": "युच्छ्", "01.0234": "लच्छ्", "01.0244": "उच्छ्"}
+        for index, expected in cases.items():
+            with self.subTest(index=index):
+                entry = next(r for r in load_dhatupatha() if r.base_index == index)
+                actual, trace, _ = derive_dhatu(entry)
+                self.assertEqual(actual, expected)
+                self.assertEqual(
+                    [s.sutra for s in trace if s.sutra in {"6.1.73", "8.4.40"}],
+                    ["6.1.73", "8.4.40"],
+                )
+
+    def test_num_prevails_over_tuk_after_the_same_vowel(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "01.0243")
+        actual, trace, stop = derive_dhatu(entry)
+        self.assertEqual((actual, stop), (entry.dhatu, StopReason.SETTLED))
+        self.assertNotIn("6.1.73", [step.sutra for step in trace])
+
+    def test_chhe_ignores_a_long_vowel_before_chha(self) -> None:
+        entry = next(r for r in load_dhatupatha() if r.base_index == "01.0238")
+        _, trace, _ = derive_dhatu(entry)
+        self.assertNotIn("6.1.73", [step.sutra for step in trace])
+
     def test_upadhayam_cha_needs_the_ik_before_an_upadha_r(self) -> None:
         for index in ("06.0121", "01.0572", "01.0002"):
             with self.subTest(index=index):
