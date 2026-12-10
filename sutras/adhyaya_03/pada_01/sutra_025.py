@@ -7,7 +7,7 @@ https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.25.htm
 from dataclasses import replace
 
 from pratyaya import Pratyaya
-from step import DerivationState, ElementRef, Varna, VarnaGroup
+from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
 
 # त्वच is the a-final nominal explicitly distinguished in the Kāśikā.
@@ -101,6 +101,16 @@ class SatyapadibhyahNic(Sutra):
                 base, Pratyaya("णिच्", self.sutra_id, vibhakti=False, taddhita=False)
             )
         return state
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        return replace(
+            super().record(before, after, targets), supporting_sutras=("3.1.2",)
+        )
 
     @staticmethod
     def _prepare_base(

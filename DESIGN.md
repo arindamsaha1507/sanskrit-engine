@@ -138,6 +138,14 @@ subgroups remain inside their parent card instead of becoming extra elements.
 **The Bearer Rule.** A designation stays beside the element or sound that
 bears it. Do not promote a sound's इत् tag to the whole dhātu.
 
+### Derived dhātu cards
+
+A धातु group formed by 3.1.32 encloses its base and affix cards. Its own
+धातु tag applies to the whole combination; child tags remain on their
+bearers. Children use the warm workspace surface and wrap vertically on
+mobile. They are not repeated as top-level cards. सनादि uses the violet
+affix-tag palette.
+
 ### Designation tags
 
 Newly assigned facts receive an explicit NEW label in the after-state.

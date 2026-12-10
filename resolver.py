@@ -82,6 +82,11 @@ def _propose(
     state: DerivationState, rules: tuple[Sutra, ...]
 ) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
     steps = tuple(step for rule in rules for step in rule.propose(state))
+    # Affix-specific इत् rules require प्रत्यय-संज्ञा. Establish it before
+    # collecting markers, so तस्य लोपः still removes them in one batch.
+    designating = tuple(step for step in steps if step.sutra == "3.1.1")
+    if designating:
+        return designating, tuple(step for step in steps if step not in designating)
     introducing = {rule.sutra_id for rule in rules if rule.introduces_pratyaya}
     # Prepare the taught base before introducing an affix. This is an engine
     # phase boundary, not a general precedence claim between unrelated sūtras.

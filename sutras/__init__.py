@@ -22,6 +22,12 @@ from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
 from sutras.adhyaya_01.pada_03.sutra_009 import TasyaLopah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
 from sutras.adhyaya_01.pada_04.sutra_002 import VipratishedheParamKaryam
+from sutras.adhyaya_03.pada_01.sutra_001 import Pratyayah
+from sutras.adhyaya_03.pada_01.sutra_002 import Parashcha
+from sutras.adhyaya_03.pada_01.sutra_003 import Adyudattashcha
+from sutras.adhyaya_03.pada_01.sutra_004 import AnudattauSuppitau
+from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
+from sutras.adhyaya_03.pada_01.sutra_032 import SanadyantaDhatavah
 from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
@@ -60,6 +66,12 @@ SUTRAS: dict[str, Sutra] = {
         Lashakvataddhite(),
         TasyaLopah(),
         VipratishedheParamKaryam(),
+        Pratyayah(),
+        Parashcha(),
+        Adyudattashcha(),
+        AnudattauSuppitau(),
+        GuptijkidbhyahSan(),
+        SanadyantaDhatavah(),
         SatyapadibhyahNic(),
         DhatvaderShahSah(),
         NoNah(),

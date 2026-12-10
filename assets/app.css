@@ -238,3 +238,16 @@ a.sv-tag:focus-visible {
   border-bottom: 1px solid var(--sv-accent);
   transform: rotate(45deg);
 }
+
+/* A derived dhātu encloses its grammatical components, without repeating them. */
+.sv-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.sv-components > .sv-card {
+  min-width: 0;
+  background: #f7f5ef;
+  box-shadow: none;
+}

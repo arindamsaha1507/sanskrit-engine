@@ -80,6 +80,7 @@ class VarnaGroup:
     dhatupatha_entry: Dhatu | None = None
     pratyaya: Pratyaya | None = None
     pratipadika: Pratipadika | None = None
+    components: tuple[ElementRef, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,6 +218,7 @@ class DerivationState:
             + tuple(
                 replace(fact, sutra=affix.introduced_by)
                 for fact in _source_designations(group)
+                if fact.name != "प्रत्यय"
             ),
             attachments=(*self.attachments, Attachment(base.ref, group.ref)),
         )

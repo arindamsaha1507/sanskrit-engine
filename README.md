@@ -29,8 +29,8 @@ notes in a new tab. The card renderer supports dhātus, pratyayas, and other
 groups in the engine state; the app's input remains a single Dhātupāṭha entry.
 
 The engine currently implements sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9,
-3.1.25, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53,
-8.4.58,
+3.1.1, 3.1.25, 3.1.32, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78,
+8.3.24, 8.4.40–41, 8.4.53, 8.4.58,
 and an इर्-इत् vārttika.
 “Settled” means those installed rules have no further changes to make; it does
 not mean a complete word has been derived. The separate worked अन्वय example
@@ -97,3 +97,16 @@ rule. The Audit tab continues to compare the prepared root with the catalogue,
 without adding pratyayas.
 
 Source: [Kāśikā and Nyāsa on 3.1.25](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.25.htm).
+
+### सनाद्यन्त धातु (3.1.32)
+
+Introduced affixes receive प्रत्यय-संज्ञा through 3.1.1 before their इत्
+markers are collected and elided together. Placement follows 3.1.2.
+For an attached सनादि affix, 3.1.32 creates a group for the base and affix
+and assigns धातु to that whole group. The nested card preserves each
+component's own tags and the original root's svara reference. The सनादि
+class tag links to 3.1.32; 3.1.5 begins the series, while 3.1.25 introduces णिच्.
+
+The Sutras page also explains 3.1.3–5. Affix accent assignment (3.1.3–4)
+and sense-conditioned सन् introduction (3.1.5) are reference entries,
+not yet executable operations.

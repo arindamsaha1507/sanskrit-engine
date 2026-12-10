@@ -33,7 +33,7 @@ class NicTest(TestCase):
         )
         self.assertEqual(
             {f.name for f in introduction.after.designations_for(affix.ref)},
-            {"उपदेश", "प्रत्यय"},
+            {"उपदेश"},
         )
         self.assertTrue(
             all(
@@ -43,7 +43,7 @@ class NicTest(TestCase):
         )
         final_affix = next(g for g in result.state.groups if g.ref == affix.ref)
         self.assertEqual(render_varnas(result.state.visible_varnas(final_affix)), "इ")
-        last = result.steps[-1]
+        last = next(s for s in reversed(result.steps) if s.sutra == "1.3.9")
         self.assertEqual(last.sutra, "1.3.9")
         self.assertEqual(set(last.targets), {affix.members[0], affix.members[-1]})
         self.assertEqual(render_varnas(result.state.visible_varnas()), "चुरि")

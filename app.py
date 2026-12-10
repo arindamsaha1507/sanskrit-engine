@@ -220,15 +220,16 @@ def show_derivation() -> None:
         if root is None:
             st.warning("Choose a dhātu before running the derivation.")
         else:
-            st.session_state["derivation_result"] = (
-                root,
-                derive(DerivationState.from_forms(root)),
-            )
+            st.session_state["derivation_root"] = root
 
-    saved = st.session_state.get("derivation_result")
-    if saved is not None:
-        selected_root, result = saved
-        show_result(selected_root, result)
+    # Keep the chosen input, not a frozen result from an older rule registry.
+    # Migrate sessions opened before this change without losing their selection.
+    legacy = st.session_state.pop("derivation_result", None)
+    if legacy is not None and "derivation_root" not in st.session_state:
+        st.session_state["derivation_root"] = legacy[0]
+    selected_root = st.session_state.get("derivation_root")
+    if selected_root is not None:
+        show_result(selected_root, derive(DerivationState.from_forms(selected_root)))
     else:
         st.info(
             "Choose a dhātu above to begin. Each element will appear as a card, "

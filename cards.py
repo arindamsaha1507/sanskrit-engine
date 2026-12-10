@@ -9,6 +9,7 @@ from step import DerivationState, Designation, ElementRef, VarnaGroup
 TAG_STYLES = {
     "धातु": "root",
     "प्रत्यय": "affix",
+    "सनादि": "affix",
     "विभक्ति": "affix",
     "तद्धित": "affix",
     "कृत्": "affix",
@@ -61,6 +62,7 @@ def state_cards(
         if group.dhatupatha_entry is not None
         or group.pratyaya is not None
         or group.pratipadika is not None
+        or bool(group.components)
         or not any(
             group.ref != parent.ref
             and set(group.members) <= set(parent.members)
@@ -87,7 +89,7 @@ def state_cards(
             default=len(state.varnas),
         )
     )
-    cards = []
+    cards: dict[ElementRef, str] = {}
     for group in top_groups:
         members = set(group.members)
         affected = (
@@ -129,6 +131,8 @@ def state_cards(
                 if group.pratipadika.dhatvartha
                 else "Prātipadika"
             )
+        elif group.components:
+            context = "Derived dhātu · base + सनादि"
         else:
             context = "Element"
         state_label = '<span class="sv-target">Rule target</span>' if affected else ""
@@ -156,7 +160,10 @@ def state_cards(
         notes_html = (
             '<div class="sv-notes">' + "".join(notes) + "</div>" if notes else ""
         )
-        cards.append(
+        if group.components:
+            original = ""
+            notes_html = ""
+        cards[group.ref] = (
             f'<article class="sv-card" aria-label="{escape(group.original_form, quote=True)} element">'
             f'<div class="sv-card-context">{escape(context)}{state_label}</div>'
             f'<div class="sv-form" lang="sa">{escape(current) or "∅"}</div>'
@@ -164,7 +171,26 @@ def state_cards(
         )
     if not cards:
         return '<p class="sv-empty">No elements in this state.</p>'
-    return '<div class="sv-elements">' + "".join(cards) + "</div>"
+    groups_by_ref = {g.ref: g for g in top_groups}
+    nested_refs = {ref for g in top_groups for ref in g.components}
+
+    def nested_card(ref: ElementRef) -> str:
+        card = cards[ref]
+        components = groups_by_ref[ref].components
+        if components:
+            children_html = (
+                '<div class="sv-components">'
+                + "".join(nested_card(child) for child in components)
+                + "</div>"
+            )
+            card = card.removesuffix("</article>") + children_html + "</article>"
+        return card
+
+    return (
+        '<div class="sv-elements">'
+        + "".join(nested_card(g.ref) for g in top_groups if g.ref not in nested_refs)
+        + "</div>"
+    )
 
 
 def _note(
