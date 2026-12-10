@@ -79,8 +79,9 @@ connection (external source links do).
 
 The derivation introduces a separate णिच् pratyaya after a चुरादि root.
 Its ण् and च् receive इत् through the installed rules and undergo लोप
-in one step, leaving इ. For example, चुरँ reaches चुर् + इ at current
-coverage; later गुण, अयादेश, and finite endings are not yet implemented.
+in one step, leaving इ. For example, चुरँ reaches चुर् + इ, then
+7.3.86 supplies गुण to give चोर् + इ. अयादेश and finite endings are not
+yet implemented.
 The catalogue's optional णिच् entries take the णिच् branch by default;
 `SatyapadibhyahNic(include_optional=False)` omits those optional applications.
 
@@ -110,3 +111,30 @@ class tag links to 3.1.32; 3.1.5 begins the series, while 3.1.25 introduces ण�
 The Sutras page also explains 3.1.3–5. Affix accent assignment (3.1.3–4)
 and sense-conditioned सन् introduction (3.1.5) are reference entries,
 not yet executable operations.
+
+### सार्वधातुक and आर्धधातुक (3.4.113–114)
+
+3.4.113 assigns सार्वधातुक to तिङ् and शित् affixes prescribed from a
+धातु. 3.4.114 assigns आर्धधातुक to the remaining affixes in that scope,
+including चुरादि णिच्. Both appear as linked violet tags on the affix card,
+including inside a derived धातु card. Elided श् markers remain available
+for classification.
+
+`Pratyaya.dhatoh` records explicit prescribing context for rules outside
+the 3.1.91 धातोः heading; simply following a root is insufficient. Unknown
+context is left unclassified. Special lakāra exceptions beginning at
+3.4.115 are not implemented by these two rules.
+
+### गुण (7.3.84 and 7.3.86)
+
+7.3.84 changes final इक् to its गुण before an attached सार्वधातुक or
+आर्धधातुक affix. 7.3.86 handles short इक् in the उपधा position and इक्
+before a recorded पुक् augment. The replacement preserves the original
+root reference and updates the nested धातु group as well as its component.
+ऋ/ॠ → अर् and ऌ → अल् extend all containing groups with a fresh occurrence.
+
+The eligibility checks respect गित्/कित्/ङित् (1.1.5), including अपित्
+सार्वधातुक as ङिद्वत् (1.2.4). Mere adjacency, an unclassified affix, a
+long उपधा, or a consonant cluster does not trigger short-upadhā गुण.
+पुक् insertion, whole-affix lopa/pratyaya-lakṣaṇa and further root-specific
+exceptions remain separate operations.

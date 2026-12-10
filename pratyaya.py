@@ -9,3 +9,5 @@ class Pratyaya:
     introduced_by: str
     vibhakti: bool | None = None
     taddhita: bool | None = None
+    # Explicit धातु scope of the prescribing rule; adjacency alone is insufficient.
+    dhatoh: bool | None = None

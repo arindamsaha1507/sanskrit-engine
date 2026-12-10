@@ -29,11 +29,15 @@ from sutras.adhyaya_03.pada_01.sutra_004 import AnudattauSuppitau
 from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
 from sutras.adhyaya_03.pada_01.sutra_032 import SanadyantaDhatavah
 from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
+from sutras.adhyaya_03.pada_04.sutra_113 import TingshitSarvadhatukam
+from sutras.adhyaya_03.pada_04.sutra_114 import ArdhadhatukamSheshah
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_07.pada_03.sutra_084 import Sarvadhatukardhadhatukayoh
+from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 from sutras.adhyaya_08.pada_02.sutra_078 import UpadhayamCha
 from sutras.adhyaya_08.pada_03.sutra_024 import NashchaApadantasyaJhali
@@ -73,11 +77,15 @@ SUTRAS: dict[str, Sutra] = {
         GuptijkidbhyahSan(),
         SanadyantaDhatavah(),
         SatyapadibhyahNic(),
+        TingshitSarvadhatukam(),
+        ArdhadhatukamSheshah(),
         DhatvaderShahSah(),
         NoNah(),
         Chhe(),
         Dirghat(),
         IditoNumDhatoh(),
+        Sarvadhatukardhadhatukayoh(),
+        PugantalaghupadhasyaCha(),
         PurvatraAsiddham(),
         UpadhayamCha(),
         NashchaApadantasyaJhali(),

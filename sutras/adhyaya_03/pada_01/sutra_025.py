@@ -98,7 +98,14 @@ class SatyapadibhyahNic(Sutra):
                 return None
             state, base = prepared
             state = state.attach_pratyaya(
-                base, Pratyaya("णिच्", self.sutra_id, vibhakti=False, taddhita=False)
+                base,
+                Pratyaya(
+                    "णिच्",
+                    self.sutra_id,
+                    vibhakti=False,
+                    taddhita=False,
+                    dhatoh=base.dhatupatha_entry is not None,
+                ),
             )
         return state
 

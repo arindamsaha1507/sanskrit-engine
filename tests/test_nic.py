@@ -46,7 +46,7 @@ class NicTest(TestCase):
         last = next(s for s in reversed(result.steps) if s.sutra == "1.3.9")
         self.assertEqual(last.sutra, "1.3.9")
         self.assertEqual(set(last.targets), {affix.members[0], affix.members[-1]})
-        self.assertEqual(render_varnas(result.state.visible_varnas()), "चुरि")
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "चोरि")
         self.assertIn(">प्रत्यय", state_cards(result.state))
         self.assertEqual(SUTRAS["3.1.25"].apply(result.state), ())
         elided = replace(
@@ -156,4 +156,4 @@ class NicTest(TestCase):
         self.assertIn(">णिच्</div>", html)
         self.assertIn(">इ</div>", html)
         self.assertIn(">प्रत्यय", html)
-        self.assertIn("चुरि", [item.value for item in app.markdown])
+        self.assertIn("चोरि", [item.value for item in app.markdown])

@@ -183,6 +183,10 @@
         - group: 0
           positions:
             - 0
+    - rule: 3.4.114
+      target:
+        group: 0
+      designation: आर्धधातुक
   visible_varnas:
     - व्
     - उ
@@ -217,6 +221,10 @@
         - group: 0
           positions:
             - 0
+    - rule: 3.4.114
+      target:
+        group: 0
+      designation: आर्धधातुक
   visible_varnas:
     - त्
     - अ
