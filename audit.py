@@ -9,6 +9,7 @@ from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas
 from resolver import StopReason, derive
 from step import DerivationState, Step
+from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,8 +33,13 @@ class DhatuAudit:
 
 
 def derive_dhatu(entry: Dhatu) -> tuple[str, tuple[Step, ...], StopReason]:
-    """Run the same registered-rule resolver used by the app for one root."""
-    result = derive(DerivationState.from_forms(entry))
+    """Audit the taught root's preparation, before pratyaya introduction."""
+    rules = tuple(
+        rule
+        for rule in (*SUTRAS.values(), *VARTTIKAS.values(), *SOURCE_RULES.values())
+        if not rule.introduces_pratyaya
+    )
+    result = derive(DerivationState.from_forms(entry), rules)
     root = next(
         group for group in result.state.groups if group.dhatupatha_entry == entry
     )

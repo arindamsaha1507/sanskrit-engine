@@ -14,6 +14,7 @@ class Sutra(ABC):
     text: ClassVar[str]
     anitya: ClassVar[bool | None] = None
     source_url: ClassVar[str | None] = None
+    introduces_pratyaya: ClassVar[bool] = False
 
     def detail(self, reason: str) -> RuleExplanation:
         return RuleExplanation(self.sutra_id, reason)

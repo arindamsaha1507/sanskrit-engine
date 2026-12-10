@@ -7,6 +7,7 @@ from enum import Enum
 from akshara.varnakaarya import get_vinyaasa  # type: ignore[import-not-found, import-untyped]
 
 from dhatupatha import Dhatu
+from pratipadika import Pratipadika
 from pratyaya import Pratyaya
 
 _SVARA_MARKS = "॒॑᳚᳛"
@@ -78,6 +79,7 @@ class VarnaGroup:
     elision: LopaKind | None = None
     dhatupatha_entry: Dhatu | None = None
     pratyaya: Pratyaya | None = None
+    pratipadika: Pratipadika | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +90,8 @@ class Designation:
 
 
 def _source_designations(group: VarnaGroup) -> tuple[Designation, ...]:
+    if group.pratipadika is not None:
+        return (Designation(group.ref, "प्रातिपदिक", "0.0.0"),)
     if group.dhatupatha_entry is None and group.pratyaya is None:
         return ()
     names = ["उपदेश"]
@@ -114,7 +118,9 @@ class DerivationState:
     attachments: tuple[Attachment, ...] = ()
 
     @classmethod
-    def from_forms(cls, *forms: str | Dhatu | Pratyaya) -> "DerivationState":
+    def from_forms(
+        cls, *forms: str | Dhatu | Pratyaya | Pratipadika
+    ) -> "DerivationState":
         """Build one group per spelling, Dhātupāṭha entry, or taught affix."""
         varnas: list[Varna] = []
         spans = []
@@ -145,6 +151,7 @@ class DerivationState:
                 form,
                 dhatupatha_entry=item if isinstance(item, Dhatu) else None,
                 pratyaya=item if isinstance(item, Pratyaya) else None,
+                pratipadika=item if isinstance(item, Pratipadika) else None,
             )
             for group_id, (form, members, item) in enumerate(spans, start=len(varnas))
         )
@@ -185,6 +192,34 @@ class DerivationState:
     def designations_for(self, bearer: ElementRef) -> tuple[Designation, ...]:
         """Return designations assigned directly to the given bearer."""
         return tuple(fact for fact in self.designations if fact.bearer == bearer)
+
+    def attach_pratyaya(self, base: VarnaGroup, affix: Pratyaya) -> "DerivationState":
+        """Insert a taught affix after its base, allocating fresh occurrence IDs."""
+        if base not in self.groups or not base.members:
+            raise ValueError("The affix requires an existing nonempty base group.")
+        next_id = 1 + max(
+            [v.ref.id for v in self.varnas] + [g.ref.id for g in self.groups]
+        )
+        new_varnas = _parse_varnas(affix.aupadeshika, next_id)
+        group = VarnaGroup(
+            ElementRef(next_id + len(new_varnas)),
+            tuple(v.ref for v in new_varnas),
+            affix.aupadeshika,
+            pratyaya=affix,
+        )
+        at = 1 + max(i for i, v in enumerate(self.varnas) if v.ref in base.members)
+        group_at = self.groups.index(base) + 1
+        return replace(
+            self,
+            varnas=(*self.varnas[:at], *new_varnas, *self.varnas[at:]),
+            groups=(*self.groups[:group_at], group, *self.groups[group_at:]),
+            designations=self.designations
+            + tuple(
+                replace(fact, sutra=affix.introduced_by)
+                for fact in _source_designations(group)
+            ),
+            attachments=(*self.attachments, Attachment(base.ref, group.ref)),
+        )
 
 
 @dataclass(frozen=True, slots=True)

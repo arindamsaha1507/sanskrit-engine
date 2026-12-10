@@ -2,6 +2,7 @@
 
 from html import escape
 
+from dhatupatha import original_dhatu_reference
 from render import render_varnas, varna_text
 from step import DerivationState, Designation, ElementRef, VarnaGroup
 
@@ -59,6 +60,7 @@ def state_cards(
         for group in state.groups
         if group.dhatupatha_entry is not None
         or group.pratyaya is not None
+        or group.pratipadika is not None
         or not any(
             group.ref != parent.ref
             and set(group.members) <= set(parent.members)
@@ -66,6 +68,7 @@ def state_cards(
                 set(group.members) < set(parent.members)
                 or parent.dhatupatha_entry is not None
                 or parent.pratyaya is not None
+                or parent.pratipadika is not None
             )
             for parent in state.groups
         )
@@ -120,6 +123,12 @@ def state_cards(
             context = f"Dhātupāṭha {group.dhatupatha_entry.base_index} · {group.dhatupatha_entry.artha}"
         elif group.pratyaya is not None:
             context = f"Introduced by {group.pratyaya.introduced_by}"
+        elif group.pratipadika is not None:
+            context = (
+                "Prātipadika · verbal use"
+                if group.pratipadika.dhatvartha
+                else "Prātipadika"
+            )
         else:
             context = "Element"
         state_label = '<span class="sv-target">Rule target</span>' if affected else ""
@@ -128,6 +137,15 @@ def state_cards(
             if current != group.original_form
             else ""
         )
+        if group.dhatupatha_entry is not None:
+            reference = original_dhatu_reference(group.dhatupatha_entry)
+            original = (
+                '<div class="sv-original">Original dhātu '
+                f'<span lang="sa">{escape(reference.aupadeshika)}</span>'
+                f' · <a href="{escape(reference.source_url, quote=True)}" '
+                'target="_blank" rel="noopener noreferrer">'
+                f"{escape(reference.source_name)}</a></div>"
+            )
         elided = (
             '<span class="sv-elision">No visible sounds · '
             + (escape(group.elision.value) if group.elision else "लोप")

@@ -69,3 +69,11 @@ The app loads this snapshot offline. Explanation availability is determined
 from the local `SUTRAS` registry; catalogue inclusion does not imply that a
 rule is implemented. App notes use existing supporting-rule descriptions or
 rule-class documentation, with links to their source explanations.
+
+Dhātu cards show an original-form reference throughout the derivation. They
+prefer a manually checked `svara_reference`, then preserve any svaras already
+present in the input. For unaccented inputs, the bundled Vidyut form is used
+only when removing its svara marks yields the same spelling as the current
+input (including nasalization). Otherwise the input form is retained. Each
+reference names and links its source. These are display references only;
+they do not change the derivation input, and missing svaras are not invented.

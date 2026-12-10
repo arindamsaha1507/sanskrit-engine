@@ -20,6 +20,7 @@ class SvaraReference:
     source_index: str
     aupadeshika: str
     source_url: str
+    source_name: str = "Sanskrit Documents"
 
 
 # Manually checked against the root, meaning, and gaṇa in both editions.
@@ -63,6 +64,36 @@ class Dhatu:
     svara_reference: SvaraReference | None = None
     pronunciation_only: tuple[tuple[int, str], ...] = ()
     citation_only: tuple[tuple[int, str], ...] = ()
+
+
+@cache
+def _svara_comparison() -> dict:
+    path = DATA_PATH.with_name("dhatu-svara-comparison.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def original_dhatu_reference(entry: Dhatu) -> SvaraReference:
+    """Choose a display reference without changing the engine's input spelling."""
+    if entry.svara_reference is not None:
+        return entry.svara_reference
+    marks = "॒॑᳚᳛"
+    if not any(mark in entry.aupadeshika for mark in marks):
+        comparison = _svara_comparison()
+        row = comparison["entries"].get(entry.base_index)
+        if row is not None:
+            reference = row["vidyut"]
+            unaccented = reference.translate(str.maketrans("", "", marks))
+            if normalize("NFC", unaccented) == normalize("NFC", entry.aupadeshika):
+                return SvaraReference(
+                    entry.base_index, reference, comparison["source"], "Vidyut"
+                )
+    return SvaraReference(
+        entry.base_index,
+        entry.aupadeshika,
+        "https://github.com/ashtadhyayi-com/data/blob/"
+        "1ad4bfdf66bf73763e4be689d37382e46288bfe4/dhatu/data.txt",
+        "Ashtadhyayi.com",
+    )
 
 
 @cache

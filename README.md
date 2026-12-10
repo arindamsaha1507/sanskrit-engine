@@ -29,7 +29,7 @@ notes in a new tab. The card renderer supports dhātus, pratyayas, and other
 groups in the engine state; the app's input remains a single Dhātupāṭha entry.
 
 The engine currently implements sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9,
-6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53,
+3.1.25, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53,
 8.4.58,
 and an इर्-इत् vārttika.
 “Settled” means those installed rules have no further changes to make; it does
@@ -51,8 +51,9 @@ Run the catalogue-wide diagnostic with:
 uv run python -m unittest -v tests.test_dhatu_derivation
 ```
 
-It uses the same resolver as the app to apply the registered sūtras and
-vārttika, then compares each resulting visible form with its listed `dhatu`.
+It uses the same resolver as the app with root-preparation rules only
+(pratyaya-introducing rules are excluded), then compares each resulting
+visible form with its listed `dhatu`.
 The full-catalogue test intentionally fails while mismatches remain; its
 failure message reports the count and representative entries. Gaṇasūtra
 catalogue records are excluded because they are not individual dhātus.
@@ -73,3 +74,26 @@ explanations. **Read explanation** opens the app's existing rule notes and a
 source explanation link. References such as `?sutra=1.3.2` open these notes
 directly. The catalogue is bundled locally; browsing does not need a network
 connection (external source links do).
+
+## णिच् introduction (3.1.25)
+
+The derivation introduces a separate णिच् pratyaya after a चुरादि root.
+Its ण् and च् receive इत् through the installed rules and undergo लोप
+in one step, leaving इ. For example, चुरँ reaches चुर् + इ at current
+coverage; later गुण, अयादेश, and finite endings are not yet implemented.
+The catalogue's optional णिच् entries take the णिच् branch by default;
+`SatyapadibhyahNic(include_optional=False)` omits those optional applications.
+
+Named nominal bases are available through the engine's explicit
+`Pratipadika(form, dhatvartha=True)` input. The flag asserts the conventional
+verbal sense; an unclassified string or an ordinary nominal input does not
+trigger the rule. सत्य receives the सूत्र-specific सत्याप preparation.
+लोमन् and वर्मन् are supplied as nominal stems; त्वच is the a-final base
+specified by the Kāśikā. The app's selector still accepts Dhātupāṭha entries.
+
+Affix introduction follows the existing pre-tripādī root-preparation phase.
+This is an engine scheduling boundary, not a general grammatical precedence
+rule. The Audit tab continues to compare the prepared root with the catalogue,
+without adding pratyayas.
+
+Source: [Kāśikā and Nyāsa on 3.1.25](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.25.htm).

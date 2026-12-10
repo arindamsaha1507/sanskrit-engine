@@ -129,8 +129,10 @@ inputs, buttons, tabs, and expanders retain Streamlit's interaction geometry.
 
 ### Element cards
 
-Show the visible form prominently, with original-form context when it
-changes. Whole-element tags appear above the sound annotations. Marker
+Show the visible form prominently. Dhātu cards always retain a sourced
+original-form reference with available svara marks; other elements show
+original-form context when it changes. Whole-element tags appear above the
+sound annotations. Marker
 subgroups remain inside their parent card instead of becoming extra elements.
 
 **The Bearer Rule.** A designation stays beside the element or sound that

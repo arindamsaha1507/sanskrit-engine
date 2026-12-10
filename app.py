@@ -152,9 +152,10 @@ def show_audit() -> None:
     audit = cached_audit()
     mismatched = len(audit.mismatches)
     st.write(
-        "Each dhātu's aupadeśika form is run through the installed rules, then "
+        "Each dhātu's aupadeśika form is run through the root-preparation rules, then "
         "compared with its listed dhātu form. Many mismatches are expected "
-        "until more sūtras are implemented."
+        "until more sūtras are implemented. Pratyaya introduction is excluded "
+        "from this root-form audit."
     )
     checked, matched, failed, excluded = st.columns(4)
     checked.metric("Checked", audit.checked)
@@ -341,7 +342,7 @@ def main() -> None:
     with st.expander("About the source"):
         st.write(
             "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, "
-            "6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, "
+            "3.1.25, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, "
             "8.4.40–41, 8.4.53, 8.4.58, and the इर्-इत् vārttika. "
             "This is not yet a complete word-derivation engine."
         )

@@ -82,9 +82,26 @@ def _propose(
     state: DerivationState, rules: tuple[Sutra, ...]
 ) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
     steps = tuple(step for rule in rules for step in rule.propose(state))
-    kept, deferred = PurvatraAsiddham.defer(steps)
+    introducing = {rule.sutra_id for rule in rules if rule.introduces_pratyaya}
+    # Prepare the taught base before introducing an affix. This is an engine
+    # phase boundary, not a general precedence claim between unrelated sūtras.
+    preparation_choices, _, _ = _resolve_blocks(steps)
+    preparation = any(
+        step.sutra not in introducing
+        and not PurvatraAsiddham.in_tripadi(step.sutra)
+        and step.before != step.after
+        for step in preparation_choices
+    )
+    affix_deferred = tuple(
+        step for step in steps if preparation and step.sutra in introducing
+    )
+    kept, deferred = PurvatraAsiddham.defer(
+        tuple(step for step in steps if step not in affix_deferred)
+    )
+    deferred += affix_deferred
     # Process इत् and explicit non-root material before other kāryas apply.
-    if any(_is_upadesha_rule(step) and step.before != step.after for step in kept):
+    active, _, _ = _resolve_blocks(kept)
+    if any(_is_upadesha_rule(step) and step.before != step.after for step in active):
         deferred += tuple(step for step in kept if not _is_upadesha_rule(step))
         kept = tuple(step for step in kept if _is_upadesha_rule(step))
     # Collect eligible इत् assignments before batch elision. Blocked proposals

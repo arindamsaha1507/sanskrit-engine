@@ -70,3 +70,31 @@ class CardsTestCase(TestCase):
         self.assertNotIn("<img", html)
         self.assertIn("&lt;img src=x&gt;", html)
         self.assertIn("&quot; onmouseover=&quot;x", html)
+
+    def test_original_svara_reference_persists_through_derivation(self) -> None:
+        from dhatupatha import find_dhatus
+
+        root = find_dhatus("01.0002")[0]
+        initial = DerivationState.from_forms(root)
+        final = derive(initial).state
+        for state in (initial, final):
+            html = state_cards(state)
+            self.assertIn('Original dhātu <span lang="sa">एधँ॒</span>', html)
+            self.assertIn(">Vidyut</a>", html)
+        self.assertEqual(root.aupadeshika, "एधँ")
+        self.assertIn(">एध्</div>", state_cards(final))
+
+    def test_checked_reference_and_mismatching_source_fallback(self) -> None:
+        from dhatupatha import find_dhatus, original_dhatu_reference
+
+        checked = find_dhatus("02.0040")[0]
+        self.assertEqual(original_dhatu_reference(checked), checked.svara_reference)
+        html = state_cards(DerivationState.from_forms(checked))
+        self.assertIn("इ॒ण्</span>", html)
+        self.assertIn(">Sanskrit Documents</a>", html)
+        root = replace(find_dhatus("01.0002")[0], aupadeshika="अँ")
+        reference = original_dhatu_reference(root)
+        self.assertEqual(reference.aupadeshika, "अँ")
+        self.assertEqual(reference.source_name, "Ashtadhyayi.com")
+        accented = replace(root, aupadeshika="अँ॑")
+        self.assertEqual(original_dhatu_reference(accented).aupadeshika, "अँ॑")
