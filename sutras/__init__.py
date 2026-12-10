@@ -2,6 +2,9 @@
 
 from sutra import Sutra
 from sutras._pronunciation import CitationOnly, PronunciationOnly
+from sutras.adhyaya_01.pada_01.sutra_001 import VriddhirAdaich
+from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
+from sutras.adhyaya_01.pada_01.sutra_003 import IkoGunavriddhi
 from sutras.adhyaya_01.pada_01.sutra_008 import MukhanasikavachanoNunasikah
 from sutras.adhyaya_01.pada_01.sutra_009 import TulyasyaprayatnamSavarnam
 from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
@@ -36,6 +39,8 @@ from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_07.pada_02.sutra_115 import AchoNniti
+from sutras.adhyaya_07.pada_02.sutra_116 import AtaUpadhayah
 from sutras.adhyaya_07.pada_03.sutra_084 import Sarvadhatukardhadhatukayoh
 from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
@@ -51,6 +56,9 @@ from sutras.adhyaya_08.pada_04.sutra_058 import AnusvarasyaYayiParasavarnah
 SUTRAS: dict[str, Sutra] = {
     sutra.sutra_id: sutra
     for sutra in (
+        VriddhirAdaich(),
+        Adengunah(),
+        IkoGunavriddhi(),
         MukhanasikavachanoNunasikah(),
         TulyasyaprayatnamSavarnam(),
         AdyantauTakitau(),
@@ -84,6 +92,8 @@ SUTRAS: dict[str, Sutra] = {
         Chhe(),
         Dirghat(),
         IditoNumDhatoh(),
+        AchoNniti(),
+        AtaUpadhayah(),
         Sarvadhatukardhadhatukayoh(),
         PugantalaghupadhasyaCha(),
         PurvatraAsiddham(),

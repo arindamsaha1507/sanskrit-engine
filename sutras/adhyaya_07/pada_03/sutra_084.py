@@ -5,15 +5,8 @@ from dataclasses import replace
 from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
 
-GUNA = {
-    "इ": ("ए",),
-    "ई": ("ए",),
-    "उ": ("ओ",),
-    "ऊ": ("ओ",),
-    "ऋ": ("अ", "र्"),
-    "ॠ": ("अ", "र्"),
-    "ऌ": ("अ", "ल्"),
-}
+from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
+from sutras.adhyaya_01.pada_01.sutra_003 import IK_GUNA as GUNA, IkoGunavriddhi
 
 
 def eligible_bases(state: DerivationState) -> tuple[VarnaGroup, ...]:
@@ -51,13 +44,15 @@ def eligible_bases(state: DerivationState) -> tuple[VarnaGroup, ...]:
     return tuple(eligible)
 
 
-def substitute_guna(
-    state: DerivationState, targets: tuple[ElementRef, ...]
+def substitute_vowels(
+    state: DerivationState,
+    targets: tuple[ElementRef, ...],
+    replacements: dict[str, tuple[str, ...]],
 ) -> DerivationState:
     """Keep the vowel occurrence and extend every containing group for अर्/अल्."""
     for ref in targets:
         old = next(v for v in state.varnas if v.ref == ref)
-        sounds = GUNA[old.sound]
+        sounds = replacements[old.sound]
         state = replace(
             state,
             varnas=tuple(
@@ -129,7 +124,7 @@ class Sarvadhatukardhadhatukayoh(Sutra):
     ) -> DerivationState | None:
         if targets not in self.find_targets(state):
             return None
-        return substitute_guna(state, targets)
+        return substitute_vowels(state, targets, GUNA)
 
     def explain(
         self,
@@ -153,4 +148,8 @@ class Sarvadhatukardhadhatukayoh(Sutra):
         return replace(
             super().record(before, after, targets),
             supporting_sutras=("1.1.2", "1.1.3", "1.1.51"),
+            rule_explanations=(
+                Adengunah().detail(Adengunah.description),
+                IkoGunavriddhi().detail(IkoGunavriddhi.description),
+            ),
         )

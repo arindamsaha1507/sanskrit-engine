@@ -30,7 +30,10 @@ class TasyaLopahTest(TestCase):
         self.assertEqual(set(step.targets), {f.bearer for f in facts})
         self.assertEqual(len(step.targets), 5)
         self.assertEqual(step.supporting_sutras, ("1.3.2", "1.3.3", "1.3.5", "1.3.6"))
-        self.assertEqual(step.after.designations, state.designations)
+        self.assertEqual(
+            step.after.designations,
+            tuple(f for f in state.designations if f.name != "उपदेश"),
+        )
         self.assertEqual(step.after.attachments, state.attachments)
         self.assertEqual(
             [
@@ -63,3 +66,38 @@ class TasyaLopahTest(TestCase):
         self.assertTrue(
             any(s.sutra == "1.3.9" for r in result.rounds for s in r.deferred)
         )
+
+    def test_no_marker_still_finishes_upadesha_once(self) -> None:
+        initial = DerivationState.from_forms(find_dhatus("01.0001")[0])
+        result = derive(initial)
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        steps = [s for s in result.steps if s.sutra == "1.3.9"]
+        self.assertEqual(len(steps), 1)
+        self.assertEqual(steps[0].targets, ())
+        self.assertFalse(any(f.name == "उपदेश" for f in result.state.designations))
+        self.assertEqual(SUTRAS["1.3.9"].apply(result.state), ())
+
+    def test_blocked_it_does_not_prevent_completion(self) -> None:
+        initial = DerivationState.from_forms(
+            Pratyaya("तस्", "3.4.78", vibhakti=True, taddhita=False)
+        )
+        result = derive(initial)
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "तस्")
+        self.assertFalse(any(f.name == "उपदेश" for f in result.state.designations))
+        self.assertTrue(any(s.sutra == "1.3.9" and not s.targets for s in result.steps))
+
+    def test_new_affix_has_its_own_upadesha_phase(self) -> None:
+        result = derive(DerivationState.from_forms(find_dhatus("10.0001")[0]))
+        introduction = next(s for s in result.steps if s.sutra == "3.1.25")
+        roots = [g for g in introduction.after.groups if g.dhatupatha_entry]
+        self.assertFalse(
+            any(
+                f.name == "उपदेश"
+                for g in roots
+                for f in introduction.after.designations_for(g.ref)
+            )
+        )
+        self.assertTrue(any(f.name == "उपदेश" for f in introduction.after.designations))
+        self.assertFalse(any(f.name == "उपदेश" for f in result.state.designations))
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "चोरि")

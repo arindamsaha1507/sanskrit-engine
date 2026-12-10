@@ -109,16 +109,23 @@ def _propose(
     if any(_is_upadesha_rule(step) and step.before != step.after for step in active):
         deferred += tuple(step for step in kept if not _is_upadesha_rule(step))
         kept = tuple(step for step in kept if _is_upadesha_rule(step))
-    # Collect eligible इत् assignments before batch elision. Blocked proposals
-    # must not keep लोप waiting indefinitely (e.g. final स् in जस्).
+    # Finish all active उपदेश preparation before lopa retires that label,
+    # including source annotations and the no-marker completion case.
+    # Blocked proposals must not keep completion waiting indefinitely.
     survivors, _, _ = _resolve_blocks(kept)
     if any(
-        fact.name == "इत्" and fact not in step.before.designations
+        _is_upadesha_rule(step) and step.sutra != "1.3.9" and step.before != step.after
         for step in survivors
-        for fact in step.after.designations
     ):
         deferred += tuple(step for step in kept if step.sutra == "1.3.9")
         kept = tuple(step for step in kept if step.sutra != "1.3.9")
+    # Establish the सनाद्यन्त group before vowel substitutions allocate new
+    # sounds into its components. This is a state-construction phase, not
+    # textual-order precedence between गुण and वृद्धि.
+    if any(step.sutra == "3.1.32" for step in kept):
+        vowel_rules = {"7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        deferred += tuple(step for step in kept if step.sutra in vowel_rules)
+        kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     return kept, deferred
 
 

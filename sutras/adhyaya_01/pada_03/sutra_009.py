@@ -12,7 +12,7 @@ from sutras.adhyaya_01.pada_01.sutra_060 import AdarshanamLopah
 
 
 class TasyaLopah(Sutra):
-    """Hide all visible इत् bearers together, including whole marked groups."""
+    """Elide visible इत् together and finish the current उपदेश phase."""
 
     chapter, quarter, number = 1, 3, 9
     text = "तस्य लोपः"
@@ -31,7 +31,8 @@ class TasyaLopah(Sutra):
             for fact in state.designations
             if fact.name == "इत्" and fact.bearer in visible_bearers
         )
-        return (tuple(markers),) if markers else ()
+        has_upadesha = any(fact.name == "उपदेश" for fact in state.designations)
+        return (tuple(markers),) if markers or has_upadesha else ()
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]
@@ -41,6 +42,9 @@ class TasyaLopah(Sutra):
         marked = set(targets)
         return replace(
             state,
+            designations=tuple(
+                fact for fact in state.designations if fact.name != "उपदेश"
+            ),
             groups=tuple(
                 replace(group, elision=LopaKind.LOPA) if group.ref in marked else group
                 for group in state.groups
@@ -90,4 +94,9 @@ class TasyaLopah(Sutra):
             else f"वर्ण {varna_text(varnas[target])}"
             for target in targets
         ]
-        return f"All visible इत् markers undergo लोप together: {', '.join(bearers)}."
+        elision = (
+            f"All visible इत् markers undergo लोप together: {', '.join(bearers)}. "
+            if bearers
+            else "No visible इत् markers remain to elide. "
+        )
+        return elision + "The उपदेश phase is complete; remove its उपदेश labels."

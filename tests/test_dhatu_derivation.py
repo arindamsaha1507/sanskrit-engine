@@ -110,7 +110,11 @@ class DhatuDerivationAuditTest(TestCase):
                 self.assertEqual((actual, stop), (expected, StopReason.SETTLED))
                 step = next(s for s in trace if s.sutra == source_rule)
                 self.assertEqual(len(step.targets), targets)
-                self.assertNotIn("1.3.9", [s.sutra for s in trace])
+                completion = next(s for s in trace if s.sutra == "1.3.9")
+                self.assertEqual(completion.targets, ())
+                self.assertFalse(
+                    any(f.name == "उपदेश" for f in completion.after.designations)
+                )
 
     def test_removes_prefix_and_final_it_from_kr(self) -> None:
         entry = next(root for root in load_dhatupatha() if root.base_index == "08.0010")
@@ -212,7 +216,9 @@ class DhatuDerivationAuditTest(TestCase):
     def test_tripadi_candidates_are_recorded_as_deferred(self) -> None:
         entry = next(root for root in load_dhatupatha() if root.base_index == "01.0510")
         result = derive(DerivationState.from_forms(entry))
-        first = next(r for r in result.rounds if r.deferred)
+        first = next(
+            r for r in result.rounds if any(s.sutra == "8.3.24" for s in r.deferred)
+        )
         self.assertEqual([s.sutra for s in first.deferred], ["8.3.24", "1.3.9"])
         self.assertNotIn("8.3.24", [s.sutra for s in first.candidates])
         self.assertNotIn("1.3.9", [s.sutra for s in first.candidates])

@@ -138,3 +138,21 @@ The eligibility checks respect गित्/कित्/ङित् (1.1.5), i
 long उपधा, or a consonant cluster does not trigger short-upadhā गुण.
 पुक् insertion, whole-affix lopa/pratyaya-lakṣaṇa and further root-specific
 exceptions remain separate operations.
+
+After तस्य लोपः (1.3.9), the current elements lose their उपदेश label,
+even when there are no visible इत् targets. Original forms and इत् facts
+remain in the trace. A subsequently introduced affix begins its own उपदेश
+phase; completion waits for active marker and source-preparation rules.
+
+### वृद्धि and अपवाद precedence (7.2.115–116)
+
+7.2.115 अचो ञ्णिति applies वृद्धि to a final vowel before an attached
+ञित् or णित् affix. Its candidate explicitly blocks competing 7.3.84
+गुण on the same vowel; textual order cannot reverse this precedence.
+The trace records the blocked application and its explanation.
+
+7.2.116 अत उपधायाः changes an अ उपधा to आ in the same ञित्/णित्
+context. It leaves इ/उ उपधा to 7.3.86: पच् + णिच् reaches पाच् + इ,
+while चुर् + णिच् still reaches चोर् + इ. These rules also recognise
+retained, elided markers and do not require a सार्वधातुक/आर्धधातुक label.
+Further substitutions and endings remain separate rules.

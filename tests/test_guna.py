@@ -41,19 +41,14 @@ class GunaTest(TestCase):
             ("कॢ", "कल्"),
         ):
             with self.subTest(base=base):
-                result = derive(attached(base))
+                result = derive(
+                    attached(base, Pratyaya("तुमुन्", "3.3.10", taddhita=False))
+                )
                 self.assertIs(result.stop_reason, StopReason.SETTLED)
                 self.assertIn("7.3.84", [s.sutra for s in result.steps])
                 self.assertEqual(
                     render_varnas(result.state.visible_varnas(result.state.groups[0])),
                     expected,
-                )
-                parent = next(g for g in result.state.groups if g.components)
-                children = [
-                    g for g in result.state.groups if g.ref in parent.components
-                ]
-                self.assertEqual(
-                    set(parent.members), {r for g in children for r in g.members}
                 )
                 ids = [v.ref.id for v in result.state.varnas] + [
                     g.ref.id for g in result.state.groups
