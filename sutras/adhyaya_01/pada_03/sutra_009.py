@@ -7,6 +7,7 @@ from dataclasses import replace
 
 from step import DerivationState, ElementRef, LopaKind, Step
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_060 import AdarshanamLopah
 
 
 class TasyaLopah(Sutra):
@@ -69,7 +70,14 @@ class TasyaLopah(Sutra):
             )
         )
         return replace(
-            super().record(before, after, targets), supporting_sutras=sources
+            super().record(before, after, targets),
+            supporting_sutras=sources,
+            rule_explanations=(
+                AdarshanamLopah().detail(
+                    "The इत् bearer disappears from the visible form. "
+                    "Its original occurrence and इत् designation remain available."
+                ),
+            ),
         )
 
     def explain(

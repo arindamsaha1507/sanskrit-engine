@@ -30,8 +30,13 @@ class AppTestCase(TestCase):
         self.assertFalse(app.exception)
         self.assertIn("Settled", app.success[0].value)
         self.assertIn("एध्", [item.value for item in app.markdown])
-        self.assertEqual([item.label for item in app.expander], ["About the source"])
+        self.assertEqual(
+            [item.label for item in app.expander],
+            ["Rule details", "Rule details", "About the source"],
+        )
         text = [item.value for item in app.markdown]
+        self.assertTrue(any("1.1.8 · मुखनासिकावचनोऽनुनासिकः" in line for line in text))
+        self.assertTrue(any("1.1.60 · अदर्शनं लोपः" in line for line in text))
         self.assertIn("**1. 1.3.1 · भूवादयो धातवः**", text)
         self.assertIn("**2. 1.3.2 · उपदेशेऽजनुनासिक इत्**", text)
         self.assertIn("**3. 1.3.9 · तस्य लोपः**", text)
@@ -91,6 +96,25 @@ class AppTestCase(TestCase):
         self.assertIn(
             "**2. varttika.ir-it · इँर इत्संज्ञा वाच्या**",
             [item.value for item in app.markdown],
+        )
+
+    def test_num_tuk_conflict_shows_its_precedence_detail(self) -> None:
+        app = AppTest.from_file("../app.py").run()
+        index = next(
+            i
+            for i, root in enumerate(load_dhatupatha())
+            if root.base_index == "01.0243"
+        )
+        app.selectbox[0].select_index(index)
+        app.button[0].click().run()
+
+        self.assertFalse(app.exception)
+        text = [item.value for item in app.markdown]
+        self.assertIn("7.1.58 blocked 6.1.73 on उ.", text)
+        self.assertIn("Precedence details", [item.label for item in app.expander])
+        self.assertTrue(any("1.4.2 · विप्रतिषेधे परं कार्यम्" in line for line in text))
+        self.assertTrue(
+            any("नुम् and तुक् both seek the position after उ" in line for line in text)
         )
 
     def test_unresolved_conflict_is_exposed(self) -> None:

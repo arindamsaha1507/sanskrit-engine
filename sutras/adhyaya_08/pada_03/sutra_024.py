@@ -7,12 +7,10 @@ from dataclasses import replace
 
 from step import BlockedApplication, DerivationState, ElementRef, Step, Varna
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 
-_JHAL = frozenset(
-    ("झ्", "भ्", "घ्", "ढ्", "ध्", "ज्", "ब्", "ग्", "ड्", "द्", "ख्", "फ्", "छ्")
-    + ("ठ्", "थ्", "च्", "ट्", "त्", "क्", "प्", "श्", "ष्", "स्", "ह्")
-)
+_JHAL = frozenset(AdirAntyenaSaheta.expand("झ्", "ल्")[0].sounds)
 
 
 class NashchaApadantasyaJhali(Sutra):
@@ -65,10 +63,14 @@ class NashchaApadantasyaJhali(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> Step:
+        _, following = self._matches(before)[targets[0]]
         # Later rules of the tripādī are asiddha here, so they cannot first change
         # the same sound, as 8.4.40 and 8.4.41 would.
         return replace(
             super().record(before, after, targets),
+            rule_explanations=(
+                AdirAntyenaSaheta().membership(following.sound, "झल्", "झ्", "ल्"),
+            ),
             blocked_applications=(
                 BlockedApplication("8.4.40", targets),
                 BlockedApplication("8.4.41", targets),

@@ -1,10 +1,15 @@
-"""Index of executable sūtras keyed by adhyāya.pāda.sūtra."""
+"""Index of implemented sūtras keyed by adhyāya.pāda.sūtra."""
 
 from sutra import Sutra
 from sutras._pronunciation import CitationOnly, PronunciationOnly
+from sutras.adhyaya_01.pada_01.sutra_008 import MukhanasikavachanoNunasikah
+from sutras.adhyaya_01.pada_01.sutra_009 import TulyasyaprayatnamSavarnam
 from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
+from sutras.adhyaya_01.pada_01.sutra_050 import SthaneNtaratamah
+from sutras.adhyaya_01.pada_01.sutra_060 import AdarshanamLopah
 from sutras.adhyaya_01.pada_01.sutra_065 import AloNtyatPurvaUpadha
+from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 from sutras.adhyaya_01.pada_02.sutra_027 import UkaloJjhrasvaDirghaplutah
 from sutras.adhyaya_01.pada_03.sutra_001 import BhuvadayoDhatavah
 from sutras.adhyaya_01.pada_03.sutra_002 import UpadesheAjanunasikaIt
@@ -16,6 +21,7 @@ from sutras.adhyaya_01.pada_03.sutra_007 import Chutu
 from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
 from sutras.adhyaya_01.pada_03.sutra_009 import TasyaLopah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
+from sutras.adhyaya_01.pada_04.sutra_002 import VipratishedheParamKaryam
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
@@ -24,6 +30,8 @@ from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 from sutras.adhyaya_08.pada_02.sutra_078 import UpadhayamCha
 from sutras.adhyaya_08.pada_03.sutra_024 import NashchaApadantasyaJhali
+from sutras.adhyaya_08.pada_04.sutra_001 import RashabhyamNoNahSamanapade
+from sutras.adhyaya_08.pada_04.sutra_002 import AtKupvangNumVyavayePi
 from sutras.adhyaya_08.pada_04.sutra_040 import StohShchunaShchuh
 from sutras.adhyaya_08.pada_04.sutra_041 import ShtunaShtuh
 from sutras.adhyaya_08.pada_04.sutra_053 import JhalamJashJhashi
@@ -32,12 +40,15 @@ from sutras.adhyaya_08.pada_04.sutra_058 import AnusvarasyaYayiParasavarnah
 SUTRAS: dict[str, Sutra] = {
     sutra.sutra_id: sutra
     for sutra in (
+        MukhanasikavachanoNunasikah(),
+        TulyasyaprayatnamSavarnam(),
         AdyantauTakitau(),
         MidachoNtyatParah(),
+        SthaneNtaratamah(),
+        AdarshanamLopah(),
         AloNtyatPurvaUpadha(),
+        AdirAntyenaSaheta(),
         UkaloJjhrasvaDirghaplutah(),
-        PurvatraAsiddham(),
-        UpadhayamCha(),
         BhuvadayoDhatavah(),
         UpadesheAjanunasikaIt(),
         Halantyam(),
@@ -47,12 +58,17 @@ SUTRAS: dict[str, Sutra] = {
         Chutu(),
         Lashakvataddhite(),
         TasyaLopah(),
+        VipratishedheParamKaryam(),
         DhatvaderShahSah(),
         NoNah(),
         Chhe(),
         Dirghat(),
         IditoNumDhatoh(),
+        PurvatraAsiddham(),
+        UpadhayamCha(),
         NashchaApadantasyaJhali(),
+        RashabhyamNoNahSamanapade(),
+        AtKupvangNumVyavayePi(),
         StohShchunaShchuh(),
         ShtunaShtuh(),
         JhalamJashJhashi(),

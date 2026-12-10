@@ -6,7 +6,8 @@ from audit import DhatuAudit, audit_dhatupatha
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
 from resolver import DerivationResult, StopReason, derive
-from step import DerivationState, ElementRef
+from step import DerivationState, ElementRef, RuleExplanation
+from sutra import SupportingSutra
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 
 
@@ -25,6 +26,19 @@ def target_text(state: DerivationState, targets: tuple[ElementRef, ...]) -> str:
         else groups.get(target, f"element {target.id}")
         for target in targets
     )
+
+
+def show_rule_explanation(detail: RuleExplanation) -> None:
+    rule = SUTRAS.get(detail.sutra)
+    title = detail.sutra
+    if rule and rule.text:
+        title += f" · {rule.text}"
+    if rule and rule.source_url:
+        title = f"[{title}]({rule.source_url})"
+    st.markdown(f"**{title}**")
+    if isinstance(rule, SupportingSutra):
+        st.write(rule.description)
+    st.write(detail.reason)
 
 
 def show_result(root: Dhatu, result: DerivationResult) -> None:
@@ -72,6 +86,10 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
                 st.write(visible_text(step.after))
             if step.supporting_sutras:
                 st.caption(f"Supporting rules: {', '.join(step.supporting_sutras)}")
+            if step.rule_explanations:
+                with st.expander("Rule details"):
+                    for detail in step.rule_explanations:
+                        show_rule_explanation(detail)
 
     blocks = [decision for round_ in result.rounds for decision in round_.blocks]
     if blocks:
@@ -81,6 +99,9 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
                 f"{decision.blocker.sutra} blocked {decision.candidate.sutra}"
                 f" on {target_text(decision.candidate.before, decision.candidate.targets)}."
             )
+            if decision.explanation:
+                with st.expander("Precedence details"):
+                    show_rule_explanation(decision.explanation)
 
     conflicts = [conflict for round_ in result.rounds for conflict in round_.conflicts]
     if conflicts:

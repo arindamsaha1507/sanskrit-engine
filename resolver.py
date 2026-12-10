@@ -5,7 +5,14 @@ from dataclasses import dataclass, replace
 from enum import Enum
 from itertools import combinations
 
-from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
+from step import (
+    BlockedApplication,
+    DerivationState,
+    ElementRef,
+    RuleExplanation,
+    Step,
+    VarnaGroup,
+)
 from sutra import Sutra
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
@@ -21,6 +28,7 @@ class StopReason(Enum):
 class BlockDecision:
     blocker: Step
     candidate: Step
+    explanation: RuleExplanation | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +121,9 @@ def _resolve_blocks(
         for blocker in active:
             for target in _blocks(blocker):
                 if target in remaining:
-                    decisions.append(BlockDecision(blocker, remaining[target]))
+                    decisions.append(
+                        BlockDecision(blocker, remaining[target], target.explanation)
+                    )
                     blocked_now.add(target)
         for target in blocked_now:
             remaining.pop(target)

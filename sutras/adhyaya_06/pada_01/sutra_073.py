@@ -51,7 +51,15 @@ class Chhe(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> Step:
         return replace(
-            super().record(before, after, targets), supporting_sutras=("1.1.46",)
+            super().record(before, after, targets),
+            supporting_sutras=("1.1.46",),
+            rule_explanations=(
+                AdyantauTakitau().detail(
+                    "The final क् of तुक् is इत् by 1.3.3, making the augment कित्. "
+                    "The उ is supplied for pronunciation. The visible त् is "
+                    "placed at the end of the vowel, immediately before छ्."
+                ),
+            ),
         )
 
     def explain(

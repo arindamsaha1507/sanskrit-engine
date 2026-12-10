@@ -17,6 +17,7 @@ class AdyantauTakitau(Sutra):
 
     chapter, quarter, number = 1, 1, 46
     text = "आद्यन्तौ टकितौ"
+    source_url = "https://ashtadhyayi.com/sutraani/1/1/46"
 
     @staticmethod
     def place_kit(

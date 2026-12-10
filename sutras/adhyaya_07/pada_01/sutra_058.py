@@ -16,6 +16,7 @@ from step import (
 from sutra import Sutra
 from sutras._augment import insert_after
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
+from sutras.adhyaya_01.pada_04.sutra_002 import VipratishedheParamKaryam
 
 
 class IditoNumDhatoh(Sutra):
@@ -74,13 +75,24 @@ class IditoNumDhatoh(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> Step:
         _, vowel = self._matches(before)[targets[0]]
-        # Both want to follow the same vowel; the later rule prevails (1.4.2).
+        precedence = VipratishedheParamKaryam().detail(
+            f"नुम् and तुक् both seek the position after {vowel.sound}. The "
+            "engine treats these two applications as equally strong at that "
+            "position, so the later 7.1.58 takes precedence under 1.4.2."
+        )
         return replace(
             super().record(before, after, targets),
             supporting_sutras=("1.1.47",),
             blocked_applications=(
-                BlockedApplication("6.1.73", (vowel.ref,)),
-                BlockedApplication("6.1.75", (vowel.ref,)),
+                BlockedApplication("6.1.73", (vowel.ref,), precedence),
+                BlockedApplication("6.1.75", (vowel.ref,), precedence),
+            ),
+            rule_explanations=(
+                MidachoNtyatParah().detail(
+                    "The commentary explains the उ of नुम् as supplied for "
+                    "pronunciation and final म् as इत् by 1.3.3. This makes "
+                    f"नुम् मित्, so its visible न् follows the last vowel {vowel.sound}."
+                ),
             ),
         )
 

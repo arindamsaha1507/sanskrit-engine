@@ -5,14 +5,16 @@ See https://ashtadhyayi.com/sutraani/sk3.
 
 from collections.abc import Iterator
 
-from pratyahara import adir_antyena_sah_eta
-from step import DerivationState, ElementRef, Varna, VarnaGroup
+from dataclasses import replace
+from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
+from sutras.adhyaya_01.pada_01.sutra_008 import MukhanasikavachanoNunasikah
+from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 from sutras.adhyaya_01.pada_03._it import SingleVarnaItSutra, upadesha_groups
 from sutras.adhyaya_01.pada_03.varttika_ir_it import ir_endings
 
 # The pratyāhāra supplies the basic vowels. Include their long counterparts
 # for the current Varna model, which stores vowel quality and length together.
-VOWELS = frozenset(adir_antyena_sah_eta("अ", "च्")[0].sounds) | frozenset(
+VOWELS = frozenset(AdirAntyenaSaheta.expand("अ", "च्")[0].sounds) | frozenset(
     ("आ", "ई", "ऊ", "ॠ", "ॡ")
 )
 
@@ -41,7 +43,7 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
             if (
                 group is not None
                 and varna.ref not in non_root
-                and varna.nasalized
+                and MukhanasikavachanoNunasikah.is_anunasika(varna)
                 and varna.sound.removesuffix("३") in VOWELS
             ):
                 yield group, varna
@@ -57,3 +59,19 @@ class UpadesheAjanunasikaIt(SingleVarnaItSutra):
         if varna.sound.endswith("३"):
             vowel += "३"
         return f"उपदेश {group.original_form} contains the nasalized vowel {vowel}, which receives इत्."
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        _, varna = self.matches(before)[targets[0]]
+        return replace(
+            super().record(before, after, targets),
+            rule_explanations=(
+                MukhanasikavachanoNunasikah().detail(
+                    f"The candrabindu on {varna.sound} marks the vowel as अनुनासिक."
+                ),
+            ),
+        )

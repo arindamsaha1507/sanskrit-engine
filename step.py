@@ -1,7 +1,7 @@
 """State and trace records for a grammatical derivation."""
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import Enum
 
 from akshara.varnakaarya import get_vinyaasa  # type: ignore[import-not-found, import-untyped]
@@ -188,9 +188,16 @@ class DerivationState:
 
 
 @dataclass(frozen=True, slots=True)
+class RuleExplanation:
+    sutra: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
 class BlockedApplication:
     sutra: str
     targets: tuple[ElementRef, ...]
+    explanation: RuleExplanation | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,3 +210,4 @@ class Step:
     supporting_sutras: tuple[str, ...] = ()
     blocked_sutra: str | None = None
     blocked_applications: tuple[BlockedApplication, ...] = ()
+    rule_explanations: tuple[RuleExplanation, ...] = ()

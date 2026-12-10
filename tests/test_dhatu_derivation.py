@@ -290,6 +290,13 @@ class DhatuDerivationAuditTest(TestCase):
         actual, trace, stop = derive_dhatu(entry)
         self.assertEqual((actual, stop), (entry.dhatu, StopReason.SETTLED))
         self.assertNotIn("6.1.73", [step.sutra for step in trace])
+        parasavarna = next(s for s in trace if s.sutra == "8.4.58")
+        details = {
+            detail.sutra: detail.reason for detail in parasavarna.rule_explanations
+        }
+        self.assertEqual(set(details), {"1.1.71", "1.1.9", "1.1.50"})
+        self.assertIn("छ् and ञ् share a varga", details["1.1.9"])
+        self.assertIn("ञ् is the nasal", details["1.1.50"])
 
     def test_chhe_ignores_a_long_vowel_before_chha(self) -> None:
         entry = next(r for r in load_dhatupatha() if r.base_index == "01.0238")
@@ -374,6 +381,10 @@ class DhatuDerivationAuditTest(TestCase):
                 self.assertEqual((actual, stop), ("सन्", StopReason.SETTLED))
                 step = next(s for s in trace if s.sutra == "6.1.64")
                 self.assertIn("ण्", step.reason)
+                self.assertEqual(
+                    [detail.sutra for detail in step.rule_explanations],
+                    ["8.4.1", "8.4.2"],
+                )
 
     def test_initial_sh_natva_reversion_respects_interveners_and_root(self) -> None:
         rule = SUTRAS["6.1.64"]

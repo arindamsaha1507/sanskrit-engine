@@ -5,10 +5,12 @@ See https://ashtadhyayi.com/sutraani/8/4/53.
 
 from dataclasses import replace
 
-from step import DerivationState, ElementRef, Varna
+from step import DerivationState, ElementRef, Step, Varna
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_050 import SthaneNtaratamah
+from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 
-_JHASH = frozenset(("झ्", "भ्", "घ्", "ढ्", "ध्", "ज्", "ब्", "ग्", "ड्", "द्"))
+_JHASH = frozenset(AdirAntyenaSaheta.expand("झ्", "श्")[0].sounds)
 
 # Each झल् goes to the जश् of its own sthana (1.1.50), the nearest in quality.
 _JASH = {
@@ -64,4 +66,26 @@ class JhalamJashJhashi(Sutra):
         return (
             f"{varna.sound} is a झल् before {following.sound}, a झश्, so it becomes "
             f"{_JASH[varna.sound]}."
+        )
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        varna, following = self._matches(before)[targets[0]]
+        substitute = _JASH[varna.sound]
+        pratyahara = AdirAntyenaSaheta()
+        return replace(
+            super().record(before, after, targets),
+            rule_explanations=(
+                pratyahara.membership(varna.sound, "झल्", "झ्", "ल्"),
+                pratyahara.membership(following.sound, "झश्", "झ्", "श्"),
+                pratyahara.membership(substitute, "जश्", "ज्", "श्"),
+                SthaneNtaratamah().detail(
+                    f"Among the permitted जश् substitutes, {substitute} retains "
+                    f"the original {varna.sound}'s place of articulation."
+                ),
+            ),
         )

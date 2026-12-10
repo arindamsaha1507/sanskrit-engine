@@ -3,13 +3,12 @@
 See https://ashtadhyayi.com/sutraani/6/1/64.
 """
 
-from step import DerivationState, Varna
-from sutras.adhyaya_01.pada_03.sutra_002 import VOWELS
-from sutras.adhyaya_06.pada_01._initial import RootInitialSutra
+from dataclasses import replace
 
-_NATVA_INTERVENERS = VOWELS | frozenset(
-    ("ह्", "य्", "व्", "क्", "ख्", "ग्", "घ्", "ङ्", "प्", "फ्", "ब्", "भ्", "म्")
-)
+from step import DerivationState, ElementRef, Step, Varna
+from sutras.adhyaya_06.pada_01._initial import RootInitialSutra
+from sutras.adhyaya_08.pada_04.sutra_001 import RashabhyamNoNahSamanapade
+from sutras.adhyaya_08.pada_04.sutra_002 import AtKupvangNumVyavayePi
 
 
 class DhatvaderShahSah(RootInitialSutra):
@@ -36,9 +35,41 @@ class DhatvaderShahSah(RootInitialSutra):
         for varna in visible[1:]:
             if varna.sound == "ण्":
                 return reverted if varna in reverted else (*reverted, varna)
-            # र् and another ष् can independently cause णत्व.
-            if varna.sound.removesuffix("३") not in _NATVA_INTERVENERS and (
-                varna.ref not in num or varna.sound in {"र्", "ष्"}
-            ):
+            if AtKupvangNumVyavayePi.intervener_class(varna, num) is None:
                 break
         return reverted
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        step = super().record(before, after, targets)
+        group, _, followers = self._matches(before)[targets[0]]
+        nasal = next((varna for varna in followers if varna.sound == "ण्"), None)
+        if nasal is None:
+            return step
+
+        details = [
+            RashabhyamNoNahSamanapade().detail(
+                "Initial ष् can condition णत्व in the same pada. Here the root's "
+                "taught ण् is treated as depending on that ष्. When ष् becomes स्, "
+                "the condition for that णत्व disappears and न् is restored."
+            )
+        ]
+        visible = before.visible_varnas(group)
+        intervening = visible[1 : visible.index(nasal)]
+        if intervening:
+            num = {fact.bearer for fact in before.designations if fact.name == "नुम्"}
+            sounds = ", ".join(
+                f"{varna.sound} ({AtKupvangNumVyavayePi.intervener_class(varna, num)})"
+                for varna in intervening
+            )
+            details.append(
+                AtKupvangNumVyavayePi().detail(
+                    f"The permitted intervening sounds are {sounds}. They allow the initial "
+                    "ष् to condition that ण्."
+                )
+            )
+        return replace(step, rule_explanations=tuple(details))

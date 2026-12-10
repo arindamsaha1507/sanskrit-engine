@@ -5,17 +5,20 @@ See https://ashtadhyayi.com/sutraani/8/4/58.
 
 from dataclasses import replace
 
-from step import DerivationState, Designation, ElementRef, Varna
+from render import varna_text
+
+from step import DerivationState, Designation, ElementRef, Step, Varna
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_009 import TulyasyaprayatnamSavarnam
+from sutras.adhyaya_01.pada_01.sutra_050 import SthaneNtaratamah
+from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 
 _CLASS_NASALS = {
-    **dict.fromkeys(("क्", "ख्", "ग्", "घ्", "ङ्"), "ङ्"),
-    **dict.fromkeys(("च्", "छ्", "ज्", "झ्", "ञ्"), "ञ्"),
-    **dict.fromkeys(("ट्", "ठ्", "ड्", "ढ्", "ण्"), "ण्"),
-    **dict.fromkeys(("त्", "थ्", "द्", "ध्", "न्"), "न्"),
-    **dict.fromkeys(("प्", "फ्", "ब्", "भ्", "म्"), "म्"),
+    sound: varga[-1]
+    for varga in TulyasyaprayatnamSavarnam.stop_vargas
+    for sound in varga
 }
-# The savarṇa of a semivowel is its own nasalized form.
+# These यय् semivowels have a nasalized counterpart.
 _SEMIVOWELS = frozenset(("य्", "व्", "ल्"))
 
 
@@ -72,7 +75,38 @@ class AnusvarasyaYayiParasavarnah(Sutra):
     ) -> str:
         _, following = self._matches(before)[targets[0]]
         result = next(v for v in after.varnas if v.ref == targets[0])
+        substitute = varna_text(result)
         return (
             f"अनुस्वार precedes {following.sound}, a यय्, so it becomes its "
-            f"सवर्ण {result.sound}."
+            f"सवर्ण {substitute}."
+        )
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        _, following = self._matches(before)[targets[0]]
+        sound = following.sound
+        nasal = _CLASS_NASALS.get(sound)
+        if nasal is None:
+            savarna = f"The nasalized {sound} keeps the place and effort of {sound}."
+            nearest = f"The nasalized {sound} also preserves the अनुस्वार's nasality."
+        else:
+            savarna = (
+                f"{sound} and {nasal} share a varga, hence their place of "
+                "articulation and internal effort."
+            )
+            nearest = (
+                f"{nasal} is the nasal of that varga and preserves "
+                "the original अनुस्वार's nasality."
+            )
+        return replace(
+            super().record(before, after, targets),
+            rule_explanations=(
+                AdirAntyenaSaheta().membership(sound, "यय्", "य्", "य्"),
+                TulyasyaprayatnamSavarnam().detail(savarna),
+                SthaneNtaratamah().detail(nearest),
+            ),
         )

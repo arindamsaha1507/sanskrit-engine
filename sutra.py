@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar
 
-from step import DerivationState, ElementRef, Step
+from step import DerivationState, ElementRef, RuleExplanation, Step
 
 
 class Sutra(ABC):
@@ -13,6 +13,10 @@ class Sutra(ABC):
     number: ClassVar[int]
     text: ClassVar[str]
     anitya: ClassVar[bool | None] = None
+    source_url: ClassVar[str | None] = None
+
+    def detail(self, reason: str) -> RuleExplanation:
+        return RuleExplanation(self.sutra_id, reason)
 
     @property
     def sutra_id(self) -> str:
@@ -65,6 +69,30 @@ class Sutra(ABC):
             targets=targets,
             reason=self.explain(before, after, targets),
         )
+
+
+class SupportingSutra(Sutra):
+    """Supply a definition or principle used inside another rule's application."""
+
+    description: ClassVar[str]
+
+    def find_targets(
+        self, state: DerivationState
+    ) -> tuple[tuple[ElementRef, ...], ...]:
+        return ()
+
+    def transform(
+        self, state: DerivationState, targets: tuple[ElementRef, ...]
+    ) -> DerivationState | None:
+        return None
+
+    def explain(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> str:
+        return self.description
 
 
 @dataclass(frozen=True, slots=True)

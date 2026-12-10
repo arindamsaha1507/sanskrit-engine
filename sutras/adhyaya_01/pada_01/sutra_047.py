@@ -17,6 +17,7 @@ class MidachoNtyatParah(Sutra):
 
     chapter, quarter, number = 1, 1, 47
     text = "मिदचोऽन्त्यात्परः"
+    source_url = "https://ashtadhyayi.com/sutraani/1/1/47"
 
     @staticmethod
     def anchor(state: DerivationState, group: VarnaGroup) -> Varna | None:

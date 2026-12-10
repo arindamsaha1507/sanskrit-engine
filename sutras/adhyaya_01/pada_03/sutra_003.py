@@ -3,13 +3,14 @@
 See https://ashtadhyayi.com/sutraani/msk1.
 """
 
-from pratyahara import adir_antyena_sah_eta
-from step import DerivationState, ElementRef, Varna, VarnaGroup
+from dataclasses import replace
+from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
+from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 from sutras.adhyaya_01.pada_03._it import EdgeItSutra
 from sutras.adhyaya_01.pada_03.sutra_004 import TUSMAH, NaVibhaktauTusmah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import ir_endings
 
-_HAL = frozenset(adir_antyena_sah_eta("ह्", "ल्")[0].sounds)
+_HAL = frozenset(AdirAntyenaSaheta.expand("ह्", "ल्")[0].sounds)
 
 
 class Halantyam(EdgeItSutra):
@@ -51,3 +52,17 @@ class Halantyam(EdgeItSutra):
                 f" {group.original_form} from {exception} is an exception to 1.3.4."
             )
         return explanation
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        _, varna = self.matches(before)[targets[0]]
+        return replace(
+            super().record(before, after, targets),
+            rule_explanations=(
+                AdirAntyenaSaheta().membership(varna.sound, "हल्", "ह्", "ल्"),
+            ),
+        )
