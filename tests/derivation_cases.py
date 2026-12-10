@@ -26,7 +26,7 @@ class Target:
 @dataclass(frozen=True, slots=True)
 class ExpectedStep:
     rule: str
-    target: Target
+    targets: tuple[Target, ...]
     designation: str | None = None
 
 
@@ -87,7 +87,14 @@ def load_cases(
                     expected_steps=tuple(
                         ExpectedStep(
                             step["rule"],
-                            _target(step["target"]),
+                            tuple(
+                                _target(t)
+                                for t in (
+                                    step["targets"]
+                                    if "targets" in step
+                                    else [step["target"]]
+                                )
+                            ),
                             step.get("designation"),
                         )
                         for step in item["expected_steps"]

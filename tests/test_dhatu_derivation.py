@@ -120,7 +120,7 @@ class DhatuDerivationAuditTest(TestCase):
         self.assertNotIn("ञ्", actual)
         self.assertEqual(
             [step.sutra for step in trace],
-            ["1.3.1", "1.3.3", "1.3.5", "1.3.9", "1.3.9"],
+            ["1.3.1", "1.3.3", "1.3.5", "1.3.9"],
         )
 
     def test_idito_num_inserts_after_last_vowel(self) -> None:
@@ -213,8 +213,9 @@ class DhatuDerivationAuditTest(TestCase):
         entry = next(root for root in load_dhatupatha() if root.base_index == "01.0510")
         result = derive(DerivationState.from_forms(entry))
         first = next(r for r in result.rounds if r.deferred)
-        self.assertEqual([s.sutra for s in first.deferred], ["8.3.24"])
+        self.assertEqual([s.sutra for s in first.deferred], ["8.3.24", "1.3.9"])
         self.assertNotIn("8.3.24", [s.sutra for s in first.candidates])
+        self.assertNotIn("1.3.9", [s.sutra for s in first.candidates])
 
     def test_upadhayam_cha_lengthens_ik_before_upadha_r_or_va(self) -> None:
         cases = {"01.0020": "ऊर्द्", "01.0021": "कूर्द्", "01.0657": "पूर्व्"}

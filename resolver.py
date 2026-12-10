@@ -87,6 +87,16 @@ def _propose(
     if any(_is_upadesha_rule(step) and step.before != step.after for step in kept):
         deferred += tuple(step for step in kept if not _is_upadesha_rule(step))
         kept = tuple(step for step in kept if _is_upadesha_rule(step))
+    # Collect eligible इत् assignments before batch elision. Blocked proposals
+    # must not keep लोप waiting indefinitely (e.g. final स् in जस्).
+    survivors, _, _ = _resolve_blocks(kept)
+    if any(
+        fact.name == "इत्" and fact not in step.before.designations
+        for step in survivors
+        for fact in step.after.designations
+    ):
+        deferred += tuple(step for step in kept if step.sutra == "1.3.9")
+        kept = tuple(step for step in kept if step.sutra != "1.3.9")
     return kept, deferred
 
 

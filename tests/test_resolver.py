@@ -95,15 +95,33 @@ class ResolverTest(TestCase):
                 ):
                     self.assertEqual(
                         (step.sutra, step.targets),
-                        (expected.rule, _refs(step.before, expected.target)),
+                        (
+                            expected.rule,
+                            tuple(
+                                ref
+                                for target in expected.targets
+                                for ref in _refs(step.before, target)
+                            ),
+                        ),
                     )
-                    if expected.target.subgroup and step.sutra == "1.3.9":
-                        (group,) = (
-                            g for g in step.after.groups if g.ref in step.targets
-                        )
-                        self.assertIs(group.elision, LopaKind.LOPA)
-                        self.assertEqual(step.after.visible_varnas(group), ())
-                        self.assertEqual(step.before.varnas, step.after.varnas)
+                    for target in expected.targets:
+                        if target.subgroup and step.sutra == "1.3.9":
+                            (ref,) = _refs(step.before, target)
+                            group = next(g for g in step.after.groups if g.ref == ref)
+                            self.assertIs(group.elision, LopaKind.LOPA)
+                            self.assertEqual(step.after.visible_varnas(group), ())
+                            self.assertEqual(
+                                tuple(
+                                    v
+                                    for v in step.before.varnas
+                                    if v.ref in group.members
+                                ),
+                                tuple(
+                                    v
+                                    for v in step.after.varnas
+                                    if v.ref in group.members
+                                ),
+                            )
                 self.assertEqual(
                     tuple(
                         v.sound + ("ँ" if v.nasalized else "")
@@ -135,7 +153,8 @@ class ResolverTest(TestCase):
                 for expected in case.expected_steps:
                     if expected.designation is None:
                         continue
-                    refs = _refs(initial, expected.target)
+                    self.assertEqual(len(expected.targets), 1)
+                    refs = _refs(initial, expected.targets[0])
                     if len(refs) == 1:
                         (bearer,) = refs
                     else:

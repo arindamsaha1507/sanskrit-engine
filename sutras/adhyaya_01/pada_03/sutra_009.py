@@ -5,13 +5,14 @@ See https://ashtadhyayi.com/sutraani/1/3/9.
 
 from dataclasses import replace
 
+from render import varna_text
 from step import DerivationState, ElementRef, LopaKind, Step
 from sutra import Sutra
 from sutras.adhyaya_01.pada_01.sutra_060 import AdarshanamLopah
 
 
 class TasyaLopah(Sutra):
-    """Hide each visible इत् bearer, including a whole marked group."""
+    """Hide all visible इत् bearers together, including whole marked groups."""
 
     chapter, quarter, number = 1, 3, 9
     text = "तस्य लोपः"
@@ -30,28 +31,22 @@ class TasyaLopah(Sutra):
             for fact in state.designations
             if fact.name == "इत्" and fact.bearer in visible_bearers
         )
-        return tuple((ref,) for ref in markers)
+        return (tuple(markers),) if markers else ()
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]
     ) -> DerivationState | None:
         if targets not in self.find_targets(state):
             return None
-        (target,) = targets
-        if any(group.ref == target for group in state.groups):
-            return replace(
-                state,
-                groups=tuple(
-                    replace(group, elision=LopaKind.LOPA)
-                    if group.ref == target
-                    else group
-                    for group in state.groups
-                ),
-            )
+        marked = set(targets)
         return replace(
             state,
+            groups=tuple(
+                replace(group, elision=LopaKind.LOPA) if group.ref in marked else group
+                for group in state.groups
+            ),
             varnas=tuple(
-                replace(varna, lupta=True) if varna.ref == target else varna
+                replace(varna, lupta=True) if varna.ref in marked else varna
                 for varna in state.varnas
             ),
         )
@@ -65,7 +60,8 @@ class TasyaLopah(Sutra):
         sources = tuple(
             dict.fromkeys(
                 fact.sutra
-                for fact in before.designations_for(targets[0])
+                for target in targets
+                for fact in before.designations_for(target)
                 if fact.name == "इत्"
             )
         )
@@ -74,8 +70,8 @@ class TasyaLopah(Sutra):
             supporting_sutras=sources,
             rule_explanations=(
                 AdarshanamLopah().detail(
-                    "The इत् bearer disappears from the visible form. "
-                    "Its original occurrence and इत् designation remain available."
+                    "All targeted इत् bearers disappear from the visible form together. "
+                    "Their original occurrences and इत् designations remain available."
                 ),
             ),
         )
@@ -86,9 +82,12 @@ class TasyaLopah(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> str:
-        (target,) = targets
-        for group in before.groups:
-            if group.ref == target:
-                return f"The entire इत् group {group.original_form} undergoes लोप."
-        varna = next(varna for varna in before.varnas if varna.ref == target)
-        return f"The इत्-marked वर्ण {varna.sound} undergoes लोप."
+        groups = {group.ref: group for group in before.groups}
+        varnas = {varna.ref: varna for varna in before.varnas}
+        bearers = [
+            f"group {groups[target].original_form}"
+            if target in groups
+            else f"वर्ण {varna_text(varnas[target])}"
+            for target in targets
+        ]
+        return f"All visible इत् markers undergo लोप together: {', '.join(bearers)}."
