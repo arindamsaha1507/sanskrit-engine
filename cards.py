@@ -6,6 +6,19 @@ from dhatupatha import original_dhatu_reference
 from render import render_varnas, varna_text
 from step import DerivationState, Designation, ElementRef, VarnaGroup
 
+GANA_NAMES = {
+    1: "भ्वादि",
+    2: "अदादि",
+    3: "जुहोत्यादि",
+    4: "दिवादि",
+    5: "स्वादि",
+    6: "तुदादि",
+    7: "रुधादि",
+    8: "तनादि",
+    9: "क्र्यादि",
+    10: "चुरादि",
+}
+
 TAG_STYLES = {
     "धातु": "root",
     "प्रत्यय": "affix",
@@ -124,7 +137,10 @@ def state_cards(
                     _note(varna_text(varnas[ref]), facts, ref not in visible, previous)
                 )
         if group.dhatupatha_entry is not None:
-            context = f"Dhātupāṭha {group.dhatupatha_entry.base_index} · {group.dhatupatha_entry.artha}"
+            entry = group.dhatupatha_entry
+            gana = GANA_NAMES.get(entry.gana)
+            gana_label = f"{gana} गण ({entry.gana})" if gana else f"Gaṇa {entry.gana}"
+            context = f"Dhātupāṭha {entry.base_index} · {gana_label} · {entry.artha}"
         elif group.pratyaya is not None:
             context = f"Introduced by {group.pratyaya.introduced_by}"
         elif group.pratipadika is not None:
