@@ -171,5 +171,6 @@ navigation continues to expose Derive, Audit, and Sutras.
 - Do render assigned saṃjñās from the derivation state.
 - Do retain hidden sounds as explanatory evidence.
 - Do preserve readable Sanskrit when system fonts are unavailable.
-- Don't imply affix selection is available: the current input is a dhātu.
+- Keep the धातु selector as the input; the optional तुमुन् toggle selects
+  the purpose-infinitive context under 3.3.10.
 - Don't infer new grammatical designations from an element's appearance.

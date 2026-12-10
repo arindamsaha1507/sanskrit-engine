@@ -15,6 +15,7 @@ from step import DerivationState, ElementRef, RuleExplanation
 from sutra import SupportingSutra
 from sutra_catalogue import filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
 
 
 @cache
@@ -214,6 +215,10 @@ def show_derivation() -> None:
             ),
             help="Search the list by typing part of a displayed entry.",
         )
+        tumun = st.toggle(
+            "Add तुमुन् · in order to …",
+            help="Select a future action undertaken as the purpose of another action (3.3.10).",
+        )
         submitted = st.form_submit_button("Run derivation", type="primary")
 
     if submitted:
@@ -221,6 +226,7 @@ def show_derivation() -> None:
             st.warning("Choose a dhātu before running the derivation.")
         else:
             st.session_state["derivation_root"] = root
+            st.session_state["derivation_tumun"] = tumun
 
     # Keep the chosen input, not a frozen result from an older rule registry.
     # Migrate sessions opened before this change without losing their selection.
@@ -229,7 +235,21 @@ def show_derivation() -> None:
         st.session_state["derivation_root"] = legacy[0]
     selected_root = st.session_state.get("derivation_root")
     if selected_root is not None:
-        show_result(selected_root, derive(DerivationState.from_forms(selected_root)))
+        rules = None
+        if st.session_state.get("derivation_tumun", False):
+            st.caption(
+                "तुमुन् · purpose infinitive (3.3.10). Results may be intermediate: "
+                "इट् and subsequent changes are not yet implemented."
+            )
+            rules = (
+                *(rule for key, rule in SUTRAS.items() if key != "3.3.10"),
+                *VARTTIKAS.values(),
+                *SOURCE_RULES.values(),
+                TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True),
+            )
+        show_result(
+            selected_root, derive(DerivationState.from_forms(selected_root), rules)
+        )
     else:
         st.info(
             "Choose a dhātu above to begin. Each element will appear as a card, "
@@ -343,7 +363,7 @@ def main() -> None:
     with st.expander("About the source"):
         st.write(
             "Current coverage: sūtras 1.1.1–3, 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, "
-            "3.1.1–5, 3.1.25, 3.1.32, 3.4.113–114, 6.1.64–65, 6.1.73, "
+            "3.1.1–5, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.64–65, 6.1.73, "
             "6.1.75, 7.1.58, 7.2.115–116, 7.3.84, 7.3.86, 8.2.1, 8.2.78, 8.3.24, "
             "8.4.40–41, 8.4.53, 8.4.58, and the इर्-इत् vārttika. "
             "This is not yet a complete word-derivation engine."

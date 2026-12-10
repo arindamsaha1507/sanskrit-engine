@@ -175,3 +175,23 @@ vowel classes: अत् excludes आ and pluta अ; the following ऐच्/ए
 in the Sutras page and the गुण/वृद्धि rule details. This interprets technical
 तपर notation; it neither changes vowel duration nor treats ordinary त्
 occurrences as markers.
+
+### तुमुन् purpose infinitive (3.3.10)
+
+Enable **Add तुमुन् · in order to …** before running a derivation. This
+selects the तुमुन् branch of 3.3.10 तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्:
+another action is undertaken for the future action expressed by the root.
+The default derivation remains unchanged. The engine API enables the rule
+with `TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True)` in its rule set.
+
+तुमुन् attaches to the prepared धातु; for चुरादि roots it follows the
+whole णिच्-ending community after its existing preparation steps. It receives
+प्रत्यय and आर्धधातुक, retains its own card, and undergoes final न् इत्-lopa.
+The second उ is separately omitted as उच्चारणार्थ, following Nyāsa, leaving
+तुम्. कृ produces कर्तुम् with the currently installed rules.
+
+Other roots can stop at intermediate forms: इट् insertion and later
+operations are not implemented here. The ण्वुल् alternative and other
+contexts licensing तुमुन् are outside this addition.
+
+Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
