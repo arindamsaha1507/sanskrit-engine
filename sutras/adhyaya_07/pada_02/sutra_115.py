@@ -11,6 +11,7 @@ from step import (
     VarnaGroup,
 )
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 from sutras.adhyaya_01.pada_01.sutra_001 import VriddhirAdaich
 from sutras.adhyaya_01.pada_01.sutra_003 import IK_VRIDDHI
 from sutras.adhyaya_07.pada_03.sutra_084 import (
@@ -120,5 +121,8 @@ class AchoNniti(Sutra):
             super().record(before, after, targets),
             blocked_applications=blocks,
             supporting_sutras=("1.1.1", "1.1.51"),
-            rule_explanations=(VriddhirAdaich().detail(VriddhirAdaich.description),),
+            rule_explanations=(
+                VriddhirAdaich().detail(VriddhirAdaich.description),
+                TaparasTatkalasya().detail(TaparasTatkalasya.description),
+            ),
         )

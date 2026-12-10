@@ -1,6 +1,7 @@
 """1.1.2 अदेङ्गुणः."""
 
 from sutra import SupportingSutra
+from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 
 
 class Adengunah(SupportingSutra):
@@ -17,8 +18,12 @@ class Adengunah(SupportingSutra):
         "substitution. आ is not included. This definition supplies the class "
         "used by rules such as 7.3.84 and 7.3.86; it does not itself change "
         "a vowel. In अर्/अल्, only अ belongs to the गुण class."
+        " Under 1.1.70, अत् restricts अ to short duration, and the following एङ् denotes two-mātrā ए/ओ, not their pluta forms."
     )
 
     @classmethod
     def contains(cls, sound: str) -> bool:
-        return sound in cls.sounds
+        reference = sound.removesuffix("३")
+        return reference in cls.sounds and TaparasTatkalasya.same_duration(
+            reference, sound
+        )

@@ -156,3 +156,22 @@ context. It leaves इ/उ उपधा to 7.3.86: पच् + णिच् reac
 while चुर् + णिच् still reaches चोर् + इ. These rules also recognise
 retained, elided markers and do not require a सार्वधातुक/आर्धधातुक label.
 Further substitutions and endings remain separate rules.
+
+### गुण and वृद्धि definitions (1.1.1–3)
+
+1.1.1 वृद्धिरादैच् defines वृद्धि as आ, ऐ, औ; 1.1.2 अदेङ्गुणः defines
+गुण as अ, ए, ओ. These are vowel classes, including original vowels,
+not independent instructions to transform every vowel.
+
+1.1.3 इको गुणवृद्धी supplies the implicit इक् target of गुण/वृद्धि
+operations. The engine shares the इक् substitution mappings through this
+rule. Explicit targets such as अच् in 7.2.115 and अ in 7.2.116 retain
+their own scope. All three definitions have Sutras-page explanations,
+and the relevant definitions appear in the substitution's rule details.
+
+1.1.70 तपरस्तत्कालस्य supplies the duration restriction used by these
+vowel classes: अत् excludes आ and pluta अ; the following ऐच्/एङ् in
+1.1.1–2 likewise retains its stated duration. Its explanation is available
+in the Sutras page and the गुण/वृद्धि rule details. This interprets technical
+तपर notation; it neither changes vowel duration nor treats ordinary त्
+occurrences as markers.

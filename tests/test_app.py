@@ -162,7 +162,11 @@ class SutraPageTestCase(TestCase):
         self.assertEqual(
             table.set_index("Number").loc["1.3.2", "Explanation"], "?sutra=1.3.2"
         )
-        self.assertTrue(pd.isna(table.iloc[0]["Explanation"]))
+        for number in ("1.1.1", "1.1.2", "1.1.3"):
+            self.assertEqual(
+                table.set_index("Number").loc[number, "Explanation"], f"?sutra={number}"
+            )
+        self.assertTrue(pd.isna(table.set_index("Number").loc["1.1.4", "Explanation"]))
 
     def test_search_filters_and_empty_state(self) -> None:
         app = AppTest.from_file("../app.py").run(timeout=60)

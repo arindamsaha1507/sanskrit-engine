@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 
 from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
 from sutras.adhyaya_01.pada_01.sutra_003 import IK_GUNA as GUNA, IkoGunavriddhi
@@ -151,5 +152,6 @@ class Sarvadhatukardhadhatukayoh(Sutra):
             rule_explanations=(
                 Adengunah().detail(Adengunah.description),
                 IkoGunavriddhi().detail(IkoGunavriddhi.description),
+                TaparasTatkalasya().detail(TaparasTatkalasya.description),
             ),
         )
