@@ -58,3 +58,14 @@ was consulted by hand for selected entries:
 - 10.0037 supports अट्टँ, with an avagraha in the index.
 - 01.0208 and 01.1048 point to different headwords at those numbers in
   Sanskrit Documents. Their cross-edition alignment needs review.
+
+## Aṣṭādhyāyī catalogue
+
+`sutras.json` contains all 3,983 records from Ashtadhyayi.com's
+[sutraani/data.txt at revision 1ad4bfd](https://github.com/ashtadhyayi-com/data/blob/1ad4bfdf66bf73763e4be689d37382e46288bfe4/sutraani/data.txt).
+It retains the source's sūtra text unchanged, mapping `a`, `p`, `n`, and `s`
+to `chapter`, `quarter`, `number`, and `text`, and sorting numerically by reference.
+The app loads this snapshot offline. Explanation availability is determined
+from the local `SUTRAS` registry; catalogue inclusion does not imply that a
+rule is implemented. App notes use existing supporting-rule descriptions or
+rule-class documentation, with links to their source explanations.

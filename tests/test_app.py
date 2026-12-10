@@ -3,12 +3,14 @@
 from unittest import TestCase
 from unittest.mock import patch
 
+import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from app import render_varnas, target_text, visible_text
 from dhatupatha import load_dhatupatha
 from resolver import Conflict, DerivationResult, ResolutionRound, StopReason
 from step import DerivationState, Step
+from sutra import SupportingSutra
 
 
 class AppTestCase(TestCase):
@@ -50,7 +52,7 @@ class AppTestCase(TestCase):
         app = AppTest.from_file("../app.py").run(timeout=60)
 
         self.assertFalse(app.exception)
-        self.assertEqual([tab.label for tab in app.tabs], ["Derive", "Audit"])
+        self.assertEqual([tab.label for tab in app.tabs], ["Derive", "Audit", "Sutras"])
         metrics = {item.label: item.value for item in app.metric}
         self.assertEqual(metrics["Gaṇasūtras excluded"], "30")
         self.assertEqual(
@@ -67,7 +69,7 @@ class AppTestCase(TestCase):
                     for i in app.info
                 )
             )
-            self.assertEqual(len(app.dataframe), 0)
+            self.assertEqual(len(app.dataframe), 1)
 
     def test_requires_a_selection(self) -> None:
         app = AppTest.from_file("../app.py").run()
@@ -140,3 +142,50 @@ class AppTestCase(TestCase):
             any("Precedence is unknown" in item.value for item in app.markdown)
         )
         self.assertTrue(any("test.1" in item.value for item in app.markdown))
+
+
+class SutraPageTestCase(TestCase):
+    def test_full_catalogue_and_explanation_links(self) -> None:
+        app = AppTest.from_file("../app.py").run(timeout=60)
+        self.assertFalse(app.exception)
+        table = app.dataframe[-1].value
+        self.assertEqual(len(table), 3983)
+        self.assertEqual(table.iloc[0]["Number"], "1.1.1")
+        self.assertEqual(table.iloc[-1]["Number"], "8.4.68")
+        self.assertEqual(
+            table.set_index("Number").loc["1.3.2", "Explanation"], "?sutra=1.3.2"
+        )
+        self.assertTrue(pd.isna(table.iloc[0]["Explanation"]))
+
+    def test_search_filters_and_empty_state(self) -> None:
+        app = AppTest.from_file("../app.py").run(timeout=60)
+        app.text_input[0].set_value("१.३.२").run()
+        self.assertEqual(app.dataframe[-1].value.iloc[0]["Number"], "1.3.2")
+        app.text_input[0].set_value("उपदेशेऽजनुनासिक").run()
+        self.assertEqual(len(app.dataframe[-1].value), 1)
+        app.selectbox[1].select(8).run()
+        self.assertTrue(any("No sutras match" in item.value for item in app.info))
+        app.selectbox[1].select(None)
+        app.text_input[0].set_value("")
+        app.checkbox[0].check().run()
+        from sutras import SUTRAS
+
+        self.assertEqual(len(app.dataframe[-1].value), len(SUTRAS))
+
+    def test_deep_link_shows_existing_notes_and_handles_unknown_id(self) -> None:
+        app = AppTest.from_file("../app.py")
+        app.query_params["sutra"] = "1.1.8"
+        app.run(timeout=60)
+        self.assertFalse(app.exception)
+        from sutras import SUTRAS
+
+        rule = SUTRAS["1.1.8"]
+        assert isinstance(rule, SupportingSutra)
+        self.assertIn(rule.description, [m.value for m in app.markdown])
+        self.assertIn("1.1.8 · मुखनासिकावचनोऽनुनासिकः", [m.value for m in app.subheader])
+        app.query_params["sutra"] = "unknown"
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertTrue(
+            any("No explanation has been added" in i.value for i in app.info)
+        )

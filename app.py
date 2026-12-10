@@ -8,6 +8,7 @@ from render import render_varnas, varna_text
 from resolver import DerivationResult, StopReason, derive
 from step import DerivationState, ElementRef, RuleExplanation
 from sutra import SupportingSutra
+from sutra_catalogue import filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 
 
@@ -202,6 +203,94 @@ def show_derivation() -> None:
         show_result(selected_root, result)
 
 
+def show_sutras() -> None:
+    st.header("Aṣṭādhyāyī · Sutras")
+    entries = load_sutras()
+    st.write(
+        f"Browse all {len(entries):,} sūtras in the source catalogue. "
+        "Explanation links open the notes for rules already added to this app."
+    )
+    st.caption(
+        "Catalogue coverage is separate from engine coverage. "
+        "Notes describe the current implementation, not a complete commentary."
+    )
+
+    selected_id = st.query_params.get("sutra")
+    if selected_id is not None:
+        rule = SUTRAS.get(selected_id)
+        if rule is None:
+            st.info("No explanation has been added for this sūtra yet.")
+        else:
+            st.subheader(f"{selected_id} · {rule.text}")
+            if isinstance(rule, SupportingSutra):
+                st.write(rule.description)
+            else:
+                st.write(type(rule).__doc__ or "This rule is registered in the engine.")
+            st.caption(
+                "Run a derivation in the Derive tab to see explanations of "
+                "individual applications."
+            )
+            st.link_button(
+                "Read source explanation",
+                rule.source_url
+                or f"https://ashtadhyayi.com/sutraani/{selected_id.replace('.', '/')}",
+            )
+        st.divider()
+
+    query = st.text_input(
+        "Search sutras", placeholder="Sūtra text or number, e.g. 1.3.2"
+    )
+    chapter_column, quarter_column = st.columns(2)
+    chapter = chapter_column.selectbox(
+        "Adhyāya",
+        [None, *range(1, 9)],
+        format_func=lambda value: "All adhyāyas" if value is None else str(value),
+    )
+    quarter = quarter_column.selectbox(
+        "Pāda",
+        [None, *range(1, 5)],
+        format_func=lambda value: "All pādas" if value is None else str(value),
+    )
+    explained_only = st.checkbox("Only sutras with explanations")
+    filtered = filter_sutras(entries, query, chapter, quarter)
+    if explained_only:
+        filtered = tuple(entry for entry in filtered if entry.sutra_id in SUTRAS)
+    st.caption(f"{len(filtered):,} of {len(entries):,} sūtras")
+    if not filtered:
+        st.info(
+            "No sutras match these filters. Clear the search or broaden the filters."
+        )
+        return
+    st.dataframe(
+        [
+            {
+                "Number": entry.sutra_id,
+                "Sūtra": entry.text,
+                "Explanation": (
+                    f"?sutra={entry.sutra_id}" if entry.sutra_id in SUTRAS else None
+                ),
+            }
+            for entry in filtered
+        ],
+        column_config={
+            "Explanation": st.column_config.LinkColumn(
+                "Explanation",
+                display_text="Read explanation",
+                help="Open the app's notes for this sūtra.",
+            ),
+        },
+        hide_index=True,
+        width="stretch",
+        height=560,
+    )
+    st.caption(
+        "Sūtra texts: [Ashtadhyayi.com source catalogue]"
+        "(https://github.com/ashtadhyayi-com/data/blob/"
+        "1ad4bfdf66bf73763e4be689d37382e46288bfe4/sutraani/data.txt). "
+        "A blank explanation means notes have not been added yet."
+    )
+
+
 def main() -> None:
     st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
     st.title("Sanskrit Vyutpatti")
@@ -210,11 +299,16 @@ def main() -> None:
         "इर्-इत् vārttika. "
         "This is not yet a complete word-derivation engine."
     )
-    derive_tab, audit_tab = st.tabs(["Derive", "Audit"])
+    derive_tab, audit_tab, sutras_tab = st.tabs(
+        ["Derive", "Audit", "Sutras"],
+        default="Sutras" if "sutra" in st.query_params else "Derive",
+    )
     with derive_tab:
         show_derivation()
     with audit_tab:
         show_audit()
+    with sutras_tab:
+        show_sutras()
     with st.expander("About the source"):
         st.write(
             "Dhātupāṭha entries are from Ashtadhyayi.com. "

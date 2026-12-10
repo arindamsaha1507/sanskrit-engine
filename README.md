@@ -55,3 +55,12 @@ record is stale, so refresh it after changing the rules:
 ```sh
 uv run python -m audit
 ```
+
+## Browse sutras
+
+The **Sutras** tab lists the full Aṣṭādhyāyī catalogue. Search by Devanagari
+text or sūtra number, filter by adhyāya and pāda, or show only entries with
+explanations. **Read explanation** opens the app's existing rule notes and a
+source explanation link. References such as `?sutra=1.3.2` open these notes
+directly. The catalogue is bundled locally; browsing does not need a network
+connection (external source links do).
