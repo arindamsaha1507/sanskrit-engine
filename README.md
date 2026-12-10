@@ -14,14 +14,16 @@ uv run streamlit run app.py
 
 Search the dhātu list by its displayed index, form, or meaning, select an entry,
 and choose **Run derivation**. The result shows the combined visible form, the
-uncollapsed prakriyā with rule text, explanations, before-and-after forms, and
+uncollapsed prakriyā with rule text, explanations, successive states, and
 any recorded blocks or unresolved conflicts. The **Audit** tab runs every
 dhātu through the installed rules and lists the entries whose derived form
 differs from the listed dhātu.
 
 Derivation elements appear as cards with coloured saṃjñā tags. Whole-element
 designations stay on the card; sound-specific designations appear beside the
-affected varṇa. Before/after cards mark newly assigned tags and retain hidden
+affected varṇa. A vertical chain shows each state once, joined by its applied
+sūtra and
+explanation. Resulting cards mark newly assigned tags and retain hidden
 sounds with a strike-through and a lopa label. Rule-backed tags open their
 notes in a new tab. The card renderer supports dhātus, pratyayas, and other
 groups in the engine state; the app's input remains a single Dhātupāṭha entry.

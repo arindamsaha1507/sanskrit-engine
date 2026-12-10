@@ -109,9 +109,11 @@ Streamlit heading and body sizes remain in use.
 
 The main container has a maximum width of 1160px. Element cards wrap with
 an initial flex basis of 210px and stretch within available space. Below
-600px they take full width and use 1rem padding. Native Streamlit columns
-place before and after states beside each other on desktop and stack them
-on mobile. Captions have a maximum measure of 75ch.
+600px they take full width and use 1rem padding. Derivation states form a
+single vertical chain on desktop and mobile. Each
+state appears once, with an indented sūtra connector leading to the next
+state. Connectors use a fine green line and a downward arrowhead. Captions
+have a maximum measure of 75ch.
 
 ## Elevation & Depth
 
@@ -145,7 +147,7 @@ hover and have a green focus outline with an offset.
 
 Hidden sounds remain as struck-through annotations with an explicit lopa
 label. A completely hidden element displays ∅ and retains its designations.
-Before and after captions, rule targets, explanations, blocked applications,
+Sūtra connectors, rule targets, explanations, blocked applications,
 and unresolved decisions remain visible in the derivation workflow.
 
 ### Native controls

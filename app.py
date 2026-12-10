@@ -66,7 +66,6 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
     st.subheader(f"Derivation: {root.aupadeshika}")
     st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}")
 
-    st.html(state_cards(result.state))
     st.caption("Combined visible form")
     st.write(visible_text(result.state))
     st.caption("A settled result does not necessarily represent a complete derivation.")
@@ -80,7 +79,7 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
 
     st.subheader("Prakriyā · rule trace")
     st.caption(
-        "Each step shows the visible form before and after the rule. "
+        "Follow the cards from top to bottom; each sūtra connects one state to the next. "
         "New tags mark assigned saṃjñās. Crossed-out sounds have undergone lopa. "
         "Select a linked saṃjñā tag to open its rule notes in a new tab."
     )
@@ -94,9 +93,10 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
     )
     if not result.steps:
         st.info("No state-changing rule was applied.")
+    st.caption("Initial state" if result.steps else "Current state")
+    st.html(state_cards(result.steps[0].before if result.steps else result.state))
     for number, step in enumerate(result.steps, start=1):
-        with st.container():
-            st.divider()
+        with st.container(key=f"sutra-link-{number}"):
             rule = (
                 SUTRAS.get(step.sutra)
                 or VARTTIKAS.get(step.sutra)
@@ -105,24 +105,19 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
             heading = f"{number}. {step.sutra}"
             if rule and rule.text:
                 heading += f" · {rule.text}"
-            st.markdown(f"**{heading}**")
+            if step.sutra in SUTRAS:
+                st.markdown(f"**[{heading}](?sutra={step.sutra})**")
+            else:
+                st.markdown(f"**{heading}**")
             st.caption(f"Target: {target_text(step.before, step.targets)}")
             st.write(step.reason)
-            before, after = st.columns(2)
-            with before:
-                st.caption("Before")
-                st.html(state_cards(step.before, targets=step.targets))
-            with after:
-                st.caption("After")
-                st.html(
-                    state_cards(step.after, previous=step.before, targets=step.targets)
-                )
             if step.supporting_sutras:
                 st.caption(f"Supporting rules: {', '.join(step.supporting_sutras)}")
             if step.rule_explanations:
                 with st.expander("Rule details"):
                     for detail in step.rule_explanations:
                         show_rule_explanation(detail)
+        st.html(state_cards(step.after, previous=step.before, targets=step.targets))
 
     blocks = [decision for round_ in result.rounds for decision in round_.blocks]
     if blocks:
