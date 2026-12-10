@@ -1,0 +1,165 @@
+"""Accessible element cards for derivation states, with bearer-scoped saṃjñās."""
+
+from html import escape
+
+from render import render_varnas, varna_text
+from step import DerivationState, Designation, ElementRef, VarnaGroup
+
+TAG_STYLES = {
+    "धातु": "root",
+    "प्रत्यय": "affix",
+    "विभक्ति": "affix",
+    "तद्धित": "affix",
+    "कृत्": "affix",
+    "इत्": "marker",
+    "उपदेश": "source",
+    "उच्चारणार्थ": "source",
+    "निर्देशार्थ": "source",
+}
+
+
+def designation_tag(fact: Designation, previous: DerivationState | None) -> str:
+    style = TAG_STYLES.get(fact.name, "other")
+    is_new = previous is not None and fact not in previous.designations
+    label = escape(fact.name)
+    if is_new:
+        label += '<span class="sv-new">new</span>'
+    origin = "Input designation" if fact.sutra == "0.0.0" else fact.sutra
+    attrs = (
+        f'class="sv-tag sv-tag--{style}" '
+        f'title="{escape(origin, quote=True)}" '
+        f'aria-label="{escape(fact.name + ": " + origin, quote=True)}'
+        f'{"; newly assigned" if is_new else ""}"'
+    )
+    if (
+        len(fact.sutra.split(".")) == 3
+        and all(part.isdigit() for part in fact.sutra.split("."))
+        and fact.sutra != "0.0.0"
+    ):
+        return (
+            f'<a {attrs} href="?sutra={escape(fact.sutra, quote=True)}" '
+            f'target="_blank" rel="noopener noreferrer">{label}</a>'
+        )
+    return f"<span {attrs}>{label}</span>"
+
+
+def state_cards(
+    state: DerivationState,
+    *,
+    previous: DerivationState | None = None,
+    targets: tuple[ElementRef, ...] = (),
+) -> str:
+    """Render top-level elements; marker subgroups stay inside their bearer card."""
+    varnas = {varna.ref: varna for varna in state.varnas}
+    visible = {varna.ref for varna in state.visible_varnas()}
+    # Source elements are independent cards. Strictly contained auxiliary groups
+    # (e.g. डु marked as इत्) annotate their parent rather than duplicating it.
+    top_groups = [
+        group
+        for group in state.groups
+        if group.dhatupatha_entry is not None
+        or group.pratyaya is not None
+        or not any(
+            group.ref != parent.ref
+            and set(group.members) <= set(parent.members)
+            and (
+                set(group.members) < set(parent.members)
+                or parent.dhatupatha_entry is not None
+                or parent.pratyaya is not None
+            )
+            for parent in state.groups
+        )
+    ]
+    covered = {member for group in top_groups for member in group.members}
+    for varna in state.varnas:
+        if varna.ref not in covered:
+            top_groups.append(VarnaGroup(varna.ref, (varna.ref,), varna_text(varna)))
+    top_groups.sort(
+        key=lambda g: min(
+            (
+                index
+                for index, varna in enumerate(state.varnas)
+                if varna.ref in g.members
+            ),
+            default=len(state.varnas),
+        )
+    )
+    cards = []
+    for group in top_groups:
+        members = set(group.members)
+        affected = (
+            group.ref in targets
+            or bool(members.intersection(targets))
+            or any(
+                child.ref in targets and set(child.members) <= members
+                for child in state.groups
+            )
+        )
+        current = render_varnas(state.visible_varnas(group))
+        tags = "".join(
+            designation_tag(f, previous) for f in state.designations_for(group.ref)
+        )
+        notes = []
+        children = [
+            g for g in state.groups if g not in top_groups and set(g.members) <= members
+        ]
+        for child in children:
+            facts = state.designations_for(child.ref)
+            if not facts and child.elision is None:
+                continue
+            text = render_varnas(tuple(varnas[r] for r in child.members if r in varnas))
+            hidden = not any(ref in visible for ref in child.members)
+            notes.append(_note(text, facts, hidden, previous))
+        for ref in group.members:
+            facts = state.designations_for(ref)
+            if facts and ref in varnas and ref != group.ref:
+                notes.append(
+                    _note(varna_text(varnas[ref]), facts, ref not in visible, previous)
+                )
+        if group.dhatupatha_entry is not None:
+            context = f"Dhātupāṭha {group.dhatupatha_entry.base_index} · {group.dhatupatha_entry.artha}"
+        elif group.pratyaya is not None:
+            context = f"Introduced by {group.pratyaya.introduced_by}"
+        else:
+            context = "Element"
+        state_label = '<span class="sv-target">Rule target</span>' if affected else ""
+        original = (
+            f'<div class="sv-original">Taught form <span lang="sa">{escape(group.original_form)}</span></div>'
+            if current != group.original_form
+            else ""
+        )
+        elided = (
+            '<span class="sv-elision">No visible sounds · '
+            + (escape(group.elision.value) if group.elision else "लोप")
+            + "</span>"
+            if not current
+            else ""
+        )
+        notes_html = (
+            '<div class="sv-notes">' + "".join(notes) + "</div>" if notes else ""
+        )
+        cards.append(
+            f'<article class="sv-card" aria-label="{escape(group.original_form, quote=True)} element">'
+            f'<div class="sv-card-context">{escape(context)}{state_label}</div>'
+            f'<div class="sv-form" lang="sa">{escape(current) or "∅"}</div>'
+            f'{elided}{original}<div class="sv-tags">{tags}</div>{notes_html}</article>'
+        )
+    if not cards:
+        return '<p class="sv-empty">No elements in this state.</p>'
+    return '<div class="sv-elements">' + "".join(cards) + "</div>"
+
+
+def _note(
+    text: str,
+    facts: tuple[Designation, ...],
+    hidden: bool,
+    previous: DerivationState | None,
+) -> str:
+    sound = (
+        f'<del lang="sa">{escape(text)}</del>'
+        if hidden
+        else f'<span lang="sa">{escape(text)}</span>'
+    )
+    tags = "".join(designation_tag(f, previous) for f in facts)
+    status = '<span class="sv-lopa">लोप · hidden</span>' if hidden else ""
+    return f'<div class="sv-note"><span class="sv-note-sound">{sound}</span>{tags}{status}</div>'

@@ -1,8 +1,13 @@
 """Explore the current derivation engine with a Dhātupāṭha entry."""
 
+from base64 import b64encode
+from functools import cache
+from pathlib import Path
+
 import streamlit as st
 
 from audit import DhatuAudit, audit_dhatupatha
+from cards import state_cards
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
 from resolver import DerivationResult, StopReason, derive
@@ -10,6 +15,21 @@ from step import DerivationState, ElementRef, RuleExplanation
 from sutra import SupportingSutra
 from sutra_catalogue import filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+
+
+@cache
+def app_styles() -> str:
+    assets = Path(__file__).parent / "assets"
+    font = b64encode((assets / "NotoSerifDevanagari.woff2").read_bytes()).decode(
+        "ascii"
+    )
+    return (
+        '<style>@font-face { font-family: "Noto Serif Devanagari"; '
+        f'src: url(data:font/woff2;base64,{font}) format("woff2"); '
+        "font-weight: 100 900; font-display: swap; }"
+        + (assets / "app.css").read_text(encoding="utf-8")
+        + "</style>"
+    )
 
 
 def visible_text(state: DerivationState) -> str:
@@ -43,9 +63,13 @@ def show_rule_explanation(detail: RuleExplanation) -> None:
 
 
 def show_result(root: Dhatu, result: DerivationResult) -> None:
-    st.divider()
-    st.header(f"Derivation: {root.aupadeshika}")
+    st.subheader(f"Derivation: {root.aupadeshika}")
     st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}")
+
+    st.html(state_cards(result.state))
+    st.caption("Combined visible form")
+    st.write(visible_text(result.state))
+    st.caption("A settled result does not necessarily represent a complete derivation.")
 
     if result.stop_reason is StopReason.SETTLED:
         st.success("Settled: no further changes from the currently installed rules.")
@@ -54,19 +78,25 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
     else:
         st.error("Cycle detected: the engine returned to a previous state.")
 
-    st.subheader("Visible form")
-    st.write(visible_text(result.state))
-    st.caption("A settled result does not necessarily represent a complete derivation.")
-
     st.subheader("Prakriyā · rule trace")
     st.caption(
         "Each step shows the visible form before and after the rule. "
-        "A designation can change without changing the visible form."
+        "New tags mark assigned saṃjñās. Crossed-out sounds have undergone lopa. "
+        "Select a linked saṃjñā tag to open its rule notes in a new tab."
+    )
+    st.html(
+        '<div class="sv-legend" aria-label="Saṃjñā colour guide">'
+        '<span class="sv-tag sv-tag--root">धातु</span>'
+        '<span class="sv-tag sv-tag--affix">प्रत्यय · विभक्ति · तद्धित</span>'
+        '<span class="sv-tag sv-tag--marker">इत्</span>'
+        '<span class="sv-tag sv-tag--source">उपदेश</span>'
+        "<span>Tags belong to the element or sound beside them.</span></div>"
     )
     if not result.steps:
         st.info("No state-changing rule was applied.")
     for number, step in enumerate(result.steps, start=1):
-        with st.container(border=True):
+        with st.container():
+            st.divider()
             rule = (
                 SUTRAS.get(step.sutra)
                 or VARTTIKAS.get(step.sutra)
@@ -81,10 +111,12 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
             before, after = st.columns(2)
             with before:
                 st.caption("Before")
-                st.write(visible_text(step.before))
+                st.html(state_cards(step.before, targets=step.targets))
             with after:
                 st.caption("After")
-                st.write(visible_text(step.after))
+                st.html(
+                    state_cards(step.after, previous=step.before, targets=step.targets)
+                )
             if step.supporting_sutras:
                 st.caption(f"Supporting rules: {', '.join(step.supporting_sutras)}")
             if step.rule_explanations:
@@ -172,7 +204,7 @@ def show_audit() -> None:
 
 
 def show_derivation() -> None:
-    st.write("Explore how the current rules act on a Dhātupāṭha entry.")
+    st.write("Choose a dhātu and follow its sounds and saṃjñās through the prakriyā.")
     roots = load_dhatupatha()
     with st.form("derivation"):
         root = st.selectbox(
@@ -201,6 +233,11 @@ def show_derivation() -> None:
     if saved is not None:
         selected_root, result = saved
         show_result(selected_root, result)
+    else:
+        st.info(
+            "Choose a dhātu above to begin. Each element will appear as a card, "
+            "with coloured tags for the saṃjñās assigned at each step."
+        )
 
 
 def show_sutras() -> None:
@@ -292,13 +329,10 @@ def show_sutras() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖")
+    st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖", layout="wide")
+    st.html(app_styles())
     st.title("Sanskrit Vyutpatti")
-    st.caption(
-        "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, 6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, 8.4.40–41, 8.4.53, 8.4.58, and the "
-        "इर्-इत् vārttika. "
-        "This is not yet a complete word-derivation engine."
-    )
+    st.caption("Explore Sanskrit formation, one rule at a time.")
     derive_tab, audit_tab, sutras_tab = st.tabs(
         ["Derive", "Audit", "Sutras"],
         default="Sutras" if "sutra" in st.query_params else "Derive",
@@ -310,6 +344,12 @@ def main() -> None:
     with sutras_tab:
         show_sutras()
     with st.expander("About the source"):
+        st.write(
+            "Current coverage: sūtras 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, "
+            "6.1.64–65, 6.1.73, 6.1.75, 7.1.58, 8.2.1, 8.2.78, 8.3.24, "
+            "8.4.40–41, 8.4.53, 8.4.58, and the इर्-इत् vārttika. "
+            "This is not yet a complete word-derivation engine."
+        )
         st.write(
             "Dhātupāṭha entries are from Ashtadhyayi.com. "
             "The repository's data notes document the snapshot and svara comparison."

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T06:59:24.159166+00:00",
+  "title": "Design System: Sanskrit Vyutpatti",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "mobile-cards",
+        "value": "600px"
+      }
+    ],
+    "shadows": [],
+    "motion": [],
+    "typographyMeta": {
+      "form": {
+        "displayName": "Sanskrit form",
+        "purpose": "Prominent visible form on each element card."
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Element card",
+      "kind": "card",
+      "refersTo": "element-card",
+      "description": "Visible form and bearer-scoped designations.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-context\">Dhātupāṭha 01.0002</div><div class=\"ds-form\" lang=\"sa\">एध्</div><span class=\"ds-tag\" lang=\"sa\">धातु</span></article>",
+      "css": ".ds-card {background:#fffef9;color:#272c29;border:1px solid #d6d8ce;border-radius:14px;padding:1.15rem 1.25rem;font-family:\"Source Sans\",\"Noto Serif Devanagari\",sans-serif}.ds-context {color:#62675f;font-size:.78rem;line-height:1.6}.ds-form {font-family:\"Noto Serif Devanagari\",\"Nirmala UI\",serif;font-size:2.4rem;line-height:1.7;margin:.45rem 0 .2rem}.ds-tag {display:inline-flex;background:#deede3;color:#24513a;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;line-height:1.65;font-weight:550}"
+    },
+    {
+      "name": "Root tag",
+      "kind": "chip",
+      "refersTo": "root-tag",
+      "description": "Written designation with its semantic colour pair.",
+      "html": "<span class=\"ds-tag\" lang=\"sa\">धातु</span>",
+      "css": ".ds-tag {display:inline-flex;align-items:center;background:#deede3;color:#24513a;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;line-height:1.65;font-weight:550;font-family:\"Source Sans\",\"Noto Serif Devanagari\",sans-serif} a.ds-tag:hover {text-decoration:underline} a.ds-tag:focus-visible {outline:2px solid #365e51;outline-offset:3px}"
+    },
+    {
+      "name": "Affix tag",
+      "kind": "chip",
+      "refersTo": "affix-tag",
+      "description": "Written designation with its semantic colour pair.",
+      "html": "<span class=\"ds-tag\" lang=\"sa\">प्रत्यय</span>",
+      "css": ".ds-tag {display:inline-flex;align-items:center;background:#e6e6f6;color:#4c4380;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;line-height:1.65;font-weight:550;font-family:\"Source Sans\",\"Noto Serif Devanagari\",sans-serif} a.ds-tag:hover {text-decoration:underline} a.ds-tag:focus-visible {outline:2px solid #365e51;outline-offset:3px}"
+    },
+    {
+      "name": "Marker tag",
+      "kind": "chip",
+      "refersTo": "marker-tag",
+      "description": "Written designation with its semantic colour pair.",
+      "html": "<span class=\"ds-tag\" lang=\"sa\">इत्</span>",
+      "css": ".ds-tag {display:inline-flex;align-items:center;background:#f9e7cd;color:#794816;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;line-height:1.65;font-weight:550;font-family:\"Source Sans\",\"Noto Serif Devanagari\",sans-serif} a.ds-tag:hover {text-decoration:underline} a.ds-tag:focus-visible {outline:2px solid #365e51;outline-offset:3px}"
+    },
+    {
+      "name": "Source tag",
+      "kind": "chip",
+      "refersTo": "source-tag",
+      "description": "Written designation with its semantic colour pair.",
+      "html": "<span class=\"ds-tag\" lang=\"sa\">उपदेश</span>",
+      "css": ".ds-tag {display:inline-flex;align-items:center;background:#e9ece5;color:#4a5543;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;line-height:1.65;font-weight:550;font-family:\"Source Sans\",\"Noto Serif Devanagari\",sans-serif} a.ds-tag:hover {text-decoration:underline} a.ds-tag:focus-visible {outline:2px solid #365e51;outline-offset:3px}"
+    },
+    {
+      "name": "Other tag",
+      "kind": "chip",
+      "refersTo": "other-tag",
+      "description": "Written designation with its semantic colour pair.",
+      "html": "<span class=\"ds-tag\" lang=\"sa\">परसवर्ण</span>",
+      "css": ".ds-tag {display:inline-flex;align-items:center;background:#dcebf2;color:#28536b;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;line-height:1.65;font-weight:550;font-family:\"Source Sans\",\"Noto Serif Devanagari\",sans-serif} a.ds-tag:hover {text-decoration:underline} a.ds-tag:focus-visible {outline:2px solid #365e51;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Quiet study workspace",
+    "overview": "Warm paper surfaces and dark ink support close reading of Sanskrit. The forms and their assigned saṃjñās carry the visual emphasis; the controls remain familiar Streamlit controls.",
+    "keyCharacteristics": [
+      "Prominent Devanagari forms.",
+      "Coloured tags with explicit designation names.",
+      "Clear separation between element-level and sound-level information."
+    ],
+    "rules": [
+      {
+        "name": "The Explicit Label Rule",
+        "body": "Colour supports the written saṃjñā; it never replaces it. A tag appears only when the state records that designation.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bearer Rule",
+        "body": "A designation stays beside the element or sound that bears it. Do not promote a sound's इत् tag to the whole dhātu.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do render assigned saṃjñās from the derivation state.",
+      "Do retain hidden sounds as explanatory evidence.",
+      "Do preserve readable Sanskrit when system fonts are unavailable."
+    ],
+    "donts": [
+      "Don't imply affix selection is available: the current input is a dhātu.",
+      "Don't infer new grammatical designations from an element's appearance."
+    ]
+  }
+}

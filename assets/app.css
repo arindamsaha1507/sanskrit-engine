@@ -1,0 +1,220 @@
+/* Quiet study workspace. Saṃjñā colours always have explicit text labels. */
+:root {
+  --sv-paper: #fffef9;
+  --sv-ink: #272c29;
+  --sv-muted: #62675f;
+  --sv-line: #d6d8ce;
+  --sv-accent: #365e51;
+}
+.stMainBlockContainer {
+  max-width: 1160px;
+  padding-top: 2.5rem;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+[data-testid="stHeadingWithActionElements"] h1 {
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+[data-testid="stTabs"] [role="tablist"] {
+  gap: 1.8rem;
+}
+[data-testid="stTabs"] [role="tab"] {
+  padding: 0.75rem 0.2rem;
+}
+[data-testid="stForm"] {
+  border-color: var(--sv-line);
+  background: var(--sv-paper);
+  padding: 1.25rem;
+}
+[data-testid="stCaptionContainer"] {
+  max-width: 75ch;
+}
+::selection {
+  background: #dbe9dd;
+  color: #183c2e;
+}
+input {
+  caret-color: var(--sv-accent);
+}
+a {
+  text-underline-offset: 0.2em;
+}
+.sv-elements {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0.5rem 0 1rem;
+  color: var(--sv-ink);
+}
+.sv-card {
+  flex: 1 1 210px;
+  min-width: 0;
+  padding: 1.15rem 1.25rem;
+  background: var(--sv-paper);
+  border: 1px solid var(--sv-line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.sv-card-context {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--sv-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sv-target {
+  font-size: 0.72rem;
+  color: var(--sv-accent);
+  font-weight: 650;
+}
+.sv-form {
+  font-family: "Noto Serif Devanagari", "Nirmala UI", serif;
+  font-size: 2.4rem;
+  line-height: 1.7;
+  margin: 0.45rem 0 0.2rem;
+}
+.sv-original,
+.sv-elision,
+.sv-empty {
+  font-size: 0.8rem;
+  color: var(--sv-muted);
+  line-height: 1.8;
+}
+.sv-original span {
+  margin-left: 0.35rem;
+}
+.sv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sv-tags:not(:empty) {
+  margin-top: 0.75rem;
+}
+.sv-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  font-weight: 550;
+  text-decoration: none;
+}
+a.sv-tag {
+  color: inherit;
+}
+.sv-tag--root,
+a.sv-tag--root {
+  background: #deede3;
+  color: #24513a;
+}
+.sv-tag--affix,
+a.sv-tag--affix {
+  background: #e6e6f6;
+  color: #4c4380;
+}
+.sv-tag--marker,
+a.sv-tag--marker {
+  background: #f9e7cd;
+  color: #794816;
+}
+.sv-tag--source,
+a.sv-tag--source {
+  background: #e9ece5;
+  color: #4a5543;
+}
+.sv-tag--other,
+a.sv-tag--other {
+  background: #dcebf2;
+  color: #28536b;
+}
+a.sv-tag:hover {
+  text-decoration: underline;
+}
+a.sv-tag:focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 3px;
+}
+.sv-new {
+  font-family: sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.sv-notes {
+  border-top: 1px solid var(--sv-line);
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+}
+.sv-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.35rem 0;
+}
+.sv-note-sound {
+  font-size: 1.1rem;
+  margin-right: 0.25rem;
+}
+.sv-note del {
+  text-decoration-thickness: 1px;
+}
+.sv-lopa {
+  font-size: 0.75rem;
+  color: var(--sv-muted);
+}
+.sv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--sv-muted);
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 600px) {
+  .stMainBlockContainer {
+    padding-top: 1.5rem;
+  }
+  .sv-card {
+    padding: 1rem;
+    flex-basis: 100%;
+  }
+  .sv-form {
+    font-size: 2rem;
+  }
+}
+.stApp,
+.stApp input,
+.stApp button,
+.stApp select {
+  font-family: "Source Sans", "Noto Serif Devanagari", sans-serif;
+}
+
+.stApp
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    li,
+    label,
+    button,
+    input,
+    [role="tab"],
+    [role="option"]
+  ) {
+  font-family: "Source Sans", "Noto Serif Devanagari", sans-serif;
+}

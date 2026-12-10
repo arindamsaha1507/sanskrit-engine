@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import pandas as pd
 from streamlit.testing.v1 import AppTest
+from streamlit.testing.v1.element_tree import Element
 
 from app import render_varnas, target_text, visible_text
 from dhatupatha import load_dhatupatha
@@ -43,8 +44,12 @@ class AppTestCase(TestCase):
         self.assertIn("**2. 1.3.2 · उपदेशेऽजनुनासिक इत्**", text)
         self.assertIn("**3. 1.3.9 · तस्य लोपः**", text)
         self.assertTrue(any("nasalized vowel" in item for item in text))
-        self.assertEqual(text.count("एधँ"), 5)
-        self.assertEqual(text.count("एध्"), 2)
+        cards = "".join(
+            element.value for element in app.get("html") if isinstance(element, Element)
+        )
+        self.assertIn('class="sv-card"', cards)
+        self.assertIn('धातु<span class="sv-new">new</span>', cards)
+        self.assertIn('<del lang="sa">अँ</del>', cards)
         self.assertIn("Target: अँ", [item.value for item in app.caption])
         self.assertIn("Supporting rules: 1.3.2", [item.value for item in app.caption])
 

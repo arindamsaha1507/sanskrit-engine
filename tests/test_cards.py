@@ -1,0 +1,72 @@
+"""Cards must preserve grammatical scope, hidden markers, and safe text."""
+
+from dataclasses import replace
+from unittest import TestCase
+
+from cards import state_cards
+from dhatupatha import load_dhatupatha
+from pratyaya import Pratyaya
+from resolver import derive
+from step import DerivationState, Designation, LopaKind
+from sutras.adhyaya_01.pada_03._it import mark_it_group
+
+
+class CardsTestCase(TestCase):
+    def test_root_and_affix_keep_separate_designations(self) -> None:
+        state = DerivationState.from_forms(
+            load_dhatupatha()[1], Pratyaya("तिप्", "3.4.78", vibhakti=True)
+        )
+        html = state_cards(state)
+        root_card, affix_card = html.split("<article")[1:]
+        self.assertNotIn(">धातु<", root_card)  # Not assigned until 1.3.1 applies.
+        self.assertNotIn(">प्रत्यय<", root_card)
+        self.assertIn(">प्रत्यय<", affix_card)
+        self.assertIn(">विभक्ति<", affix_card)
+        self.assertEqual(html.count('class="sv-card"'), 2)
+
+    def test_new_tags_and_hidden_sound_keep_their_scope(self) -> None:
+        initial = DerivationState.from_forms(load_dhatupatha()[1])
+        result = derive(initial)
+        first = result.steps[0]
+        html = state_cards(first.after, previous=first.before)
+        self.assertIn('धातु<span class="sv-new">new</span>', html)
+        self.assertIn('href="?sutra=1.3.1"', html)
+        final = state_cards(result.state)
+        self.assertIn('<del lang="sa">अँ</del>', final)
+        self.assertIn("लोप · hidden", final)
+        self.assertIn(">इत्</a>", final)
+        self.assertNotIn('class="sv-new"', final)
+        self.assertIn(">एध्</div>", final)
+
+    def test_multi_sound_marker_is_inside_its_parent(self) -> None:
+        initial = DerivationState.from_forms("डुपचँष्")
+        state = mark_it_group(initial, initial.groups[0].members[:2], "डु", "1.3.5")
+        marker = replace(state.groups[-1], elision=LopaKind.LOPA)
+        state = replace(state, groups=(state.groups[0], marker))
+        html = state_cards(state)
+        self.assertEqual(html.count('class="sv-card"'), 1)
+        self.assertIn('<del lang="sa">डु</del>', html)
+        self.assertIn(">पचँष्</div>", html)
+
+    def test_whole_element_lopa_and_ungrouped_sounds(self) -> None:
+        state = DerivationState.from_forms(Pratyaya("सुँ", "4.1.2", vibhakti=True))
+        state = replace(state, groups=(replace(state.groups[0], elision=LopaKind.LUK),))
+        html = state_cards(state)
+        self.assertIn(">∅</div>", html)
+        self.assertIn(">प्रत्यय<", html)
+        loose = replace(state, groups=(), designations=())
+        self.assertEqual(state_cards(loose).count('class="sv-card"'), len(loose.varnas))
+
+    def test_text_and_attributes_are_escaped(self) -> None:
+        state = DerivationState.from_forms("अ")
+        group = replace(state.groups[0], original_form='<script>alert("x")</script>')
+        state = replace(
+            state,
+            groups=(group,),
+            designations=(Designation(group.ref, "<img src=x>", '" onmouseover="x'),),
+        )
+        html = state_cards(state)
+        self.assertNotIn("<script>", html)
+        self.assertNotIn("<img", html)
+        self.assertIn("&lt;img src=x&gt;", html)
+        self.assertIn("&quot; onmouseover=&quot;x", html)
