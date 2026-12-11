@@ -50,7 +50,7 @@ def target_text(state: DerivationState, targets: tuple[ElementRef, ...]) -> str:
 
 
 def show_rule_explanation(detail: RuleExplanation) -> None:
-    rule = SUTRAS.get(detail.sutra)
+    rule = SUTRAS.get(detail.sutra) or VARTTIKAS.get(detail.sutra)
     title = detail.sutra
     if rule and rule.text:
         title += f" · {rule.text}"
@@ -122,11 +122,21 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
     blocks = [decision for round_ in result.rounds for decision in round_.blocks]
     if blocks:
         st.subheader("Blocked applications")
+        shown_blocks = set()
         for decision in blocks:
+            key = (
+                decision.blocker.sutra,
+                decision.candidate.sutra,
+                decision.candidate.targets,
+            )
+            if key in shown_blocks:
+                continue
+            shown_blocks.add(key)
             st.write(
                 f"{decision.blocker.sutra} blocked {decision.candidate.sutra}"
                 f" on {target_text(decision.candidate.before, decision.candidate.targets)}."
             )
+            st.write(decision.blocker.reason)
             if decision.explanation:
                 with st.expander("Precedence details"):
                     show_rule_explanation(decision.explanation)

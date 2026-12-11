@@ -97,3 +97,18 @@ Reproduce the extraction with
 `python scripts/import_tumun_reference.py` (network required only to import).
 The reference is a comparison baseline, not a claim that every listed form or
 sense is beyond review.
+
+### Documented local corrections
+
+`tumun-reference-overrides.json` records reviewed corrections separately from
+upstream data. The importer checks the original forms before applying each
+correction and embeds the notes in `tumun-reference.json`; re-importing therefore
+preserves them. A changed upstream value requires review rather than a silent
+replacement. Audit results and CSV exports include a Reference note column.
+
+For **01.0114 ष्वक्कँ**, the local reference is **ष्वक्कितुम्**, replacing
+Vidyut's **स्वक्कितुम्**. The सत्व-प्रतिषेध vārttika associated with 6.1.64
+retains initial ष्; the Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते.
+See [the commentary on 6.1.64](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm).
+The derivation trace exposes this prohibition as `varttika.satva-pratishedha`
+blocking 6.1.64 rather than silently filtering out the root.

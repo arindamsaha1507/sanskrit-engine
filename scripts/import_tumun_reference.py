@@ -27,6 +27,16 @@ def extract(source: dict) -> dict[str, list[str]]:
 if __name__ == "__main__":
     with urlopen(URL) as response:
         forms = extract(json.load(response))
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    overrides = json.loads(
+        (data_dir / "tumun-reference-overrides.json").read_text(encoding="utf-8")
+    )
+    for index, override in overrides.items():
+        if forms.get(index) != override["upstream_forms"]:
+            raise ValueError(
+                f"Upstream forms for {index} changed; review its local override."
+            )
+        forms[index] = override["forms"]
     output = {
         "source_url": URL,
         "source_commit": COMMIT,
@@ -34,6 +44,7 @@ if __name__ == "__main__":
         "source_name": "Ashtadhyayi.com कृदन्त tab (Vidyut-generated forms)",
         "pratyaya": "तुमुन्",
         "forms": forms,
+        "overrides": overrides,
     }
     path = Path(__file__).resolve().parents[1] / "data" / "tumun-reference.json"
     path.write_text(

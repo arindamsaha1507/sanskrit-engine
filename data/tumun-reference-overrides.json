@@ -1,0 +1,8 @@
+{
+  "01.0114": {
+    "upstream_forms": ["स्वक्कितुम्"],
+    "forms": ["ष्वक्कितुम्"],
+    "note": "Local correction: retain initial ष् in ष्वक्क् under the सत्व-प्रतिषेध vārttika on 6.1.64. Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते. The Vidyut source lists स्वक्कितुम्; this audit instead expects ष्वक्कितुम्.",
+    "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+  }
+}

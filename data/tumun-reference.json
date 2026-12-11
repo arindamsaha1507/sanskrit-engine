@@ -118,7 +118,7 @@
     "01.0111": ["तीकितुम्"],
     "01.0112": ["रङ्घितुम्"],
     "01.0113": ["लङ्घितुम्"],
-    "01.0114": ["स्वक्कितुम्"],
+    "01.0114": ["ष्वक्कितुम्"],
     "01.0115": ["अङ्घितुम्"],
     "01.0116": ["वङ्घितुम्"],
     "01.0117": ["मङ्घितुम्"],
@@ -2234,5 +2234,13 @@
     "10.0490": ["पल्यूलयितुम्"],
     "10.0491": ["रोठयितुम्"],
     "10.0492": ["धेकयितुम्"]
+  },
+  "overrides": {
+    "01.0114": {
+      "upstream_forms": ["स्वक्कितुम्"],
+      "forms": ["ष्वक्कितुम्"],
+      "note": "Local correction: retain initial ष् in ष्वक्क् under the सत्व-प्रतिषेध vārttika on 6.1.64. Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते. The Vidyut source lists स्वक्कितुम्; this audit instead expects ष्वक्कितुम्.",
+      "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+    }
   }
 }

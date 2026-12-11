@@ -31,6 +31,7 @@ class AuditDefinition:
     source_url: str
     references: Callable[[], dict[str, tuple[str, ...]]]
     derive: Callable[[Dhatu], DerivedForm]
+    reference_notes: Callable[[], dict[str, str]] = lambda: {}
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class AuditRow:
     rules: tuple[str, ...] = ()
     stopped: str = ""
     error: str = ""
+    reference_note: str = ""
 
     def as_record(self) -> dict[str, str | int]:
         return {
@@ -55,6 +57,7 @@ class AuditRow:
             "Stopped": self.stopped,
             "Rules applied": ", ".join(self.rules),
             "Error": self.error,
+            "Reference note": self.reference_note,
         }
 
 
@@ -74,6 +77,14 @@ class AuditResult:
 def tumun_references() -> dict[str, tuple[str, ...]]:
     data = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))
     return {index: tuple(forms) for index, forms in data["forms"].items()}
+
+
+def tumun_reference_notes() -> dict[str, str]:
+    data = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))
+    return {
+        index: override["note"] + " Source: " + override["source_url"]
+        for index, override in data.get("overrides", {}).items()
+    }
 
 
 def _dhatu_form(entry: Dhatu) -> DerivedForm:
@@ -104,6 +115,7 @@ AUDITS = {
         "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
         tumun_references,
         _tumun_form,
+        tumun_reference_notes,
     ),
 }
 
@@ -111,6 +123,7 @@ AUDITS = {
 def run_audit(audit_id: str, entries: Iterable[Dhatu] | None = None) -> AuditResult:
     definition = AUDITS[audit_id]
     references = definition.references()
+    notes = definition.reference_notes()
     rows = []
     for entry in load_dhatupatha() if entries is None else entries:
         if "ganasutra" in entry.tags:
@@ -131,7 +144,13 @@ def run_audit(audit_id: str, entries: Iterable[Dhatu] | None = None) -> AuditRes
                 status = "Mismatching"
             rows.append(
                 AuditRow(
-                    entry, expected, result.actual, status, result.rules, result.stopped
+                    entry,
+                    expected,
+                    result.actual,
+                    status,
+                    result.rules,
+                    result.stopped,
+                    reference_note=notes.get(entry.base_index, ""),
                 )
             )
         except Exception as error:
@@ -143,6 +162,7 @@ def run_audit(audit_id: str, entries: Iterable[Dhatu] | None = None) -> AuditRes
                     "",
                     "Error",
                     error=f"{type(error).__name__}: {error}",
+                    reference_note=notes.get(entry.base_index, ""),
                 )
             )
     return AuditResult(audit_id, tuple(rows))

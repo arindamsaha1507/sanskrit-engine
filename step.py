@@ -109,6 +109,8 @@ def _source_designations(group: VarnaGroup) -> tuple[Designation, ...]:
 class Attachment:
     base: ElementRef
     affix: ElementRef
+    # Preserve the base ending at affix introduction for उपदेश-time conditions.
+    base_final: Varna | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -220,7 +222,16 @@ class DerivationState:
                 for fact in _source_designations(group)
                 if fact.name != "प्रत्यय"
             ),
-            attachments=(*self.attachments, Attachment(base.ref, group.ref)),
+            attachments=(
+                *self.attachments,
+                Attachment(
+                    base.ref,
+                    group.ref,
+                    self.visible_varnas(base)[-1]
+                    if self.visible_varnas(base)
+                    else None,
+                ),
+            ),
         )
 
 

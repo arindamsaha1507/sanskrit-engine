@@ -129,7 +129,7 @@ def _propose(
     # Build the augmented affix before vowel substitutions allocate new sounds.
     # A prohibited इट् proposal must not defer गुण on an अनिट् root.
     active, _, _ = _resolve_blocks(kept)
-    if any(step.sutra == "7.2.35" for step in active):
+    if any(step.sutra in {"7.2.35", "6.4.48"} for step in active):
         vowel_rules = {"6.1.78", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
@@ -206,7 +206,7 @@ def _outcome_key(
             for fact in state.designations
         ),
         frozenset(
-            (canonical_ref(link.base), canonical_ref(link.affix))
+            (canonical_ref(link.base), canonical_ref(link.affix), link.base_final)
             for link in state.attachments
         ),
     )
