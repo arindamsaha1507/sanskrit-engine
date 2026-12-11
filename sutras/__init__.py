@@ -41,6 +41,8 @@ from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
+from sutras.adhyaya_07.pada_02.sutra_035 import ArdhadhatukasyaIdValadeh
 from sutras.adhyaya_07.pada_02.sutra_115 import AchoNniti
 from sutras.adhyaya_07.pada_02.sutra_116 import AtaUpadhayah
 from sutras.adhyaya_07.pada_03.sutra_084 import Sarvadhatukardhadhatukayoh
@@ -96,6 +98,8 @@ SUTRAS: dict[str, Sutra] = {
         Chhe(),
         Dirghat(),
         IditoNumDhatoh(),
+        EkachaUpadesheAnudattat(),
+        ArdhadhatukasyaIdValadeh(),
         AchoNniti(),
         AtaUpadhayah(),
         Sarvadhatukardhadhatukayoh(),

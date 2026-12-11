@@ -15,9 +15,9 @@ uv run streamlit run app.py
 Search the dhātu list by its displayed index, form, or meaning, select an entry,
 and choose **Run derivation**. The result shows the combined visible form, the
 uncollapsed prakriyā with rule text, explanations, successive states, and
-any recorded blocks or unresolved conflicts. The **Audit** tab runs every
-dhātu through the installed rules and lists the entries whose derived form
-differs from the listed dhātu.
+any recorded blocks or unresolved conflicts. The **Audit** page in the sidebar
+offers dhātu-preparation and तुमुन्
+comparisons against reference forms. Select an audit and choose **Run audit**.
 
 Derivation elements appear as cards with coloured saṃjñā tags. Whole-element
 designations stay on the card; sound-specific designations appear beside the
@@ -94,7 +94,8 @@ specified by the Kāśikā. The app's selector still accepts Dhātupāṭha entr
 
 Affix introduction follows the existing pre-tripādī root-preparation phase.
 This is an engine scheduling boundary, not a general grammatical precedence
-rule. The Audit tab continues to compare the prepared root with the catalogue,
+rule. The dhātu-preparation audit continues to compare the prepared root
+with the catalogue,
 without adding pratyayas.
 
 Source: [Kāśikā and Nyāsa on 3.1.25](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.25.htm).
@@ -191,8 +192,43 @@ whole णिच्-ending community after its existing preparation steps. It rec
 The second उ is separately omitted as उच्चारणार्थ, following Nyāsa, leaving
 तुम्. कृ produces कर्तुम् with the currently installed rules.
 
-Other roots can stop at intermediate forms: इट् insertion and later
-operations are not implemented here. The ण्वुल् alternative and other
-contexts licensing तुमुन् are outside this addition.
+7.2.35 आर्धधातुकस्येड् वलादेः adds इट् to a वल्-initial आर्धधातुक
+affix after its इत्-lopa. The visible इ belongs to the affix, placed at its
+beginning by 1.1.46. 7.2.10 एकाच उपदेशेऽनुदात्तात् blocks that insertion
+after an originally एकाच्, अनुदात्त root. The check excludes इत् vowels and
+uses the original accented reference or the source's explicit
+अनुदात्तोपदेशः annotation; it does not infer the prohibition from later
+गुण or pass it from a component root to its सनाद्यन्त community.
+
+पठ् and लिख् now produce पठितुम् and लेखितुम्. Other roots still stop at
+intermediate forms: additional इट् exceptions, optionality, vowel sandhi
+and other later operations remain unimplemented. For example, भू currently
+reaches भोइतुम्; producing भवितुम् also needs एचोऽयवायावः (6.1.78).
+The ण्वुल् alternative and other contexts licensing तुमुन् remain separate.
+
+Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
+[7.2.10](https://ashtadhyayi-lite.github.io/sutra/7.2.10.html).
 
 Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
+
+## Audit workspace
+
+Open **Audit** from the sidebar (direct URL: `/audit`). Each audit runs only
+when requested, and its results remain available while switching between audits.
+Use Status and Gaṇa filters to inspect differences, matches, unresolved cases,
+missing references or errors. Download all results as CSV, including the rules
+applied to each form. “Matching” requires both a settled derivation and an
+accepted reference form; “settled” alone is not a correctness check.
+
+The तुमुन् audit uses 1,982 independently supplied reference entries from the
+pinned Ashtadhyayi.com कृदन्त dataset. It accepts every listed alternative and
+reports roots without a reference separately. The source is bundled locally;
+running the audit does not require network access. Further इट् exceptions
+and later operations currently account for many mismatches.
+
+To add an audit, register an `AuditDefinition` in `audit_registry.AUDITS` with
+its title, explanation, source URL, reference loader, and derivation function.
+The page, filters and export automatically use that registration. Shared तुमुन्
+rule selection lives in `derivation_options.py`, so the app and audit use the
+same derivation pipeline. The existing `python -m audit` dhātu snapshot command
+remains available.

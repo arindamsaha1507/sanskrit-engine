@@ -1,0 +1,87 @@
+"""Independent references, audit outcomes and registry-driven page controls."""
+
+import csv
+import io
+from dataclasses import replace
+from unittest import TestCase
+from unittest.mock import patch
+
+from audit_page import audit_csv
+from audit_registry import (
+    AUDITS,
+    AuditDefinition,
+    DerivedForm,
+    run_audit,
+    tumun_references,
+)
+from dhatupatha import find_dhatus, load_dhatupatha
+
+
+class AuditRegistryTest(TestCase):
+    def test_reference_tumun_outcomes_and_csv(self) -> None:
+        entries = [find_dhatus(index)[0] for index in ("08.0010", "01.0001", "10.0001")]
+        result = run_audit("tumun", entries)
+        self.assertEqual(
+            [row.status for row in result.rows],
+            ["Matching", "Mismatching", "Mismatching"],
+        )
+        self.assertEqual(result.rows[0].actual, "कर्तुम्")
+        self.assertEqual(result.rows[1].expected, ("भवितुम्",))
+        self.assertEqual(result.rows[2].expected, ("चोरयितुम्",))
+        self.assertEqual(result.checked, 3)
+        records = list(csv.DictReader(io.StringIO(audit_csv(result))))
+        self.assertEqual(records[1]["Expected"], "भवितुम्")
+        self.assertIn("3.3.10", records[1]["Rules applied"])
+        self.assertEqual(len(tumun_references()), 1982)
+
+    def test_alternatives_missing_references_unresolved_and_errors(self) -> None:
+        root = find_dhatus("08.0010")[0]
+        definition = AuditDefinition(
+            "Example",
+            "Test registry extension",
+            "https://example.org",
+            lambda: {root.base_index: ("other", "कर्तुम्")},
+            lambda entry: DerivedForm("कर्तुम्", (), "settled"),
+        )
+        with patch.dict(AUDITS, {"example": definition}):
+            self.assertEqual(run_audit("example", [root]).count("Matching"), 1)
+            AUDITS["example"] = replace(definition, references=lambda: {})
+            self.assertEqual(run_audit("example", [root]).count("No reference"), 1)
+            AUDITS["example"] = replace(
+                definition, derive=lambda entry: DerivedForm("कर्तुम्", (), "unresolved")
+            )
+            self.assertEqual(run_audit("example", [root]).count("Unresolved"), 1)
+
+            def fail(entry):
+                raise ValueError("unsupported case")
+
+            AUDITS["example"] = replace(definition, derive=fail)
+            result = run_audit("example", [root])
+            self.assertEqual(result.count("Error"), 1)
+            self.assertIn("unsupported case", result.rows[0].error)
+
+    def test_ganasutras_are_excluded_without_deriving(self) -> None:
+        entry = next(root for root in load_dhatupatha() if "ganasutra" in root.tags)
+        result = run_audit("tumun", [entry])
+        self.assertEqual(result.checked, 0)
+        self.assertEqual(result.count("Excluded"), 1)
+
+    def test_page_runs_only_selected_audit_and_retains_results(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "01.0001")])
+        app = AppTest.from_file("../app.py").run(timeout=60)
+        app.switch_page("app_pages/audit.py").run()
+        app.selectbox[0].select("tumun").run()
+        with patch("audit_page.run_audit", return_value=result) as run:
+            app.button[0].click().run()
+            run.assert_called_once_with("tumun")
+        self.assertFalse(app.exception)
+        self.assertEqual(app.dataframe[0].value.iloc[0]["Dhātu"], "भू")
+        app.multiselect[0].set_value(["Matching"]).run()
+        self.assertEqual(app.dataframe[0].value.iloc[0]["Derived"], "कर्तुम्")
+        app.selectbox[0].select("dhatu").run()
+        self.assertFalse(app.metric)
+        app.selectbox[0].select("tumun").run()
+        self.assertTrue(app.metric)
+        self.assertFalse(app.exception)

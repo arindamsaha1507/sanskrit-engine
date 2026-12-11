@@ -6,7 +6,6 @@ from pathlib import Path
 
 import streamlit as st
 
-from audit import DhatuAudit, audit_dhatupatha
 from cards import state_cards
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
@@ -15,7 +14,7 @@ from step import DerivationState, ElementRef, RuleExplanation
 from sutra import SupportingSutra
 from sutra_catalogue import filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
-from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
+from derivation_options import tumun_rules
 
 
 @cache
@@ -144,62 +143,6 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
                 )
 
 
-@st.cache_resource(show_spinner="Deriving every dhātu…")
-def cached_audit() -> DhatuAudit:
-    return audit_dhatupatha()
-
-
-def show_audit() -> None:
-    audit = cached_audit()
-    mismatched = len(audit.mismatches)
-    st.write(
-        "Each dhātu's aupadeśika form is run through the root-preparation rules, then "
-        "compared with its listed dhātu form. Many mismatches are expected "
-        "until more sūtras are implemented. Pratyaya introduction is excluded "
-        "from this root-form audit."
-    )
-    checked, matched, failed, excluded = st.columns(4)
-    checked.metric("Checked", audit.checked)
-    matched.metric("Matching", audit.checked - mismatched)
-    failed.metric("Mismatching", mismatched)
-    excluded.metric("Gaṇasūtras excluded", len(audit.excluded_records))
-
-    if not mismatched:
-        st.info("No mismatches under the installed rules and source annotations.")
-        return
-
-    by_gana: dict[int, int] = {}
-    for mismatch in audit.mismatches:
-        by_gana[mismatch.entry.gana] = by_gana.get(mismatch.entry.gana, 0) + 1
-    st.subheader("Mismatches by gaṇa")
-    st.bar_chart({"Mismatches": dict(sorted(by_gana.items()))})
-
-    st.subheader("Mismatching entries")
-    ganas = st.multiselect(
-        "Filter by gaṇa",
-        sorted(by_gana),
-        key="audit_ganas",
-        placeholder="All gaṇas",
-    )
-    st.dataframe(
-        [
-            {
-                "Index": mismatch.entry.base_index,
-                "Gaṇa": mismatch.entry.gana,
-                "Aupadeśika": mismatch.entry.aupadeshika,
-                "Expected": mismatch.expected,
-                "Derived": mismatch.actual,
-                "Rules applied": ", ".join(mismatch.applied_sutras),
-                "Stopped": mismatch.stop_reason.value,
-            }
-            for mismatch in audit.mismatches
-            if not ganas or mismatch.entry.gana in ganas
-        ],
-        hide_index=True,
-        width="stretch",
-    )
-
-
 def show_derivation() -> None:
     st.write("Choose a dhātu, artha, and pratyaya to follow the prakriyā.")
     roots = load_dhatupatha()
@@ -264,12 +207,7 @@ def show_derivation() -> None:
                 "भविष्यति · तुमुन् · purpose infinitive (3.3.10). Results may be intermediate: "
                 "इट् and subsequent changes are not yet implemented."
             )
-            rules = (
-                *(rule for key, rule in SUTRAS.items() if key != "3.3.10"),
-                *VARTTIKAS.values(),
-                *SOURCE_RULES.values(),
-                TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True),
-            )
+            rules = tumun_rules()
         show_result(
             selected_root, derive(DerivationState.from_forms(selected_root), rules)
         )
@@ -368,26 +306,34 @@ def show_sutras() -> None:
     )
 
 
+def show_workspace() -> None:
+    derive_tab, sutras_tab = st.tabs(
+        ["Derive", "Sutras"],
+        default="Sutras" if "sutra" in st.query_params else "Derive",
+    )
+    with derive_tab:
+        show_derivation()
+    with sutras_tab:
+        show_sutras()
+
+
 def main() -> None:
     st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖", layout="wide")
     st.html(app_styles())
     st.title("Sanskrit Vyutpatti")
     st.caption("Explore Sanskrit formation, one rule at a time.")
-    derive_tab, audit_tab, sutras_tab = st.tabs(
-        ["Derive", "Audit", "Sutras"],
-        default="Sutras" if "sutra" in st.query_params else "Derive",
+    page = st.navigation(
+        [
+            st.Page(show_workspace, title="Derive & Sutras", default=True),
+            st.Page("app_pages/audit.py", title="Audit", url_path="audit"),
+        ]
     )
-    with derive_tab:
-        show_derivation()
-    with audit_tab:
-        show_audit()
-    with sutras_tab:
-        show_sutras()
+    page.run()
     with st.expander("About the source"):
         st.write(
             "Current coverage: sūtras 1.1.1–3, 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, "
             "3.1.1–5, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.64–65, 6.1.73, "
-            "6.1.75, 7.1.58, 7.2.115–116, 7.3.84, 7.3.86, 8.2.1, 8.2.78, 8.3.24, "
+            "6.1.75, 7.1.58, 7.2.10, 7.2.35, 7.2.115–116, 7.3.84, 7.3.86, 8.2.1, 8.2.78, 8.3.24, "
             "8.4.40–41, 8.4.53, 8.4.58, and the इर्-इत् vārttika. "
             "This is not yet a complete word-derivation engine."
         )

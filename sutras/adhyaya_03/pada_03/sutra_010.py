@@ -16,7 +16,8 @@ class TumunnvulauKriyayamKriyarthayam(Sutra):
     No affix is added without that choice. This implementation selects तुमुन्;
     the alternative ण्वुल् and other contexts licensing तुमुन् are separate work.
     Nyāsa identifies final न् as इत् and the preceding उ as pronunciation-only.
-    इट् and subsequent operations needed for completed infinitives are separate.
+    इट् is supplied separately by 7.2.35, subject to 7.2.10; later operations
+    needed for completed infinitives remain separate rules.
     """
 
     chapter, quarter, number = 3, 3, 10

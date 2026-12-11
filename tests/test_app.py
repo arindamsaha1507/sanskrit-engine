@@ -55,28 +55,16 @@ class AppTestCase(TestCase):
         self.assertIn("Target: अँ", [item.value for item in app.caption])
         self.assertIn("Supporting rules: 1.3.2", [item.value for item in app.caption])
 
-    def test_audit_tab_reports_mismatches(self) -> None:
+    def test_audit_is_a_separate_page(self) -> None:
         app = AppTest.from_file("../app.py").run(timeout=60)
-
         self.assertFalse(app.exception)
-        self.assertEqual([tab.label for tab in app.tabs], ["Derive", "Audit", "Sutras"])
-        metrics = {item.label: item.value for item in app.metric}
-        self.assertEqual(metrics["Gaṇasūtras excluded"], "30")
-        self.assertEqual(
-            int(metrics["Matching"]) + int(metrics["Mismatching"]),
-            int(metrics["Checked"]),
-        )
-        mismatching = int(metrics["Mismatching"])
-        if mismatching:
-            self.assertEqual(len(app.dataframe[0].value), mismatching)
-        else:
-            self.assertTrue(
-                any(
-                    "No mismatches under the installed rules" in i.value
-                    for i in app.info
-                )
-            )
-            self.assertEqual(len(app.dataframe), 1)
+        self.assertEqual([tab.label for tab in app.tabs], ["Derive", "Sutras"])
+        self.assertFalse(app.metric)
+        app.switch_page("app_pages/audit.py").run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.tabs)
+        self.assertEqual(app.selectbox[0].options, ["Dhātu preparation", "तुमुन् forms"])
+        self.assertFalse(app.metric)
 
     def test_requires_a_selection(self) -> None:
         app = AppTest.from_file("../app.py").run()

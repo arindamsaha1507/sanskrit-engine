@@ -163,8 +163,11 @@ and unresolved decisions remain visible in the derivation workflow.
 ### Native controls
 
 The Streamlit theme supplies the warm background, secondary surface, ink,
-and green primary colour. Forms use a paper surface and fine border. Tab
-navigation continues to expose Derive, Audit, and Sutras.
+and green primary colour. Forms use a paper surface and fine border. Sidebar
+navigation separates the Derive & Sutras workspace from the Audit
+page. The workspace retains Derive and Sutras tabs. Audit uses a registry-backed
+selector, an explicit Run audit button, summary counts, Status/Gaṇa filters,
+and CSV export. Audits run independently and preserve their own results.
 
 ## Do's and Don'ts
 

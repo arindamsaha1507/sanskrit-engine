@@ -73,7 +73,11 @@ def _svara_comparison() -> dict:
 
 
 def original_dhatu_reference(entry: Dhatu) -> SvaraReference:
-    """Choose a display reference without changing the engine's input spelling."""
+    """Choose the original accent reference without changing the input spelling.
+
+    Cards display it, and original-upadeśa conditions such as 7.2.10 consult it.
+    The automatic fallback requires an exact match apart from accent marks.
+    """
     if entry.svara_reference is not None:
         return entry.svara_reference
     marks = "॒॑᳚᳛"

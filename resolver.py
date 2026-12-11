@@ -119,10 +119,17 @@ def _propose(
     ):
         deferred += tuple(step for step in kept if step.sutra == "1.3.9")
         kept = tuple(step for step in kept if step.sutra != "1.3.9")
-    # Establish the सनाद्यन्त group before vowel substitutions allocate new
-    # sounds into its components. This is a state-construction phase, not
-    # textual-order precedence between गुण and वृद्धि.
-    if any(step.sutra == "3.1.32" for step in kept):
+    # Establish the सनाद्यन्त group and affix class before vowel substitutions.
+    # The class may license an augment; settle that structure first. This is
+    # a state-construction phase, not textual-order precedence for गुण/वृद्धि.
+    if any(step.sutra in {"3.1.32", "3.4.113", "3.4.114"} for step in kept):
+        vowel_rules = {"7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        deferred += tuple(step for step in kept if step.sutra in vowel_rules)
+        kept = tuple(step for step in kept if step.sutra not in vowel_rules)
+    # Build the augmented affix before vowel substitutions allocate new sounds.
+    # A prohibited इट् proposal must not defer गुण on an अनिट् root.
+    active, _, _ = _resolve_blocks(kept)
+    if any(step.sutra == "7.2.35" for step in active):
         vowel_rules = {"7.2.115", "7.2.116", "7.3.84", "7.3.86"}
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
