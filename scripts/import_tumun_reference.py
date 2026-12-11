@@ -1,18 +1,22 @@
-"""Extract the तुमुन् column from the pinned Ashtadhyayi.com reference data."""
+"""Extract तुमुन् from the Vidyut data used by Ashtadhyayi.com's कृदन्त tab."""
 
 import json
 from pathlib import Path
 from urllib.request import urlopen
 
 COMMIT = "1ad4bfdf66bf73763e4be689d37382e46288bfe4"
-URL = f"https://raw.githubusercontent.com/ashtadhyayi-com/data/{COMMIT}/dhatu/dhatuforms_krut.txt"
+URL = f"https://raw.githubusercontent.com/ashtadhyayi-com/data/{COMMIT}/dhatu/dhatuforms_vidyut_shuddha_krut.txt"
+PAGE_URL = "https://ashtadhyayi.com/dhatu/01.0023?tab=krut"
 
 
 def extract(source: dict) -> dict[str, list[str]]:
     return {
         index: list(
             dict.fromkeys(
-                form.strip() for form in record["तुमुन्"].split(",") if form.strip()
+                form.strip()
+                for variant in record["तुमुन्"].split(";")
+                for form in variant.split(",", 1)[0].split("/")
+                if form.strip()
             )
         )
         for index, record in source.items()
@@ -26,6 +30,8 @@ if __name__ == "__main__":
     output = {
         "source_url": URL,
         "source_commit": COMMIT,
+        "source_page": PAGE_URL,
+        "source_name": "Ashtadhyayi.com कृदन्त tab (Vidyut-generated forms)",
         "pratyaya": "तुमुन्",
         "forms": forms,
     }

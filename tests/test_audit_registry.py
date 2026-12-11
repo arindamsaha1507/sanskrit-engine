@@ -34,7 +34,8 @@ class AuditRegistryTest(TestCase):
         records = list(csv.DictReader(io.StringIO(audit_csv(result))))
         self.assertEqual(records[1]["Expected"], "भवितुम्")
         self.assertIn("3.3.10", records[1]["Rules applied"])
-        self.assertEqual(len(tumun_references()), 1982)
+        self.assertEqual(len(tumun_references()), 2229)
+        self.assertEqual(tumun_references()["01.0023"], ("गूर्दितुम्",))
 
     def test_alternatives_missing_references_unresolved_and_errors(self) -> None:
         root = find_dhatus("08.0010")[0]

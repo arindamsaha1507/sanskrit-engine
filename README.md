@@ -225,8 +225,9 @@ missing references or errors. Download all results as CSV, including the rules
 applied to each form. “Matching” requires both a settled derivation and an
 accepted reference form; “settled” alone is not a correctness check.
 
-The तुमुन् audit uses 1,982 independently supplied reference entries from the
-pinned Ashtadhyayi.com कृदन्त dataset. It accepts every listed alternative and
+The तुमुन् audit uses 2,229 reference entries from the Vidyut-generated dataset
+displayed in [Ashtadhyayi.com's कृदन्त tab](https://ashtadhyayi.com/dhatu/01.0023?tab=krut).
+These are independent of our engine. It accepts every listed alternative and
 reports roots without a reference separately. The source is bundled locally;
 running the audit does not require network access. Further इट् exceptions
 and later operations currently account for many mismatches.

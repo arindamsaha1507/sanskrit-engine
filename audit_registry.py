@@ -101,7 +101,7 @@ AUDITS = {
     "tumun": AuditDefinition(
         "तुमुन् forms",
         "Compare purpose-infinitive derivations with reference तुमुन् forms. Listed alternatives are accepted. Further इट् exceptions and later rules remain to be implemented.",
-        f"https://github.com/ashtadhyayi-com/data/blob/{SOURCE_COMMIT}/dhatu/dhatuforms_krut.txt",
+        "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
         tumun_references,
         _tumun_form,
     ),
