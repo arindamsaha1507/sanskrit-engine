@@ -100,9 +100,9 @@ def _propose(
     affix_deferred = tuple(
         step for step in steps if preparation and step.sutra in introducing
     )
-    kept, deferred = PurvatraAsiddham.defer(
-        tuple(step for step in steps if step not in affix_deferred)
-    )
+    pending = tuple(step for step in steps if step not in affix_deferred)
+    active_pending, _, _ = _resolve_blocks(pending)
+    kept, deferred = PurvatraAsiddham.defer(pending, active_pending)
     deferred += affix_deferred
     # Process इत् and explicit non-root material before other kāryas apply.
     active, _, _ = _resolve_blocks(kept)

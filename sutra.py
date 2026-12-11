@@ -1,7 +1,7 @@
 """Executable sūtras and source-backed entries in a derivation trace."""
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import ClassVar
 
 from step import DerivationState, ElementRef, RuleExplanation, Step
@@ -29,6 +29,21 @@ class Sutra(ABC):
         for targets in self.find_targets(state):
             after = self.transform(state, targets)
             if after is not None:
+                if (self.chapter, self.quarter, self.number) >= (8, 2, 1):
+                    previous = {v.ref: v for v in state.varnas}
+                    after = replace(
+                        after,
+                        varnas=tuple(
+                            replace(
+                                v,
+                                sound_history=v.sound_history
+                                + ((self.sutra_id, previous[v.ref].sound),),
+                            )
+                            if v.ref in previous and v.sound != previous[v.ref].sound
+                            else v
+                            for v in after.varnas
+                        ),
+                    )
                 steps.append(self.record(state, after, targets))
         return tuple(steps)
 

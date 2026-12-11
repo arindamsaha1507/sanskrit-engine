@@ -36,6 +36,8 @@ class Varna:
     svara: str | None = None
     nasalized: bool = False
     lupta: bool = False
+    # (rule, previous sound) for tripādī substitutions, in application order.
+    sound_history: tuple[tuple[str, str], ...] = ()
 
 
 def _parse_varnas(form: str, first_id: int) -> tuple[Varna, ...]:

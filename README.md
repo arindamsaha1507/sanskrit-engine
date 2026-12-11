@@ -208,11 +208,21 @@ the following vowel and the membership of nested धातु cards are preserve
 remain unchanged. Other roots still stop at intermediate forms: additional
 इट् exceptions, optionality and later operations remain unimplemented.
 Separate पदान्त and प्रगृह्य exceptions to 6.1.78 are not yet implemented.
+
+6.4.48 अतो लोपः removes final short अ before an आर्धधातुक affix when
+that अ was already final at affix introduction. Attachments retain that
+earlier ending, so an अ exposed or created later does not qualify. The deleted
+occurrence remains in the trace with a लोप tag. Its स्थानिवद्भाव for preceding
+गुण/वृद्धि conditions prevents a newly exposed उपधा from being strengthened:
+कथ + णिच् → कथि, then कथयितुम् with तुमुन्; likewise गणयितुम्.
+This implements the relevant 1.1.57 constraint for these vowel rules, not a
+general framework for every स्थानिवत् or असिद्धवत् interaction.
 The ण्वुल् alternative and other contexts licensing तुमुन् remain separate.
 
 Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
 [7.2.10](https://ashtadhyayi-lite.github.io/sutra/7.2.10.html),
-[6.1.78](https://ashtadhyayi-lite.github.io/sutra/6.1.78.html).
+[6.1.78](https://ashtadhyayi-lite.github.io/sutra/6.1.78.html),
+[6.4.48](https://ashtadhyayi-lite.github.io/sutra/6.4.48.html).
 
 Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
 
@@ -238,3 +248,37 @@ The page, filters and export automatically use that registration. Shared तु�
 rule selection lives in `derivation_options.py`, so the app and audit use the
 same derivation pipeline. The existing `python -m audit` dhātu snapshot command
 remains available.
+
+### त्रिपादी consonant changes (8.2.30–31, 8.2.39–40, 8.4.55)
+
+- **8.2.30 चोः कुः** changes च-वर्ग to क-वर्ग at a term boundary before
+  झल्, or at an explicitly designated पदान्त: पच् + तुम् → पक्तुम्.
+- **8.2.31 हो ढः** changes ह् to ढ् in those environments.
+- **8.2.39 झलां जशोऽन्ते** applies जश्त्व at an explicit पद boundary,
+  independently of the following sound: वाच् → वाक् → वाग्.
+- **8.2.40 झषस्तथोर्धोऽधः** changes त्/थ् to ध् after झष्, excluding
+  the lexical धा root. With 8.4.53, लभ् + तुम् → लभ्धुम् → लब्धुम्;
+  बुध् likewise reaches बोद्धुम् after गुण.
+- **8.4.55 खरि च** replaces झल् with the nearest चर् before खर्:
+  भिद् → भेद् + तुम् → भेत्तुम्, and भज् → भग् + तुम् → भक्तुम्.
+  श्/ष्/स् and already unaspirated voiceless stops remain unchanged.
+  A following खर् is required; optional चर्त्व at a pause (8.4.56) is separate.
+
+A bare root's final sound is not automatically पदान्त. The engine currently
+requires a group-level पद designation for that branch; automatic पद-संज्ञा
+rules remain separate work. Internal taught clusters such as उज्झ् and पिच्च्
+are preserved. Under 8.2.1, blocked earlier proposals do not delay त्रिपादी;
+active त्रिपादी rules run in order. Sound-substitution history lets these
+8.2 rules read the forms before later changes, so a palatal created by 8.4.40
+cannot feed 8.2.30.
+
+These rules do not include the ह् exceptions of 8.2.32–35, 8.2.36,
+8.2.66, or the later ढ्-lopa and lengthening rules. Their intermediate
+outputs should not be read as complete forms in those contexts. For example,
+वह् currently reaches वड्ढुम्, pending the remaining operations for वोढुम्.
+
+Sources: [8.2.30](https://ashtadhyayi-lite.github.io/sutra/8.2.30.html),
+[8.2.31](https://ashtadhyayi-lite.github.io/sutra/8.2.31.html),
+[8.2.39](https://ashtadhyayi-lite.github.io/sutra/8.2.39.html),
+[8.2.40](https://ashtadhyayi-lite.github.io/sutra/8.2.40.html),
+[8.4.55](https://ashtadhyayi-lite.github.io/sutra/8.4.55.html).

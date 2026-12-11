@@ -1,0 +1,112 @@
+"""8.2.30–31, 39–40: term/pada boundaries, धा exception and असिद्धत्व."""
+
+from dataclasses import replace
+from unittest import TestCase
+
+from derivation_options import tumun_rules
+from dhatupatha import find_dhatus
+from render import render_varnas
+from resolver import StopReason, derive
+from step import DerivationState, Designation
+from sutras import SUTRAS
+
+
+def pada(*forms):
+    state = DerivationState.from_forms(*forms)
+    return replace(
+        state, designations=(Designation(state.groups[0].ref, "पद", "test"),)
+    )
+
+
+class TripadiConsonantsTest(TestCase):
+    def test_ku_substitution_at_boundary_and_all_five_members(self):
+        for old, new in (("च्", "क्"), ("छ्", "ख्"), ("ज्", "ग्"), ("झ्", "घ्"), ("ञ्", "ङ्")):
+            with self.subTest(old=old):
+                step = SUTRAS["8.2.30"].apply(DerivationState.from_forms(old, "त"))[0]
+                self.assertEqual(step.after.varnas[0].sound, new)
+        for form in ("उज्झ्", "पिच्च्", "क्रुञ्च्"):
+            self.assertFalse(SUTRAS["8.2.30"].apply(DerivationState.from_forms(form)))
+        self.assertFalse(SUTRAS["8.2.30"].apply(DerivationState.from_forms("पच्", "इ")))
+        self.assertTrue(SUTRAS["8.2.30"].apply(pada("वाच्", "इ")))
+
+    def test_ho_dhah_before_jhal_and_at_pada_end(self):
+        self.assertFalse(SUTRAS["8.2.31"].apply(DerivationState.from_forms("लिह्")))
+        for state in (pada("लिह्"), DerivationState.from_forms("लिह्", "त")):
+            step = SUTRAS["8.2.31"].apply(state)[0]
+            self.assertEqual(
+                step.after.visible_varnas(step.after.groups[0])[-1].sound, "ढ्"
+            )
+        self.assertFalse(SUTRAS["8.2.31"].apply(DerivationState.from_forms("लिह्", "इ")))
+
+    def test_padanta_jashtva_uses_real_pada_boundary(self):
+        for sound, expected in (
+            ("क्", "ग्"),
+            ("ख्", "ग्"),
+            ("घ्", "ग्"),
+            ("थ्", "द्"),
+            ("भ्", "ब्"),
+            ("ष्", "ड्"),
+        ):
+            with self.subTest(sound=sound):
+                self.assertFalse(
+                    SUTRAS["8.2.39"].apply(DerivationState.from_forms(sound))
+                )
+                step = SUTRAS["8.2.39"].apply(pada(sound))[0]
+                self.assertEqual(step.after.varnas[0].sound, expected)
+        self.assertFalse(SUTRAS["8.2.39"].apply(pada("अन्")))
+        for form, expected, first in (
+            ("वाच्", "वाग्", "8.2.30"),
+            ("लिह्", "लिड्", "8.2.31"),
+        ):
+            result = derive(pada(form))
+            self.assertIs(result.stop_reason, StopReason.SETTLED)
+            self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+            self.assertEqual([s.sutra for s in result.steps], [first, "8.2.39"])
+
+    def test_dhatva_aspirates_only_and_dha_exception(self):
+        for left in ("झ्", "भ्", "घ्", "ढ्", "ध्"):
+            for right in ("त", "थ"):
+                state = DerivationState.from_forms(left, right)
+                step = SUTRAS["8.2.40"].apply(state)[0]
+                self.assertEqual(step.after.varnas[1].sound, "ध्")
+        for left in ("ज्", "ब्", "ग्", "ड्", "द्", "ह्"):
+            self.assertFalse(
+                SUTRAS["8.2.40"].apply(DerivationState.from_forms(left, "त"))
+            )
+        # A later form of धा keeps its lexical identity through substitutions.
+        state = DerivationState.from_forms(find_dhatus("03.0011")[0], "थ")
+        root = state.groups[0]
+        last = root.members[-1]
+        state = replace(
+            state,
+            varnas=tuple(
+                replace(v, sound="ध्" if v.ref == last else v.sound, lupta=v.ref != last)
+                if v.ref in root.members
+                else v
+                for v in state.varnas
+            ),
+        )
+        self.assertFalse(SUTRAS["8.2.40"].apply(state))
+
+    def test_later_palatal_is_invisible_to_ku_rule(self):
+        initial = DerivationState.from_forms("त्", "च")
+        later = SUTRAS["8.4.40"].apply(initial)[0].after
+        self.assertEqual(later.varnas[0].sound, "च्")
+        self.assertFalse(SUTRAS["8.2.30"].apply(later))
+
+    def test_tumun_examples_and_blocked_it_do_not_stall_tripadi(self):
+        for index, expected, rules in (
+            ("01.1151", "पक्तुम्", ("8.2.30",)),
+            ("01.1130", "लब्धुम्", ("8.2.40", "8.4.53")),
+            ("04.0068", "बोद्धुम्", ("8.2.40", "8.4.53")),
+        ):
+            with self.subTest(index=index):
+                result = derive(
+                    DerivationState.from_forms(find_dhatus(index)[0]),
+                    reversed(tumun_rules()),
+                )
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                applied = [s.sutra for s in result.steps]
+                self.assertEqual([r for r in applied if r in rules], list(rules))
+                self.assertEqual(derive(result.state, tumun_rules()).steps, ())

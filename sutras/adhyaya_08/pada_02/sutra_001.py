@@ -44,18 +44,34 @@ class PurvatraAsiddham(Sutra):
 
     @classmethod
     def defer(
-        cls, steps: tuple[Step, ...]
+        cls, steps: tuple[Step, ...], active: tuple[Step, ...] | None = None
     ) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
         """Split candidates into those that may act now and those that must wait.
 
-        Tripādī candidates wait while any earlier rule can still change the state.
+        Tripādī candidates wait while an unblocked earlier rule can change the
+        state. Within tripādī, later candidates wait for earlier applications.
         """
+        active = steps if active is None else active
         earlier_can_act = any(
             not cls.in_tripadi(step.sutra) and step.before != step.after
-            for step in steps
+            for step in active
         )
         if not earlier_can_act:
-            return steps, ()
+            tripadi = [
+                step
+                for step in active
+                if cls.in_tripadi(step.sutra) and step.before != step.after
+            ]
+            if not tripadi:
+                return steps, ()
+            first = min(_position(step.sutra) or (0, 0, 0) for step in tripadi)
+            deferred = tuple(
+                step
+                for step in steps
+                if cls.in_tripadi(step.sutra)
+                and (_position(step.sutra) or (0, 0, 0)) > first
+            )
+            return tuple(step for step in steps if step not in deferred), deferred
         return (
             tuple(step for step in steps if not cls.in_tripadi(step.sutra)),
             tuple(step for step in steps if cls.in_tripadi(step.sutra)),

@@ -19,7 +19,6 @@ class VriddhiTest(TestCase):
             ("कॄ", "कार्"),
             ("कॢ", "काल्"),
             ("गो", "गाव्"),
-            ("अ", "आ"),
         ):
             with self.subTest(base=base):
                 result = derive(attached(base))
