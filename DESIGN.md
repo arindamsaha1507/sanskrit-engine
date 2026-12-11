@@ -171,6 +171,7 @@ navigation continues to expose Derive, Audit, and Sutras.
 - Do render assigned saṃjñās from the derivation state.
 - Do retain hidden sounds as explanatory evidence.
 - Do preserve readable Sanskrit when system fonts are unavailable.
-- Keep the धातु selector as the input; the optional तुमुन् toggle selects
-  the purpose-infinitive context under 3.3.10.
+- Present dropdowns in the order धातु → अर्थ → प्रत्यय. Currently अर्थ
+  offers भविष्यति and प्रत्यय offers तुमुन् for the purpose-infinitive context
+  under 3.3.10. An empty प्रत्यय selection keeps dhātu-only preparation.
 - Don't infer new grammatical designations from an element's appearance.

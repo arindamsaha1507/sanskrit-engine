@@ -178,8 +178,9 @@ occurrences as markers.
 
 ### तुमुन् purpose infinitive (3.3.10)
 
-Enable **Add तुमुन् · in order to …** before running a derivation. This
-selects the तुमुन् branch of 3.3.10 तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्:
+Choose **धातु → अर्थ (भविष्यति) → प्रत्यय (तुमुन्)** before running a
+derivation. Leave प्रत्यय empty for dhātu preparation only. Selecting तुमुन्
+chooses the तुमुन् branch of 3.3.10 तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्:
 another action is undertaken for the future action expressed by the root.
 The default derivation remains unchanged. The engine API enables the rule
 with `TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True)` in its rule set.

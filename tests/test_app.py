@@ -174,9 +174,9 @@ class SutraPageTestCase(TestCase):
         self.assertEqual(app.dataframe[-1].value.iloc[0]["Number"], "1.3.2")
         app.text_input[0].set_value("उपदेशेऽजनुनासिक").run()
         self.assertEqual(len(app.dataframe[-1].value), 1)
-        app.selectbox[1].select(8).run()
+        app.selectbox[3].select(8).run()
         self.assertTrue(any("No sutras match" in item.value for item in app.info))
-        app.selectbox[1].select(None)
+        app.selectbox[3].select(None)
         app.text_input[0].set_value("")
         app.checkbox[0].check().run()
         from sutras import SUTRAS

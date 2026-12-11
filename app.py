@@ -201,7 +201,7 @@ def show_audit() -> None:
 
 
 def show_derivation() -> None:
-    st.write("Choose a dhātu and follow its sounds and saṃjñās through the prakriyā.")
+    st.write("Choose a dhātu, artha, and pratyaya to follow the prakriyā.")
     roots = load_dhatupatha()
     with st.form("derivation"):
         root = st.selectbox(
@@ -215,9 +215,23 @@ def show_derivation() -> None:
             ),
             help="Search the list by typing part of a displayed entry.",
         )
-        tumun = st.toggle(
-            "Add तुमुन् · in order to …",
-            help="Select a future action undertaken as the purpose of another action (3.3.10).",
+        artha = st.selectbox(
+            "अर्थ · Artha",
+            ("भविष्यति",),
+            key="artha_choice",
+            help="The intended action is in the future.",
+        )
+        pratyaya = st.selectbox(
+            "प्रत्यय · Pratyaya",
+            ("तुमुन्",),
+            index=None,
+            placeholder="Choose a pratyaya (optional)",
+            key="pratyaya_choice",
+            help=(
+                "तुमुन् expresses the future action intended as the purpose of "
+                "another action: in order to … (3.3.10). "
+                "Leave empty to derive only the dhātu."
+            ),
         )
         submitted = st.form_submit_button("Run derivation", type="primary")
 
@@ -226,19 +240,28 @@ def show_derivation() -> None:
             st.warning("Choose a dhātu before running the derivation.")
         else:
             st.session_state["derivation_root"] = root
-            st.session_state["derivation_tumun"] = tumun
+            st.session_state["derivation_artha"] = artha
+            st.session_state["derivation_pratyaya"] = pratyaya
+            st.session_state.pop("derivation_tumun", None)
 
     # Keep the chosen input, not a frozen result from an older rule registry.
     # Migrate sessions opened before this change without losing their selection.
     legacy = st.session_state.pop("derivation_result", None)
     if legacy is not None and "derivation_root" not in st.session_state:
         st.session_state["derivation_root"] = legacy[0]
+    legacy_tumun = st.session_state.pop("derivation_tumun", False)
+    if legacy_tumun and "derivation_pratyaya" not in st.session_state:
+        st.session_state["derivation_artha"] = "भविष्यति"
+        st.session_state["derivation_pratyaya"] = "तुमुन्"
     selected_root = st.session_state.get("derivation_root")
     if selected_root is not None:
         rules = None
-        if st.session_state.get("derivation_tumun", False):
+        if (
+            st.session_state.get("derivation_artha") == "भविष्यति"
+            and st.session_state.get("derivation_pratyaya") == "तुमुन्"
+        ):
             st.caption(
-                "तुमुन् · purpose infinitive (3.3.10). Results may be intermediate: "
+                "भविष्यति · तुमुन् · purpose infinitive (3.3.10). Results may be intermediate: "
                 "इट् and subsequent changes are not yet implemented."
             )
             rules = (
