@@ -200,14 +200,19 @@ uses the original accented reference or the source's explicit
 अनुदात्तोपदेशः annotation; it does not infer the prohibition from later
 गुण or pass it from a component root to its सनाद्यन्त community.
 
-पठ् and लिख् now produce पठितुम् and लेखितुम्. Other roots still stop at
-intermediate forms: additional इट् exceptions, optionality, vowel sandhi
-and other later operations remain unimplemented. For example, भू currently
-reaches भोइतुम्; producing भवितुम् also needs एचोऽयवायावः (6.1.78).
+6.1.78 एचोऽयवायावः replaces ए, ओ, ऐ, औ with अय्, अव्, आय्, आव्
+respectively before a visible vowel in संहिता. It follows गुण/वृद्धि;
+the following vowel and the membership of nested धातु cards are preserved.
+भू now reaches भवितुम् (भो + इतुम् → भवितुम्), and चुर् reaches
+चोरयितुम् (चोरे + इतुम् → चोरयितुम्). पठितुम्, लेखितुम् and कर्तुम्
+remain unchanged. Other roots still stop at intermediate forms: additional
+इट् exceptions, optionality and later operations remain unimplemented.
+Separate पदान्त and प्रगृह्य exceptions to 6.1.78 are not yet implemented.
 The ण्वुल् alternative and other contexts licensing तुमुन् remain separate.
 
 Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
-[7.2.10](https://ashtadhyayi-lite.github.io/sutra/7.2.10.html).
+[7.2.10](https://ashtadhyayi-lite.github.io/sutra/7.2.10.html),
+[6.1.78](https://ashtadhyayi-lite.github.io/sutra/6.1.78.html).
 
 Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
 

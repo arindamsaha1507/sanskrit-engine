@@ -50,7 +50,7 @@ def substitute_vowels(
     targets: tuple[ElementRef, ...],
     replacements: dict[str, tuple[str, ...]],
 ) -> DerivationState:
-    """Keep the vowel occurrence and extend every containing group for अर्/अल्."""
+    """Keep the vowel occurrence and extend all containing groups for a second sound."""
     for ref in targets:
         old = next(v for v in state.varnas if v.ref == ref)
         sounds = replacements[old.sound]

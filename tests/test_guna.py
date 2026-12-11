@@ -46,8 +46,9 @@ class GunaTest(TestCase):
                 )
                 self.assertIs(result.stop_reason, StopReason.SETTLED)
                 self.assertIn("7.3.84", [s.sutra for s in result.steps])
+                guna_state = next(s.after for s in result.steps if s.sutra == "7.3.84")
                 self.assertEqual(
-                    render_varnas(result.state.visible_varnas(result.state.groups[0])),
+                    render_varnas(guna_state.visible_varnas(guna_state.groups[0])),
                     expected,
                 )
                 ids = [v.ref.id for v in result.state.varnas] + [

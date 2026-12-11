@@ -23,11 +23,13 @@ class AuditRegistryTest(TestCase):
         result = run_audit("tumun", entries)
         self.assertEqual(
             [row.status for row in result.rows],
-            ["Matching", "Mismatching", "Mismatching"],
+            ["Matching", "Matching", "Matching"],
         )
         self.assertEqual(result.rows[0].actual, "कर्तुम्")
         self.assertEqual(result.rows[1].expected, ("भवितुम्",))
         self.assertEqual(result.rows[2].expected, ("चोरयितुम्",))
+        self.assertEqual(result.rows[1].actual, "भवितुम्")
+        self.assertEqual(result.rows[2].actual, "चोरयितुम्")
         self.assertEqual(result.checked, 3)
         records = list(csv.DictReader(io.StringIO(audit_csv(result))))
         self.assertEqual(records[1]["Expected"], "भवितुम्")
@@ -69,7 +71,7 @@ class AuditRegistryTest(TestCase):
     def test_page_runs_only_selected_audit_and_retains_results(self) -> None:
         from streamlit.testing.v1 import AppTest
 
-        result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "01.0001")])
+        result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "01.1151")])
         app = AppTest.from_file("../app.py").run(timeout=60)
         app.switch_page("app_pages/audit.py").run()
         app.selectbox[0].select("tumun").run()
@@ -77,7 +79,7 @@ class AuditRegistryTest(TestCase):
             app.button[0].click().run()
             run.assert_called_once_with("tumun")
         self.assertFalse(app.exception)
-        self.assertEqual(app.dataframe[0].value.iloc[0]["Dhātu"], "भू")
+        self.assertEqual(app.dataframe[0].value.iloc[0]["Dhātu"], "पच्")
         app.multiselect[0].set_value(["Matching"]).run()
         self.assertEqual(app.dataframe[0].value.iloc[0]["Derived"], "कर्तुम्")
         app.selectbox[0].select("dhatu").run()

@@ -13,12 +13,12 @@ from tests.test_guna import attached
 class VriddhiTest(TestCase):
     def test_final_vowels_take_vriddhi_instead_of_guna(self) -> None:
         for base, expected in (
-            ("नी", "नै"),
-            ("भू", "भौ"),
+            ("नी", "नाय्"),
+            ("भू", "भाव्"),
             ("कृ", "कार्"),
             ("कॄ", "कार्"),
             ("कॢ", "काल्"),
-            ("गो", "गौ"),
+            ("गो", "गाव्"),
             ("अ", "आ"),
         ):
             with self.subTest(base=base):
@@ -95,7 +95,8 @@ class VriddhiTest(TestCase):
             self.assertIs(result.stop_reason, StopReason.SETTLED)
             self.assertIn("7.2.115", [s.sutra for s in result.steps])
             self.assertEqual(
-                render_varnas(result.state.visible_varnas(result.state.groups[0])), "नै"
+                render_varnas(result.state.visible_varnas(result.state.groups[0])),
+                "नाय्",
             )
         result = derive(attached("पच्", Pratyaya("तुमुन्", "3.3.10", taddhita=False)))
         self.assertNotIn("7.2.116", [s.sutra for s in result.steps])
@@ -109,7 +110,7 @@ class VriddhiTest(TestCase):
         state = state.attach_pratyaya(second, Pratyaya("तुमुन्", "3.3.10", taddhita=False))
         result = derive(state)
         self.assertIs(result.stop_reason, StopReason.SETTLED)
-        for ref, expected in ((first.ref, "नै"), (second.ref, "भो")):
+        for ref, expected in ((first.ref, "नाय्"), (second.ref, "भव्")):
             group = next(g for g in result.state.groups if g.ref == ref)
             self.assertEqual(
                 render_varnas(result.state.visible_varnas(group)), expected
