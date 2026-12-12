@@ -119,28 +119,36 @@ def _propose(
     ):
         deferred += tuple(step for step in kept if step.sutra == "1.3.9")
         kept = tuple(step for step in kept if step.sutra != "1.3.9")
+    # Normalize the taught initial before building the णिजन्त stem.
+    if any(step.sutra in {"6.1.64", "6.1.65"} for step in survivors):
+        stem_rules = {"3.1.32", "7.3.36"}
+        deferred += tuple(step for step in kept if step.sutra in stem_rules)
+        kept = tuple(step for step in kept if step.sutra not in stem_rules)
     # Establish the सनाद्यन्त group and affix class before changing sounds.
     # This lets नुम् become part of the existing सनाद्यन्त group.
     if any(step.sutra in {"1.2.1", "3.1.32", "3.4.113", "3.4.114"} for step in kept):
         sound_rules = {
             "6.1.78",
             "6.4.77",
+            "6.4.89",
             "6.4.92",
             "7.1.61",
             "7.2.115",
             "7.2.116",
+            "7.3.36",
             "7.3.84",
             "7.3.86",
         }
         deferred += tuple(step for step in kept if step.sutra in sound_rules)
         kept = tuple(step for step in kept if step.sutra not in sound_rules)
-    # Build the augmented affix before vowel substitutions allocate new sounds.
+    # Settle पुक्, इट् and अतो लोपः before choosing the vowels eligible for substitution.
     # A prohibited इट् proposal must not defer गुण on an अनिट् root.
     active, _, _ = _resolve_blocks(kept)
-    if any(step.sutra in {"7.2.35", "6.4.48"} for step in active):
+    if any(step.sutra in {"7.3.36", "7.2.35", "6.4.48"} for step in active):
         vowel_rules = {
             "6.1.78",
             "6.4.77",
+            "6.4.89",
             "6.4.92",
             "7.2.115",
             "7.2.116",
@@ -151,7 +159,7 @@ def _propose(
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     # Resolve the taught final एच् before operations on the resulting junction.
     if any(step.sutra == "6.1.45" for step in kept):
-        dependent_vowel_rules = {"6.1.78", "7.2.115", "7.2.116"}
+        dependent_vowel_rules = {"6.1.78", "7.2.115", "7.2.116", "7.3.36"}
         deferred += tuple(step for step in kept if step.sutra in dependent_vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in dependent_vowel_rules)
     # Establish the गुण/वृद्धि grade before resolving the resulting vowel

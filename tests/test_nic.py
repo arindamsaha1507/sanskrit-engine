@@ -4,17 +4,93 @@ from dataclasses import replace
 from unittest import TestCase
 
 from audit import derive_dhatu
+from audit_registry import run_audit
 from cards import state_cards
 from dhatupatha import find_dhatus
+from pratyaya import Pratyaya
 from pratipadika import Pratipadika
 from render import render_varnas
 from resolver import StopReason, derive
-from step import DerivationState, LopaKind
+from step import DerivationState, Designation, LopaKind
 from sutras import SUTRAS
 from sutras.adhyaya_03.pada_01.sutra_025 import NAMED_BASES, SatyapadibhyahNic
 
 
 class NicTest(TestCase):
+    def test_puk_is_the_final_sound_of_the_base_before_nic(self) -> None:
+        for index, expected in (
+            ("01.1086", "अर्पि"),
+            ("03.0017", "अर्पि"),
+            ("03.0003", "ह्रेपि"),
+            ("09.0037", "व्लेपि"),
+            ("09.0038", "ब्लेपि"),
+            ("04.0033", "रेपि"),
+            ("09.0035", "रेपि"),
+            ("01.1077", "स्थापि"),
+            ("01.1067", "श्रापि"),
+        ):
+            with self.subTest(index=index):
+                initial = DerivationState.from_forms(find_dhatus(index)[0])
+                self.assertNotIn(
+                    "7.3.36", [step.sutra for step in derive(initial).steps]
+                )
+                result = derive(
+                    initial.attach_pratyaya(
+                        initial.groups[0], Pratyaya("णिच्", "3.1.26", dhatoh=True)
+                    )
+                )
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                steps = [step.sutra for step in result.steps]
+                if "7.3.86" in steps:
+                    self.assertLess(steps.index("7.3.36"), steps.index("7.3.86"))
+                base = result.state.groups[0]
+                puk = result.state.visible_varnas(base)[-1]
+                self.assertEqual(puk.sound, "प्")
+                self.assertIn(
+                    Designation(puk.ref, "पुक्", "7.3.36"), result.state.designations
+                )
+                self.assertIn(
+                    puk.ref,
+                    next(g for g in result.state.groups if g.components).members,
+                )
+                self.assertFalse(derive(result.state).steps)
+
+    def test_y_final_named_roots_receive_puk(self) -> None:
+        for index in ("01.0558", "01.0559"):
+            with self.subTest(index=index):
+                initial = DerivationState.from_forms(find_dhatus(index)[0])
+                result = derive(
+                    initial.attach_pratyaya(
+                        initial.groups[0], Pratyaya("णिच्", "3.1.26", dhatoh=True)
+                    )
+                )
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                step = next(step for step in result.steps if step.sutra == "7.3.36")
+                base = step.after.visible_varnas(step.after.groups[0])
+                self.assertEqual([varna.sound for varna in base[-2:]], ["य्", "प्"])
+
+    def test_puk_creates_the_upadha_for_mit_shortening(self) -> None:
+        initial = DerivationState.from_forms(find_dhatus("01.0923")[0])
+        base = initial.groups[0]
+        initial = replace(
+            initial,
+            designations=(*initial.designations, Designation(base.ref, "मित्", "test")),
+        )
+        result = derive(
+            initial.attach_pratyaya(base, Pratyaya("णिच्", "3.1.26", dhatoh=True))
+        )
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "ज्ञपि")
+        self.assertEqual(
+            [step.sutra for step in result.steps][-2:], ["7.3.36", "6.4.92"]
+        )
+
+    def test_puk_in_the_tumun_audit(self) -> None:
+        row = run_audit("tumun", find_dhatus("10.0258")).rows[0]
+        self.assertEqual((row.actual, row.status), ("ज्ञापयितुम्", "Matching"))
+        self.assertLess(row.rules.index("7.3.36"), row.rules.index("3.3.10"))
+
     def test_cur_introduces_one_attached_affix_and_elides_both_markers(self) -> None:
         root = find_dhatus("10.0001")[0]
         initial = DerivationState.from_forms(root)
@@ -124,8 +200,6 @@ class NicTest(TestCase):
         self.assertNotIn("3.1.25", [s.sutra for s in steps])
 
     def test_blocked_it_proposal_does_not_starve_affix_introduction(self) -> None:
-        from pratyaya import Pratyaya
-
         state = DerivationState.from_forms(
             find_dhatus("10.0001")[0],
             Pratyaya("जस्", "4.1.2", vibhakti=True, taddhita=False),

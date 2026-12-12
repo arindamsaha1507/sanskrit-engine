@@ -5,7 +5,8 @@ import io
 
 import streamlit as st
 
-from audit_registry import AUDITS, AuditResult, run_audit
+from audit_registry import AUDITS, REFERENCE_PATH, AuditResult, run_audit
+from dhatupatha import DATA_PATH
 
 
 def audit_csv(result: AuditResult) -> str:
@@ -30,13 +31,20 @@ def show_audits() -> None:
     st.write(definition.description)
     st.link_button("View reference source", definition.source_url)
     result_key = f"audit_result_{audit_id}"
-    if st.button("Run audit", type="primary"):
+    paths = (DATA_PATH, REFERENCE_PATH) if audit_id == "tumun" else (DATA_PATH,)
+    revision = tuple(
+        (info.st_mtime_ns, info.st_size) for info in (p.stat() for p in paths)
+    )
+    saved = st.session_state.get(result_key)
+    stale = saved is not None and (not isinstance(saved, tuple) or saved[0] != revision)
+    if st.button("Run audit", type="primary") or stale:
         with st.spinner("Deriving and comparing forms…"):
-            st.session_state[result_key] = run_audit(audit_id)
-    result = st.session_state.get(result_key)
-    if result is None:
+            saved = (revision, run_audit(audit_id))
+            st.session_state[result_key] = saved
+    if saved is None:
         st.info("Run this audit to see matches, differences, and missing references.")
         return
+    _, result = saved
     checked, matching, different, missing = st.columns(4)
     checked.metric("Compared", result.checked)
     matching.metric("Matching", result.count("Matching"))

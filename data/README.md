@@ -8,15 +8,17 @@ The project hooks normalize its JSON formatting and line endings.
 
 The following user-confirmed corrections are applied to the snapshot:
 
-| Index   | Field      | Source  | Corrected |
-| ------- | ---------- | ------- | --------- |
-| 01.0167 | aupadeshik | कक्ख    | कक्खँ     |
-| 01.0208 | aupadeshik | पेबृ    | पेबृँ     |
-| 01.0648 | dhatu      | क्षीव्  | क्षिव्    |
-| 01.0648 | aupadeshik | क्षीवुँ | क्षिवुँ   |
-| 10.0180 | dhatu      | गूद्    | गूर्द्    |
-| 10.0397 | aupadeshik | रन्ह्   | रन्हँ     |
-| 10.0470 | dhatu      | कर्ण    | कर्ण्     |
+| Index   | Field      | Source     | Corrected |
+| ------- | ---------- | ---------- | --------- |
+| 01.0167 | aupadeshik | कक्ख       | कक्खँ     |
+| 01.0208 | aupadeshik | पेबृ       | पेबृँ     |
+| 01.0648 | dhatu      | क्षीव्     | क्षिव्    |
+| 01.0648 | aupadeshik | क्षीवुँ    | क्षिवुँ   |
+| 01.1048 | dhatu      | सूर्क्ष्य् | सूक्ष्य्  |
+| 01.1048 | aupadeshik | षूर्क्ष्यँ | षूक्ष्यँ  |
+| 10.0180 | dhatu      | गूद्       | गूर्द्    |
+| 10.0397 | aupadeshik | रन्ह्      | रन्हँ     |
+| 10.0470 | dhatu      | कर्ण       | कर्ण्     |
 
 For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
 the user's explanation. This annotation is kept separately from the source
@@ -61,8 +63,12 @@ was consulted by hand for selected entries:
 - 02.0007 and 10.0397 support the Vidyut form.
 - 07.0011 retains ञिऽइन्धीँ with its own accent placement.
 - 10.0037 supports अट्टँ, with an avagraha in the index.
-- 01.0208 and 01.1048 point to different headwords at those numbers in
-  Sanskrit Documents. Their cross-edition alignment needs review.
+- 01.0208 points to a different headword at that number in Sanskrit Documents.
+  Its cross-edition alignment needs review.
+- For 01.1048, the app follows Vidyut's षूक्ष्यँ, as used in the
+  [published कृदन्त forms](https://ashtadhyayi.com/dhatu/01.1048?tab=krut).
+  The Ashtadhyayi.com headword षूर्क्ष्यँ is preserved in the source
+  comparison. The accented Dhātupāṭha lists the रेफ reading under 1.586.
 
 ## Aṣṭādhyāyī catalogue
 

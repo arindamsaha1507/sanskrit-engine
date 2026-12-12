@@ -46,6 +46,17 @@ class AuditRegistryTest(TestCase):
                 row = run_audit(audit_id, [entry]).rows[0]
                 self.assertEqual((row.actual, row.status), (form, "Matching"))
 
+    def test_sukshya_entries_follow_their_published_tumun_forms(self) -> None:
+        for index, upadesha, form in (
+            ("01.1048", "षूक्ष्यँ", "सूक्ष्यितुम्"),
+            ("01.0586", "सूर्क्ष्यँ", "सूर्क्ष्यितुम्"),
+        ):
+            with self.subTest(index=index):
+                entry = find_dhatus(index)[0]
+                self.assertEqual(entry.aupadeshika, upadesha)
+                row = run_audit("tumun", [entry]).rows[0]
+                self.assertEqual((row.actual, row.status), (form, "Matching"))
+
     def test_alternatives_missing_references_unresolved_and_errors(self) -> None:
         root = find_dhatus("08.0010")[0]
         definition = AuditDefinition(
@@ -111,3 +122,39 @@ class AuditRegistryTest(TestCase):
         app.selectbox[0].select("tumun").run()
         self.assertTrue(app.metric)
         self.assertFalse(app.exception)
+
+    def test_page_recomputes_a_saved_audit_after_source_data_changes(self) -> None:
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from streamlit.testing.v1 import AppTest
+
+        current = find_dhatus("01.1048")[0]
+        previous = replace(current, dhatu="सूर्क्ष्य्", aupadeshika="षूर्क्ष्यँ")
+        app = AppTest.from_file("../app.py").run(timeout=60)
+        app.switch_page("app_pages/audit.py").run()
+        app.selectbox[0].select("tumun").run()
+        with TemporaryDirectory() as directory:
+            data_path = Path(directory) / "dhatupatha.json"
+            data_path.write_text("original snapshot", encoding="utf-8")
+            with (
+                patch("audit_page.DATA_PATH", data_path),
+                patch(
+                    "audit_page.run_audit",
+                    side_effect=[
+                        run_audit("tumun", [previous]),
+                        run_audit("tumun", [current]),
+                    ],
+                ) as run,
+            ):
+                app.button[0].click().run()
+                self.assertEqual(app.dataframe[0].value.iloc[0]["Derived"], "सूर्क्ष्यितुम्")
+                data_path.write_text("corrected snapshot", encoding="utf-8")
+                app.multiselect[0].set_value(["Matching"]).run()
+                self.assertEqual(run.call_count, 2)
+        self.assertFalse(app.exception)
+        row = app.dataframe[0].value.iloc[0]
+        self.assertEqual(
+            (row["Index"], row["Derived"], row["Status"]),
+            ("01.1048", "सूक्ष्यितुम्", "Matching"),
+        )

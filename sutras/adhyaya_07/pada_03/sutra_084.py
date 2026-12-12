@@ -10,10 +10,11 @@ from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 
 from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
 from sutras.adhyaya_01.pada_01.sutra_003 import IK_GUNA as GUNA, IkoGunavriddhi
+from sutras.adhyaya_01.pada_03.sutra_002 import VOWELS
 
 
 def guna_contexts(
-    state: DerivationState,
+    state: DerivationState, *, vowel_initial: bool = False
 ) -> tuple[tuple[VarnaGroup, bool], ...]:
     """Pair each eligible base with whether its affix triggers 1.1.5."""
     groups = {g.ref: g for g in state.groups}
@@ -30,6 +31,7 @@ def guna_contexts(
         if (
             not left
             or not right
+            or (vowel_initial and right[0].sound.removesuffix("३") not in VOWELS)
             or visible.index(right[0]) != visible.index(left[-1]) + 1
         ):
             continue

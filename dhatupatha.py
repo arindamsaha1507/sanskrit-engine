@@ -101,7 +101,6 @@ def original_dhatu_reference(entry: Dhatu) -> SvaraReference:
     )
 
 
-@cache
 def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
     """Load the entries in source order, preserving their lexical identities."""
     with path.open(encoding="utf-8") as source:

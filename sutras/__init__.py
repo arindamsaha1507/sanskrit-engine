@@ -47,6 +47,7 @@ from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_06.pada_01.sutra_078 import EchoYavayavah
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
+from sutras.adhyaya_06.pada_04.sutra_089 import UdupadhayaGohah
 from sutras.adhyaya_06.pada_04.sutra_092 import MitamHrasvah
 from sutras.adhyaya_06.pada_01.varttika_satva_pratishedha import SatvaPratishedha
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
@@ -56,6 +57,7 @@ from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
 from sutras.adhyaya_07.pada_02.sutra_035 import ArdhadhatukasyaIdValadeh
 from sutras.adhyaya_07.pada_02.sutra_115 import AchoNniti
 from sutras.adhyaya_07.pada_02.sutra_116 import AtaUpadhayah
+from sutras.adhyaya_07.pada_03.sutra_036 import PungNau
 from sutras.adhyaya_07.pada_03.sutra_084 import Sarvadhatukardhadhatukayoh
 from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
 from sutras.adhyaya_07.pada_04.sutra_060 import HaladihSheshah
@@ -68,6 +70,7 @@ from sutras.adhyaya_08.pada_02.sutra_036 import VrashchadibhyahShah
 from sutras.adhyaya_08.pada_02.sutra_039 import JhalamJashoNte
 from sutras.adhyaya_08.pada_02.sutra_040 import JhashasTathorDhoDhah
 from sutras.adhyaya_08.pada_02.sutra_078 import UpadhayamCha
+from sutras.adhyaya_08.pada_03.sutra_013 import DhoDheLopah
 from sutras.adhyaya_08.pada_03.sutra_024 import NashchaApadantasyaJhali
 from sutras.adhyaya_08.pada_03.sutra_059 import AdeshaPratyayayoh
 from sutras.adhyaya_08.pada_04.sutra_001 import RashabhyamNoNahSamanapade
@@ -128,6 +131,7 @@ SUTRAS: dict[str, Sutra] = {
         EchoYavayavah(),
         AtoLopah(),
         AchiShnudhatubhruvam(),
+        UdupadhayaGohah(),
         MitamHrasvah(),
         IditoNumDhatoh(),
         RadhijabhorAchi(),
@@ -136,6 +140,7 @@ SUTRAS: dict[str, Sutra] = {
         ArdhadhatukasyaIdValadeh(),
         AchoNniti(),
         AtaUpadhayah(),
+        PungNau(),
         Sarvadhatukardhadhatukayoh(),
         PugantalaghupadhasyaCha(),
         HaladihSheshah(),
@@ -148,6 +153,7 @@ SUTRAS: dict[str, Sutra] = {
         JhalamJashoNte(),
         JhashasTathorDhoDhah(),
         UpadhayamCha(),
+        DhoDheLopah(),
         NashchaApadantasyaJhali(),
         AdeshaPratyayayoh(),
         RashabhyamNoNahSamanapade(),

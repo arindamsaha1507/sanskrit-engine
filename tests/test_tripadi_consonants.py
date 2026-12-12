@@ -5,6 +5,7 @@ from unittest import TestCase
 
 from derivation_options import tumun_rules
 from dhatupatha import find_dhatus
+from pratyaya import Pratyaya
 from render import render_varnas
 from resolver import StopReason, derive
 from step import DerivationState, Designation
@@ -19,6 +20,52 @@ def pada(*forms):
 
 
 class TripadiConsonantsTest(TestCase):
+    def test_guh_tumun_with_and_without_it(self):
+        initial = DerivationState.from_forms(find_dhatus("01.1043")[0])
+        result = derive(initial, tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "गूहितुम्")
+        self.assertEqual([s.sutra for s in result.steps][-2:], ["7.2.35", "6.4.89"])
+        self.assertTrue(
+            any(
+                block.blocker.sutra == "6.4.89" and block.candidate.sutra == "7.3.86"
+                for round_ in result.rounds
+                for block in round_.blocks
+            )
+        )
+
+        # Exercise the reference's इट्-less variant with 7.2.35 disabled.
+        result = derive(
+            initial, [rule for rule in tumun_rules() if rule.sutra_id != "7.2.35"]
+        )
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "गोढुम्")
+        self.assertEqual(
+            [s.sutra for s in result.steps][-5:],
+            ["7.3.86", "8.2.31", "8.2.40", "8.4.41", "8.3.13"],
+        )
+        lopa = result.steps[-1]
+        self.assertIn(
+            Designation(lopa.targets[0], "लोप", "8.3.13"), result.state.designations
+        )
+
+    def test_guh_lengthening_requires_a_guna_licensing_affix(self):
+        root = DerivationState.from_forms(find_dhatus("01.1043")[0])
+        result = derive(
+            root.attach_pratyaya(root.groups[0], Pratyaya("अङ्", "3.1.55", dhatoh=True))
+        )
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "गुह")
+        self.assertNotIn("6.4.89", [step.sutra for step in result.steps])
+
+    def test_dha_lopa_sees_adjacent_dha_and_respects_prior_jastva(self):
+        result = derive(DerivationState.from_forms("ढ्", "ढ"))
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "ढ")
+        self.assertEqual([step.sutra for step in result.steps], ["8.3.13"])
+        result = derive(pada("ढ्", "ढ"))
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "ड्ढ")
+        self.assertEqual([step.sutra for step in result.steps], ["8.2.39"])
+
     def test_krip_latva_applies_to_vocalic_r_without_guna(self):
         result = derive(DerivationState.from_forms(find_dhatus("01.0866")[0]))
         self.assertIs(result.stop_reason, StopReason.SETTLED)
