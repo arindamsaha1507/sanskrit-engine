@@ -34,7 +34,7 @@ class AuditRegistryTest(TestCase):
         records = list(csv.DictReader(io.StringIO(audit_csv(result))))
         self.assertEqual(records[1]["Expected"], "भवितुम्")
         self.assertIn("3.3.10", records[1]["Rules applied"])
-        self.assertEqual(len(tumun_references()), 2229)
+        self.assertEqual(len(tumun_references()), 2227)
         self.assertEqual(tumun_references()["01.0023"], ("गूर्दितुम्",))
 
     def test_kshiv_uses_the_short_vowel_in_both_audits(self) -> None:
@@ -71,6 +71,20 @@ class AuditRegistryTest(TestCase):
             result = run_audit("example", [root])
             self.assertEqual(result.count("Error"), 1)
             self.assertIn("unsupported case", result.rows[0].error)
+
+    def test_ghatadi_cross_references_have_no_independent_tumun_forms(self) -> None:
+        references = tumun_references()
+        for index, linked_indices in (
+            ("01.0922", ("01.1067", "02.0048")),
+            ("01.0923", ("09.0043", "10.0118")),
+        ):
+            with self.subTest(index=index):
+                row = run_audit("tumun", find_dhatus(index)).rows[0]
+                self.assertNotIn(index, references)
+                self.assertEqual(row.status, "No reference")
+                for linked_index in linked_indices:
+                    self.assertIn(linked_index, references)
+                    self.assertIn(linked_index, row.reference_note)
 
     def test_ganasutras_are_excluded_without_deriving(self) -> None:
         entry = next(root for root in load_dhatupatha() if "ganasutra" in root.tags)

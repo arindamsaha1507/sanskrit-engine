@@ -36,7 +36,10 @@ if __name__ == "__main__":
             raise ValueError(
                 f"Upstream forms for {index} changed; review its local override."
             )
-        forms[index] = override["forms"]
+        if override["forms"]:
+            forms[index] = override["forms"]
+        else:
+            del forms[index]
     output = {
         "source_url": URL,
         "source_commit": COMMIT,

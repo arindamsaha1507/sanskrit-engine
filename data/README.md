@@ -89,9 +89,9 @@ they do not change the derivation input, and missing svaras are not invented.
 [Ashtadhyayi.com's कृदन्त tab](https://ashtadhyayi.com/dhatu/01.0023?tab=krut).
 The page loads Vidyut-generated forms from
 [`dhatuforms_vidyut_shuddha_krut.txt`](https://github.com/ashtadhyayi-com/data/blob/1ad4bfdf66bf73763e4be689d37382e46288bfe4/dhatu/dhatuforms_vidyut_shuddha_krut.txt),
-at the same pinned commit as the Dhātupāṭha input. The 2,229 keys are
-Dhātupāṭha base indices. Semicolons separate alternatives in the upstream
-data; each alternative's first comma-delimited field supplies its तुमुन् form.
+at the same pinned commit as the Dhātupāṭha input. The upstream export has
+2,229 Dhātupāṭha base indices with तुमुन् forms. Semicolons separate upstream
+alternatives. Each alternative's first comma-delimited field gives its तुमुन् form.
 The remaining fields hold gendered forms and are unused for this अव्यय.
 The importer retains all alternatives, including slash-separated variants,
 and removes duplicates. For example, 01.0023 supplies गूर्दितुम्.
@@ -110,6 +110,7 @@ upstream data. The importer checks the original forms before applying each
 correction and embeds the notes in `tumun-reference.json`; re-importing therefore
 preserves them. A changed upstream value requires review rather than a silent
 replacement. Audit results and CSV exports include a Reference note column.
+An empty list of replacement forms removes a reference that the site suppresses.
 
 For **01.0114 ष्वक्कँ**, the local reference is **ष्वक्कितुम्**, replacing
 Vidyut's **स्वक्कितुम्**. The सत्व-प्रतिषेध vārttika associated with 6.1.64
@@ -117,3 +118,13 @@ retains initial ष्; the Nyāsa explicitly discusses ष्वक्क् an
 See [the commentary on 6.1.64](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm).
 The derivation trace exposes this prohibition as `varttika.satva-pratishedha`
 blocking 6.1.64 rather than silently filtering out the root.
+
+For **01.0922 श्रा पाके**, the website shows a घटादि cross-reference to
+01.1067 श्रै and 02.0048 श्रा and suppresses the independent forms. The audit
+therefore omits the raw export's **श्रितुम्** for 01.0922 and displays the
+source note. [Ashtadhyayi.com entry](https://ashtadhyayi.com/dhatu/01.0922?tab=krut)
+
+For **01.0923 ज्ञा मारणतोषणनिशामनेषु**, the website shows a घटादि
+cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् for the specified senses.
+The audit omits the raw export's **ज्ञितुम्** for 01.0923 and displays the
+source note. [Ashtadhyayi.com entry](https://ashtadhyayi.com/dhatu/01.0923)

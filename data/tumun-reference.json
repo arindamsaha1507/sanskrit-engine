@@ -926,8 +926,6 @@
     "01.0919": ["स्मर्तुम्"],
     "01.0920": ["दरीतुम्", "दरितुम्"],
     "01.0921": ["नरीतुम्", "नरितुम्"],
-    "01.0922": ["श्रितुम्"],
-    "01.0923": ["ज्ञितुम्"],
     "01.0924": ["चलितुम्"],
     "01.0925": ["छदितुम्"],
     "01.0926": ["लडितुम्"],
@@ -2241,6 +2239,18 @@
       "forms": ["ष्वक्कितुम्"],
       "note": "Local correction: retain initial ष् in ष्वक्क् under the सत्व-प्रतिषेध vārttika on 6.1.64. Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते. The Vidyut source lists स्वक्कितुम्; this audit instead expects ष्वक्कितुम्.",
       "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+    },
+    "01.0922": {
+      "upstream_forms": ["श्रितुम्"],
+      "forms": [],
+      "note": "Ashtadhyayi.com lists 01.0922 श्रा पाके as a घटादि cross-reference to 01.1067 श्रै and 02.0048 श्रा in the sense पाके. The site displays no independent कृदन्त forms for this entry.",
+      "source_url": "https://ashtadhyayi.com/dhatu/01.0922?tab=krut"
+    },
+    "01.0923": {
+      "upstream_forms": ["ज्ञितुम्"],
+      "forms": [],
+      "note": "Ashtadhyayi.com lists 01.0923 ज्ञा मारणतोषणनिशामनेषु as a घटादि cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् in the specified senses. The site displays no independent कृदन्त forms for this entry.",
+      "source_url": "https://ashtadhyayi.com/dhatu/01.0923?tab=krut"
     }
   }
 }
