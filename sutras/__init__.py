@@ -50,6 +50,8 @@ from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
 from sutras.adhyaya_06.pada_04.sutra_092 import MitamHrasvah
 from sutras.adhyaya_06.pada_01.varttika_satva_pratishedha import SatvaPratishedha
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_07.pada_01.sutra_061 import RadhijabhorAchi
+from sutras.adhyaya_07.pada_01.sutra_062 import NetyAlitiRadheh
 from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
 from sutras.adhyaya_07.pada_02.sutra_035 import ArdhadhatukasyaIdValadeh
 from sutras.adhyaya_07.pada_02.sutra_115 import AchoNniti
@@ -127,6 +129,8 @@ SUTRAS: dict[str, Sutra] = {
         AchiShnudhatubhruvam(),
         MitamHrasvah(),
         IditoNumDhatoh(),
+        RadhijabhorAchi(),
+        NetyAlitiRadheh(),
         EkachaUpadesheAnudattat(),
         ArdhadhatukasyaIdValadeh(),
         AchoNniti(),
