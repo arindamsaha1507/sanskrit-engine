@@ -19,6 +19,39 @@ def pada(*forms):
 
 
 class TripadiConsonantsTest(TestCase):
+    def test_krip_latva_applies_to_vocalic_r_without_guna(self):
+        result = derive(DerivationState.from_forms(find_dhatus("01.0866")[0]))
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        step = result.steps[-1]
+        self.assertEqual(step.sutra, "8.2.18")
+        self.assertEqual(render_varnas(step.before.visible_varnas()), "कृप्")
+        self.assertEqual(render_varnas(step.after.visible_varnas()), "कॢप्")
+        self.assertFalse(derive(result.state).steps)
+
+    def test_krip_latva_follows_guna_for_the_two_named_roots(self):
+        for index, expected in (("01.0866", "कल्पितुम्"), ("10.0278", "कल्पयितुम्")):
+            with self.subTest(index=index):
+                root = find_dhatus(index)[0]
+                result = derive(DerivationState.from_forms(root), tumun_rules())
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                rules = [step.sutra for step in result.steps]
+                self.assertLess(rules.index("7.3.86"), rules.index("8.2.18"))
+
+    def test_krip_latva_marks_the_ashtadhyayi_exception(self):
+        root = find_dhatus("01.0875")[0]
+        result = derive(DerivationState.from_forms(root), tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "कल्पितुम्")
+        step = next(step for step in result.steps if step.sutra == "8.2.18")
+        self.assertIn("Exception for 01.0875", step.reason)
+        self.assertIn("Ashtadhyayi.com", step.reason)
+
+        krap = find_dhatus("01.0876")[0]
+        result = derive(DerivationState.from_forms(krap), tumun_rules())
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "क्रपितुम्")
+        self.assertNotIn("8.2.18", [step.sutra for step in result.steps])
+
     def test_vrashchadi_substitution_before_tumun(self):
         for index, expected in (
             ("01.1157", "यष्टुम्"),

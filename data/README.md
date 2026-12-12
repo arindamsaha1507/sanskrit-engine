@@ -8,13 +8,15 @@ The project hooks normalize its JSON formatting and line endings.
 
 The following user-confirmed corrections are applied to the snapshot:
 
-| Index   | Field      | Source | Corrected |
-| ------- | ---------- | ------ | --------- |
-| 01.0167 | aupadeshik | कक्ख   | कक्खँ     |
-| 01.0208 | aupadeshik | पेबृ   | पेबृँ     |
-| 10.0180 | dhatu      | गूद्   | गूर्द्    |
-| 10.0397 | aupadeshik | रन्ह्  | रन्हँ     |
-| 10.0470 | dhatu      | कर्ण   | कर्ण्     |
+| Index   | Field      | Source  | Corrected |
+| ------- | ---------- | ------- | --------- |
+| 01.0167 | aupadeshik | कक्ख    | कक्खँ     |
+| 01.0208 | aupadeshik | पेबृ    | पेबृँ     |
+| 01.0648 | dhatu      | क्षीव्  | क्षिव्    |
+| 01.0648 | aupadeshik | क्षीवुँ | क्षिवुँ   |
+| 10.0180 | dhatu      | गूद्    | गूर्द्    |
+| 10.0397 | aupadeshik | रन्ह्   | रन्हँ     |
+| 10.0470 | dhatu      | कर्ण    | कर्ण्     |
 
 For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
 the user's explanation. This annotation is kept separately from the source
@@ -52,7 +54,10 @@ nasalization, vowel length, and consonants. There are 1,480 exact matches,
 was consulted by hand for selected entries:
 
 - 01.0268 and 01.1165 have a third prefix spelling, ट्वोँ.
-- 01.0648 lists both क्षिवुँ and क्षीवुँ.
+- For 01.0648, the app follows the short-इ reading क्षिवुँ in the
+  [accented Dhātupāṭha](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_svara.html)
+  and Vidyut. The Sanskrit Documents index also records the variant क्षीवुँ,
+  which is the reading in the Ashtadhyayi.com snapshot.
 - 02.0007 and 10.0397 support the Vidyut form.
 - 07.0011 retains ञिऽइन्धीँ with its own accent placement.
 - 10.0037 supports अट्टँ, with an avagraha in the index.

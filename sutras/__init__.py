@@ -61,6 +61,7 @@ from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
 from sutras.adhyaya_07.pada_04.sutra_060 import HaladihSheshah
 from sutras.adhyaya_07.pada_04.sutra_062 import KuhoshChuh
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
+from sutras.adhyaya_08.pada_02.sutra_018 import KripoRoLah
 from sutras.adhyaya_08.pada_02.sutra_030 import ChohKuh
 from sutras.adhyaya_08.pada_02.sutra_031 import HoDhah
 from sutras.adhyaya_08.pada_02.sutra_036 import VrashchadibhyahShah
@@ -140,6 +141,7 @@ SUTRAS: dict[str, Sutra] = {
         HaladihSheshah(),
         KuhoshChuh(),
         PurvatraAsiddham(),
+        KripoRoLah(),
         ChohKuh(),
         HoDhah(),
         VrashchadibhyahShah(),

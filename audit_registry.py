@@ -104,7 +104,7 @@ def _tumun_form(entry: Dhatu) -> DerivedForm:
 AUDITS = {
     "dhatu": AuditDefinition(
         "Dhātu preparation",
-        "Compare prepared roots with their listed Dhātupāṭha forms. Affix introduction is excluded.",
+        "Compare prepared roots with their listed Dhātupāṭha forms before affix introduction and the लत्व of कृप्.",
         f"https://github.com/ashtadhyayi-com/data/blob/{SOURCE_COMMIT}/dhatu/data.txt",
         lambda: {entry.base_index: (entry.dhatu,) for entry in load_dhatupatha()},
         _dhatu_form,

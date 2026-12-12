@@ -14,7 +14,7 @@ from audit_registry import (
     run_audit,
     tumun_references,
 )
-from dhatupatha import find_dhatus, load_dhatupatha
+from dhatupatha import find_dhatus, load_dhatupatha, original_dhatu_reference
 
 
 class AuditRegistryTest(TestCase):
@@ -36,6 +36,15 @@ class AuditRegistryTest(TestCase):
         self.assertIn("3.3.10", records[1]["Rules applied"])
         self.assertEqual(len(tumun_references()), 2229)
         self.assertEqual(tumun_references()["01.0023"], ("गूर्दितुम्",))
+
+    def test_kshiv_uses_the_short_vowel_in_both_audits(self) -> None:
+        entry = find_dhatus("01.0648")[0]
+        self.assertEqual(entry.aupadeshika, "क्षिवुँ")
+        self.assertEqual(original_dhatu_reference(entry).aupadeshika, "क्षिवुँ")
+        for audit_id, form in (("dhatu", "क्षिव्"), ("tumun", "क्षेवितुम्")):
+            with self.subTest(audit_id=audit_id):
+                row = run_audit(audit_id, [entry]).rows[0]
+                self.assertEqual((row.actual, row.status), (form, "Matching"))
 
     def test_alternatives_missing_references_unresolved_and_errors(self) -> None:
         root = find_dhatus("08.0010")[0]

@@ -33,11 +33,11 @@ class DhatuAudit:
 
 
 def derive_dhatu(entry: Dhatu) -> tuple[str, tuple[Step, ...], StopReason]:
-    """Audit the taught root's preparation, before pratyaya introduction."""
+    """Audit the listed root before pratyaya introduction and कृप् लत्व."""
     rules = tuple(
         rule
         for rule in (*SUTRAS.values(), *VARTTIKAS.values(), *SOURCE_RULES.values())
-        if not rule.introduces_pratyaya
+        if not rule.introduces_pratyaya and rule.sutra_id != "8.2.18"
     )
     result = derive(DerivationState.from_forms(entry), rules)
     root = next(
