@@ -21,6 +21,7 @@ GANA_NAMES = {
 
 TAG_STYLES = {
     "धातु": "root",
+    "मित्": "root",
     "प्रत्यय": "affix",
     "सनादि": "affix",
     "सार्वधातुक": "affix",

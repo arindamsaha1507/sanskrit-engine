@@ -123,14 +123,30 @@ def _propose(
     # The class may license an augment; settle that structure first. This is
     # a state-construction phase, not textual-order precedence for गुण/वृद्धि.
     if any(step.sutra in {"1.2.1", "3.1.32", "3.4.113", "3.4.114"} for step in kept):
-        vowel_rules = {"6.1.78", "6.4.77", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        vowel_rules = {
+            "6.1.78",
+            "6.4.77",
+            "6.4.92",
+            "7.2.115",
+            "7.2.116",
+            "7.3.84",
+            "7.3.86",
+        }
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     # Build the augmented affix before vowel substitutions allocate new sounds.
     # A prohibited इट् proposal must not defer गुण on an अनिट् root.
     active, _, _ = _resolve_blocks(kept)
     if any(step.sutra in {"7.2.35", "6.4.48"} for step in active):
-        vowel_rules = {"6.1.78", "6.4.77", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        vowel_rules = {
+            "6.1.78",
+            "6.4.77",
+            "6.4.92",
+            "7.2.115",
+            "7.2.116",
+            "7.3.84",
+            "7.3.86",
+        }
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     # Resolve the taught final एच् before operations on the resulting junction.

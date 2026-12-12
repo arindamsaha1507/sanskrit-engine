@@ -25,6 +25,8 @@ class PugantalaghupadhasyaCha(Sarvadhatukardhadhatukayoh):
         if len(visible) < 2 or not visible[-1].sound.endswith("्"):
             return ()
         upadha, final = visible[-2:]
+        if any(f.sutra == "6.4.92" for f in state.designations_for(upadha.ref)):
+            return ()
         puk = any(f.name == "पुक्" and f.bearer == final.ref for f in state.designations)
         if upadha.sound in {"इ", "उ", "ऋ", "ऌ"} or (
             puk and final.sound == "प्" and upadha.sound in GUNA
