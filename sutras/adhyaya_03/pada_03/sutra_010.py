@@ -5,6 +5,7 @@ from dataclasses import replace
 from pratyaya import Pratyaya
 from step import DerivationState, Designation, ElementRef, Step
 from sutra import Sutra
+from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
 from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
 
 
@@ -33,7 +34,11 @@ class TumunnvulauKriyayamKriyarthayam(Sutra):
     def find_targets(
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:
-        if not self.purpose_infinitive or SatyapadibhyahNic().find_targets(state):
+        if (
+            not self.purpose_infinitive
+            or SatyapadibhyahNic().find_targets(state)
+            or GuptijkidbhyahSan().find_targets(state)
+        ):
             return ()
         # Attach to the prepared outer dhātu, not the original root inside a
         # सनाद्यन्त community, nor a base that already has an attached affix.

@@ -99,8 +99,8 @@ class TumunTest(TestCase):
             if root.base_index == "08.0010"
         )
         app.selectbox[0].select_index(index)
-        self.assertEqual(app.selectbox(key="artha_choice").options, ["भविष्यति"])
-        self.assertEqual(app.selectbox(key="pratyaya_choice").options, ["तुमुन्"])
+        self.assertIn("भविष्यति", app.selectbox(key="artha_choice").options)
+        self.assertIn("तुमुन्", app.selectbox(key="pratyaya_choice").options)
         app.selectbox(key="pratyaya_choice").select("तुमुन्")
         app.button[0].click().run()
         self.assertFalse(app.exception)

@@ -174,7 +174,7 @@ def show_derivation() -> None:
             "अर्थ · Artha",
             ("भविष्यति",),
             key="artha_choice",
-            help="The intended action is in the future.",
+            help="Choose भविष्यति for the purpose infinitive.",
         )
         pratyaya = st.selectbox(
             "प्रत्यय · Pratyaya",
@@ -185,7 +185,7 @@ def show_derivation() -> None:
             help=(
                 "तुमुन् expresses the future action intended as the purpose of "
                 "another action: in order to … (3.3.10). "
-                "Leave empty to derive only the dhātu."
+                "Leave empty to prepare the dhātu with any required सनादि affix."
             ),
         )
         submitted = st.form_submit_button("Run derivation", type="primary")
@@ -211,14 +211,11 @@ def show_derivation() -> None:
     selected_root = st.session_state.get("derivation_root")
     if selected_root is not None:
         rules = None
-        if (
-            st.session_state.get("derivation_artha") == "भविष्यति"
-            and st.session_state.get("derivation_pratyaya") == "तुमुन्"
-        ):
-            st.caption(
-                "भविष्यति · तुमुन् · purpose infinitive (3.3.10). Results may be intermediate: "
-                "इट् and subsequent changes are not yet implemented."
-            )
+        if st.session_state.get("derivation_pratyaya") == "तुमुन्":
+            if st.session_state.get("derivation_artha") != "भविष्यति":
+                st.warning("Choose भविष्यति with तुमुन्.")
+                return
+            st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
             rules = tumun_rules()
         show_result(
             selected_root, derive(DerivationState.from_forms(selected_root), rules)
@@ -344,9 +341,9 @@ def main() -> None:
     with st.expander("About the source"):
         st.write(
             "Current coverage: sūtras 1.1.1–3, 1.1.5, 1.1.46–47, 1.1.65, 1.2.1, 1.2.27, 1.3.1–1.3.9, "
-            "3.1.1–5, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.45, 6.1.64–65, 6.1.73, "
+            "3.1.1–5, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.4, 6.1.9, 6.1.45, 6.1.64–65, 6.1.73, "
             "6.1.75, 6.1.78, 6.4.48, 6.4.77, 6.4.92, 7.1.58, 7.2.10, 7.2.35, 7.2.115–116, 7.3.84, 7.3.86, 8.2.1, 8.2.30–31, 8.2.36, 8.2.39–40, 8.2.78, 8.3.24, "
-            "8.4.1–2, 8.4.40–41, 8.4.53, 8.4.55, 8.4.58, and the इर्-इत् vārttika. "
+            "7.4.60, 7.4.62, 8.4.1–2, 8.4.40–41, 8.4.53, 8.4.55, 8.4.58, and the इर्-इत् vārttika. "
             "This is not yet a complete word-derivation engine."
         )
         st.write(

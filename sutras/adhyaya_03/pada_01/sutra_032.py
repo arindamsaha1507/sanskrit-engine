@@ -28,7 +28,7 @@ class SanadyantaDhatavah(Sutra):
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:
         groups = {g.ref: g for g in state.groups}
-        combined = {g.components for g in state.groups if g.components}
+        combined = {g.components[-2:] for g in state.groups if g.components}
         refs = []
         for link in state.attachments:
             affix = groups[link.affix]

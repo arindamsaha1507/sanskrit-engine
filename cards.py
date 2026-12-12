@@ -22,6 +22,7 @@ GANA_NAMES = {
 TAG_STYLES = {
     "धातु": "root",
     "मित्": "root",
+    "अभ्यास": "root",
     "प्रत्यय": "affix",
     "सनादि": "affix",
     "सार्वधातुक": "affix",
@@ -71,6 +72,7 @@ def state_cards(
     """Render top-level elements; marker subgroups stay inside their bearer card."""
     varnas = {varna.ref: varna for varna in state.varnas}
     visible = {varna.ref for varna in state.visible_varnas()}
+    abhyasas = {fact.bearer for fact in state.designations if fact.name == "अभ्यास"}
     # Source elements are independent cards. Strictly contained auxiliary groups
     # (e.g. डु marked as इत्) annotate their parent rather than duplicating it.
     top_groups = [
@@ -80,6 +82,7 @@ def state_cards(
         or group.pratyaya is not None
         or group.pratipadika is not None
         or bool(group.components)
+        or group.ref in abhyasas
         or not any(
             group.ref != parent.ref
             and set(group.members) <= set(parent.members)
@@ -157,6 +160,8 @@ def state_cards(
             )
         elif group.components:
             context = "Derived dhātu · base + सनादि"
+        elif group.ref in abhyasas:
+            context = "Reduplicated portion"
         else:
             context = "Element"
         state_label = '<span class="sv-target">Rule target</span>' if affected else ""
