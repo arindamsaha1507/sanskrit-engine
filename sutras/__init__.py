@@ -38,6 +38,7 @@ from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
 from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
 from sutras.adhyaya_03.pada_04.sutra_113 import TingshitSarvadhatukam
 from sutras.adhyaya_03.pada_04.sutra_114 import ArdhadhatukamSheshah
+from sutras.adhyaya_06.pada_01.sutra_045 import AdechaUpadesheShiti
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
@@ -108,6 +109,7 @@ SUTRAS: dict[str, Sutra] = {
         TumunnvulauKriyayamKriyarthayam(),
         TingshitSarvadhatukam(),
         ArdhadhatukamSheshah(),
+        AdechaUpadesheShiti(),
         DhatvaderShahSah(),
         NoNah(),
         Chhe(),

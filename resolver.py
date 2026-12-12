@@ -133,6 +133,11 @@ def _propose(
         vowel_rules = {"6.1.78", "6.4.77", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
+    # Resolve the taught final एच् before operations on the resulting junction.
+    if any(step.sutra == "6.1.45" for step in kept):
+        dependent_vowel_rules = {"6.1.78", "7.2.115", "7.2.116"}
+        deferred += tuple(step for step in kept if step.sutra in dependent_vowel_rules)
+        kept = tuple(step for step in kept if step.sutra not in dependent_vowel_rules)
     # Establish the गुण/वृद्धि grade before resolving the resulting vowel
     # junction. Kāśikā on 6.4.77 gives precedence to गुण/वृद्धि.
     active, _, _ = _resolve_blocks(kept)
