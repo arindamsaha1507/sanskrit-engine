@@ -6,6 +6,7 @@ from pratyaya import Pratyaya
 from step import DerivationState, Designation, ElementRef, Step
 from sutra import Sutra
 from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
+from sutras.adhyaya_03.pada_01.sutra_006 import ManbadhadanShanbhyoDirghashcha
 from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
 
 
@@ -38,6 +39,7 @@ class TumunnvulauKriyayamKriyarthayam(Sutra):
             not self.purpose_infinitive
             or SatyapadibhyahNic().find_targets(state)
             or GuptijkidbhyahSan().find_targets(state)
+            or ManbadhadanShanbhyoDirghashcha().introduction_targets(state)
         ):
             return ()
         # Attach to the prepared outer dhātu, not the original root inside a

@@ -33,6 +33,7 @@ from sutras.adhyaya_03.pada_01.sutra_002 import Parashcha
 from sutras.adhyaya_03.pada_01.sutra_003 import Adyudattashcha
 from sutras.adhyaya_03.pada_01.sutra_004 import AnudattauSuppitau
 from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
+from sutras.adhyaya_03.pada_01.sutra_006 import ManbadhadanShanbhyoDirghashcha
 from sutras.adhyaya_03.pada_01.sutra_032 import SanadyantaDhatavah
 from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
 from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
@@ -40,10 +41,12 @@ from sutras.adhyaya_03.pada_04.sutra_113 import TingshitSarvadhatukam
 from sutras.adhyaya_03.pada_04.sutra_114 import ArdhadhatukamSheshah
 from sutras.adhyaya_06.pada_01.sutra_009 import PurvoBhyasah, Sanyangoh
 from sutras.adhyaya_06.pada_01.sutra_045 import AdechaUpadesheShiti
+from sutras.adhyaya_06.pada_01.sutra_058 import SrijidrishorJhalyamAkiti
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
 from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
+from sutras.adhyaya_06.pada_01.sutra_077 import IkoYanAchi
 from sutras.adhyaya_06.pada_01.sutra_078 import EchoYavayavah
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
@@ -60,13 +63,16 @@ from sutras.adhyaya_07.pada_02.sutra_116 import AtaUpadhayah
 from sutras.adhyaya_07.pada_03.sutra_036 import PungNau
 from sutras.adhyaya_07.pada_03.sutra_084 import Sarvadhatukardhadhatukayoh
 from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
+from sutras.adhyaya_07.pada_04.sutra_059 import Hrasvah
 from sutras.adhyaya_07.pada_04.sutra_060 import HaladihSheshah
 from sutras.adhyaya_07.pada_04.sutra_062 import KuhoshChuh
+from sutras.adhyaya_07.pada_04.sutra_079 import Sanyatah
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 from sutras.adhyaya_08.pada_02.sutra_018 import KripoRoLah
 from sutras.adhyaya_08.pada_02.sutra_030 import ChohKuh
 from sutras.adhyaya_08.pada_02.sutra_031 import HoDhah
 from sutras.adhyaya_08.pada_02.sutra_036 import VrashchadibhyahShah
+from sutras.adhyaya_08.pada_02.sutra_037 import EkachoBashoBhash
 from sutras.adhyaya_08.pada_02.sutra_039 import JhalamJashoNte
 from sutras.adhyaya_08.pada_02.sutra_040 import JhashasTathorDhoDhah
 from sutras.adhyaya_08.pada_02.sutra_078 import UpadhayamCha
@@ -116,6 +122,7 @@ SUTRAS: dict[str, Sutra] = {
         Adyudattashcha(),
         AnudattauSuppitau(),
         GuptijkidbhyahSan(),
+        ManbadhadanShanbhyoDirghashcha(),
         SanadyantaDhatavah(),
         SatyapadibhyahNic(),
         TumunnvulauKriyayamKriyarthayam(),
@@ -124,10 +131,12 @@ SUTRAS: dict[str, Sutra] = {
         PurvoBhyasah(),
         Sanyangoh(),
         AdechaUpadesheShiti(),
+        SrijidrishorJhalyamAkiti(),
         DhatvaderShahSah(),
         NoNah(),
         Chhe(),
         Dirghat(),
+        IkoYanAchi(),
         EchoYavayavah(),
         AtoLopah(),
         AchiShnudhatubhruvam(),
@@ -143,13 +152,16 @@ SUTRAS: dict[str, Sutra] = {
         PungNau(),
         Sarvadhatukardhadhatukayoh(),
         PugantalaghupadhasyaCha(),
+        Hrasvah(),
         HaladihSheshah(),
         KuhoshChuh(),
+        Sanyatah(),
         PurvatraAsiddham(),
         KripoRoLah(),
         ChohKuh(),
         HoDhah(),
         VrashchadibhyahShah(),
+        EkachoBashoBhash(),
         JhalamJashoNte(),
         JhashasTathorDhoDhah(),
         UpadhayamCha(),

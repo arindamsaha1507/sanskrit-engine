@@ -102,11 +102,11 @@ class GunaTest(TestCase):
                 )
 
     def test_kit_ngit_and_apit_sarvadhatuka_prevent_guna(self) -> None:
-        for affix in (
-            Pratyaya("क्त", "3.2.102", taddhita=False),
-            Pratyaya("ङिच्", "3.3.1", taddhita=False),
-            Pratyaya("तस्", "3.4.78", vibhakti=True),
-            Pratyaya("शस्", "4.1.2", vibhakti=True),
+        for affix, expected_base in (
+            (Pratyaya("क्त", "3.2.102", taddhita=False), "भ्व्"),
+            (Pratyaya("ङिच्", "3.3.1", taddhita=False), "भ्व्"),
+            (Pratyaya("तस्", "3.4.78", vibhakti=True), "भू"),
+            (Pratyaya("शस्", "4.1.2", vibhakti=True), "भू"),
         ):
             with self.subTest(affix=affix):
                 result = derive(attached("भू", affix))
@@ -114,7 +114,7 @@ class GunaTest(TestCase):
                 self.assertNotIn("7.3.84", [s.sutra for s in result.steps])
                 self.assertEqual(
                     render_varnas(result.state.visible_varnas(result.state.groups[0])),
-                    "भू",
+                    expected_base,
                 )
         result = derive(
             attached("भू", Pratyaya("शप्", "3.1.68", taddhita=False, dhatoh=True))

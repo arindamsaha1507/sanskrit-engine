@@ -8,6 +8,24 @@ from sutra import SupportingSutra, Sutra
 from sutras.adhyaya_01.pada_02.sutra_027 import UkaloJjhrasvaDirghaplutah
 
 
+def san_abhyasas(state: DerivationState) -> tuple[tuple[VarnaGroup, VarnaGroup], ...]:
+    """Return the अभ्यास and suffix of each reduplicated सन् community."""
+    groups = {group.ref: group for group in state.groups}
+    pairs = []
+    for group in state.groups:
+        if len(group.components) != 3:
+            continue
+        copy, _, suffix = (groups[ref] for ref in group.components)
+        if (
+            suffix.pratyaya is not None
+            and suffix.pratyaya.aupadeshika == "सन्"
+            and state.visible_varnas(suffix)
+            and any(fact.name == "अभ्यास" for fact in state.designations_for(copy.ref))
+        ):
+            pairs.append((copy, suffix))
+    return tuple(pairs)
+
+
 class PurvoBhyasah(SupportingSutra):
     chapter, quarter, number = 6, 1, 4
     text = "पूर्वोऽभ्यासः"

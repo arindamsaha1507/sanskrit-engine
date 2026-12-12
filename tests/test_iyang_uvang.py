@@ -33,7 +33,7 @@ class IyangUvangTest(TestCase):
         affix = Pratyaya("आ", "4.1.2")
         for base, expected in (
             (Pratipadika("भ्रू"), "भ्रुवा"),
-            (Pratipadika("वधू"), "वधूआ"),
+            (Pratipadika("वधू"), "वध्वा"),
             (Pratyaya("श्नु", "3.1.73", taddhita=False), "नुवा"),
         ):
             with self.subTest(base=base):

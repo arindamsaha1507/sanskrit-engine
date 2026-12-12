@@ -88,18 +88,28 @@ def _propose(
     if designating:
         return designating, tuple(step for step in steps if step not in designating)
     introducing = {rule.sutra_id for rule in rules if rule.introduces_pratyaya}
+    affix_introductions = tuple(
+        step
+        for step in steps
+        if step.sutra in introducing
+        and step.before.attachments != step.after.attachments
+    )
     # Prepare the taught base before introducing an affix. This is an engine
     # phase boundary, not a general precedence claim between unrelated sūtras.
     preparation_choices, _, _ = _resolve_blocks(steps)
     preparation = any(
-        step.sutra not in introducing
+        step not in affix_introductions
         and not PurvatraAsiddham.in_tripadi(step.sutra)
         and step.before != step.after
         for step in preparation_choices
     )
-    affix_deferred = tuple(
-        step for step in steps if preparation and step.sutra in introducing
-    )
+    affix_deferred = affix_introductions if preparation else ()
+    if any(step.sutra == "3.1.5" for step in affix_introductions):
+        # Apply the two lexical सन् introductions in order when different
+        # roots in the same state qualify for them.
+        affix_deferred = tuple(
+            step for step in affix_introductions if preparation or step.sutra == "3.1.6"
+        )
     pending = tuple(step for step in steps if step not in affix_deferred)
     active_pending, _, _ = _resolve_blocks(pending)
     kept, deferred = PurvatraAsiddham.defer(pending, active_pending)
@@ -128,6 +138,8 @@ def _propose(
     # This lets नुम् become part of the existing सनाद्यन्त group.
     if any(step.sutra in {"1.2.1", "3.1.32", "3.4.113", "3.4.114"} for step in kept):
         sound_rules = {
+            "6.1.58",
+            "6.1.77",
             "6.1.78",
             "6.4.77",
             "6.4.89",
@@ -146,6 +158,8 @@ def _propose(
     active, _, _ = _resolve_blocks(kept)
     if any(step.sutra in {"7.3.36", "7.2.35", "6.4.48"} for step in active):
         vowel_rules = {
+            "6.1.58",
+            "6.1.77",
             "6.1.78",
             "6.4.77",
             "6.4.89",
@@ -159,14 +173,14 @@ def _propose(
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     # Resolve the taught final एच् before operations on the resulting junction.
     if any(step.sutra == "6.1.45" for step in kept):
-        dependent_vowel_rules = {"6.1.78", "7.2.115", "7.2.116", "7.3.36"}
+        dependent_vowel_rules = {"6.1.77", "6.1.78", "7.2.115", "7.2.116", "7.3.36"}
         deferred += tuple(step for step in kept if step.sutra in dependent_vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in dependent_vowel_rules)
     # Establish the गुण/वृद्धि grade before resolving the resulting vowel
     # junction. Kāśikā on 6.4.77 gives precedence to गुण/वृद्धि.
     active, _, _ = _resolve_blocks(kept)
     if any(step.sutra in {"7.2.115", "7.2.116", "7.3.84", "7.3.86"} for step in active):
-        junction_rules = {"6.1.78", "6.4.77"}
+        junction_rules = {"6.1.77", "6.1.78", "6.4.77"}
         deferred += tuple(step for step in kept if step.sutra in junction_rules)
         kept = tuple(step for step in kept if step.sutra not in junction_rules)
     return kept, deferred

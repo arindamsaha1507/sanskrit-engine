@@ -2,8 +2,9 @@
 
 from dataclasses import replace
 
-from step import DerivationState, ElementRef, Step, VarnaGroup
+from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_06.pada_01.sutra_077 import IkoYanAchi
 from sutras.adhyaya_06.pada_01.sutra_078 import AC
 from sutras.adhyaya_07.pada_03.sutra_084 import substitute_vowels
 
@@ -90,6 +91,17 @@ class AchiShnudhatubhruvam(Sutra):
         return replace(
             super().record(before, after, targets),
             supporting_sutras=("1.1.53", "1.3.3", "1.3.9"),
+            blocked_applications=tuple(
+                BlockedApplication(
+                    "6.1.77",
+                    refs,
+                    self.detail(
+                        "इयङ् or उवङ् takes precedence over यण् at this junction."
+                    ),
+                )
+                for refs in IkoYanAchi().find_targets(before)
+                if set(targets).intersection(refs)
+            ),
             rule_explanations=(
                 self.detail(
                     "Final ङ् marks इयङ् and उवङ् as ङित्, so they replace only the final sound under 1.1.53. The ङ् elides and the pronunciation अ is omitted, leaving इय् or उव्."
