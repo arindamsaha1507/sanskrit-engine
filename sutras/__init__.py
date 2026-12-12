@@ -5,6 +5,8 @@ from sutras._pronunciation import CitationOnly, PronunciationOnly
 from sutras.adhyaya_01.pada_01.sutra_001 import VriddhirAdaich
 from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
 from sutras.adhyaya_01.pada_01.sutra_003 import IkoGunavriddhi
+from sutras.adhyaya_01.pada_01.sutra_005 import KngitiCha
+from sutras.adhyaya_01.pada_02.sutra_001 import GangkutadibhyoNninNgit
 from sutras.adhyaya_01.pada_01.sutra_008 import MukhanasikavachanoNunasikah
 from sutras.adhyaya_01.pada_01.sutra_009 import TulyasyaprayatnamSavarnam
 from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
@@ -42,6 +44,7 @@ from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_06.pada_01.sutra_078 import EchoYavayavah
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
+from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
 from sutras.adhyaya_06.pada_01.varttika_satva_pratishedha import SatvaPratishedha
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
 from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
@@ -53,6 +56,7 @@ from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 from sutras.adhyaya_08.pada_02.sutra_030 import ChohKuh
 from sutras.adhyaya_08.pada_02.sutra_031 import HoDhah
+from sutras.adhyaya_08.pada_02.sutra_036 import VrashchadibhyahShah
 from sutras.adhyaya_08.pada_02.sutra_039 import JhalamJashoNte
 from sutras.adhyaya_08.pada_02.sutra_040 import JhashasTathorDhoDhah
 from sutras.adhyaya_08.pada_02.sutra_078 import UpadhayamCha
@@ -64,6 +68,7 @@ from sutras.adhyaya_08.pada_04.sutra_041 import ShtunaShtuh
 from sutras.adhyaya_08.pada_04.sutra_053 import JhalamJashJhashi
 from sutras.adhyaya_08.pada_04.sutra_055 import KhariCha
 from sutras.adhyaya_08.pada_04.sutra_058 import AnusvarasyaYayiParasavarnah
+from sutras.adhyaya_08.pada_04.varttika_r_varna_natva import RVarnaNatva
 
 SUTRAS: dict[str, Sutra] = {
     sutra.sutra_id: sutra
@@ -71,6 +76,8 @@ SUTRAS: dict[str, Sutra] = {
         VriddhirAdaich(),
         Adengunah(),
         IkoGunavriddhi(),
+        KngitiCha(),
+        GangkutadibhyoNninNgit(),
         MukhanasikavachanoNunasikah(),
         TulyasyaprayatnamSavarnam(),
         AdyantauTakitau(),
@@ -107,6 +114,7 @@ SUTRAS: dict[str, Sutra] = {
         Dirghat(),
         EchoYavayavah(),
         AtoLopah(),
+        AchiShnudhatubhruvam(),
         IditoNumDhatoh(),
         EkachaUpadesheAnudattat(),
         ArdhadhatukasyaIdValadeh(),
@@ -117,6 +125,7 @@ SUTRAS: dict[str, Sutra] = {
         PurvatraAsiddham(),
         ChohKuh(),
         HoDhah(),
+        VrashchadibhyahShah(),
         JhalamJashoNte(),
         JhashasTathorDhoDhah(),
         UpadhayamCha(),
@@ -132,7 +141,8 @@ SUTRAS: dict[str, Sutra] = {
 }
 
 VARTTIKAS: dict[str, Sutra] = {
-    rule.sutra_id: rule for rule in (IrItSanjnaVachya(), SatvaPratishedha())
+    rule.sutra_id: rule
+    for rule in (IrItSanjnaVachya(), SatvaPratishedha(), RVarnaNatva())
 }
 
 SOURCE_RULES: dict[str, Sutra] = {

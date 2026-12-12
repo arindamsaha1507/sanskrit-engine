@@ -3,6 +3,7 @@
 from dataclasses import replace
 from unittest import TestCase
 
+from derivation_options import tumun_rules
 from dhatupatha import find_dhatus
 from pratyaya import Pratyaya
 from render import render_varnas
@@ -20,6 +21,34 @@ def attached(base: str, affix: Pratyaya | None = None) -> DerivationState:
 
 
 class GunaTest(TestCase):
+    def test_kutadi_tumun_is_ngidvat_and_blocks_upadha_guna(self) -> None:
+        root = find_dhatus("06.0093")[0]
+        result = derive(DerivationState.from_forms(root), tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "कुटितुम्")
+        designation = next(step for step in result.steps if step.sutra == "1.2.1")
+        self.assertIn(
+            Designation(designation.targets[0], "ङिद्वत्", "1.2.1"),
+            result.state.designations,
+        )
+        self.assertTrue(
+            any(
+                (b.blocker.sutra, b.candidate.sutra) == ("1.1.5", "7.3.86")
+                for round_ in result.rounds
+                for b in round_.blocks
+            )
+        )
+
+    def test_kutadi_rule_excludes_nit_affix_and_lexical_gang(self) -> None:
+        affix = Pratyaya("णिच्", "3.1.25", taddhita=False, dhatoh=True)
+        state = DerivationState.from_forms(find_dhatus("06.0093")[0])
+        result = derive(state.attach_pratyaya(state.groups[0], affix))
+        self.assertNotIn("1.2.1", [s.sutra for s in result.steps])
+        self.assertIn("7.3.86", [s.sutra for s in result.steps])
+        state = DerivationState.from_forms(find_dhatus("01.1101")[0])
+        result = derive(state, tumun_rules())
+        self.assertNotIn("1.2.1", [s.sutra for s in result.steps])
+
     def test_chur_changes_to_chor_within_the_nested_dhatu(self) -> None:
         result = derive(DerivationState.from_forms(find_dhatus("10.0001")[0]))
         self.assertIs(result.stop_reason, StopReason.SETTLED)

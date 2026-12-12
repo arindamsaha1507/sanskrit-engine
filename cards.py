@@ -25,6 +25,7 @@ TAG_STYLES = {
     "सनादि": "affix",
     "सार्वधातुक": "affix",
     "आर्धधातुक": "affix",
+    "ङिद्वत्": "affix",
     "विभक्ति": "affix",
     "तद्धित": "affix",
     "कृत्": "affix",
@@ -140,7 +141,11 @@ def state_cards(
             entry = group.dhatupatha_entry
             gana = GANA_NAMES.get(entry.gana)
             gana_label = f"{gana} गण ({entry.gana})" if gana else f"Gaṇa {entry.gana}"
-            context = f"Dhātupāṭha {entry.base_index} · {gana_label} · {entry.artha}"
+            context_parts = [f"Dhātupāṭha {entry.base_index}", gana_label]
+            if entry.antarganas:
+                context_parts.append("अन्तर्गण " + ", ".join(entry.antarganas))
+            context_parts.append(entry.artha)
+            context = " · ".join(context_parts)
         elif group.pratyaya is not None:
             context = f"Introduced by {group.pratyaya.introduced_by}"
         elif group.pratipadika is not None:

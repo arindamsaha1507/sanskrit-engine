@@ -64,6 +64,7 @@ class Dhatu:
     svara_reference: SvaraReference | None = None
     pronunciation_only: tuple[tuple[int, str], ...] = ()
     citation_only: tuple[tuple[int, str], ...] = ()
+    antarganas: tuple[str, ...] = ()
 
 
 @cache
@@ -120,6 +121,11 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
             dhatu=row["dhatu"],
             aupadeshika=row["aupadeshik"],
             gana=int(row["gana"]),
+            antarganas=tuple(
+                name.strip()
+                for name in row.get("antarganas", "").split(",")
+                if name.strip()
+            ),
             pada=row["pada"],
             settva=row["settva"],
             karma=row["karma"],

@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_01.pada_02.sutra_001 import affix_it_sounds
 from sutras.adhyaya_06.pada_04.sutra_048 import has_final_a_lopa
 from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 
@@ -11,12 +12,13 @@ from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
 from sutras.adhyaya_01.pada_01.sutra_003 import IK_GUNA as GUNA, IkoGunavriddhi
 
 
-def eligible_bases(state: DerivationState) -> tuple[VarnaGroup, ...]:
-    """Use explicit attachments and affix designations, retaining hidden इत्."""
+def guna_contexts(
+    state: DerivationState,
+) -> tuple[tuple[VarnaGroup, bool], ...]:
+    """Pair each eligible base with whether its affix triggers 1.1.5."""
     groups = {g.ref: g for g in state.groups}
-    varnas = {v.ref: v for v in state.varnas}
-    marked = {f.bearer for f in state.designations if f.name == "इत्"}
-    eligible = []
+    visible = state.visible_varnas()
+    contexts = []
     for link in state.attachments:
         base, affix = groups[link.base], groups[link.affix]
         if has_final_a_lopa(state, base):
@@ -24,28 +26,22 @@ def eligible_bases(state: DerivationState) -> tuple[VarnaGroup, ...]:
         names = {f.name for f in state.designations_for(affix.ref)}
         if not names.intersection({"सार्वधातुक", "आर्धधातुक"}):
             continue
-        if not state.visible_varnas(affix):
-            continue  # Pratyaya-lakṣaṇa after whole-affix lopa is not implemented.
-        markers = {varnas[r].sound for r in affix.members if r in marked}
-        # 1.1.5: गित्/कित्/ङित् block this इक् guṇa. णित् does not.
-        if markers.intersection({"ग्", "क्", "ङ्"}) or names.intersection(
-            {"गित्", "कित्", "ङित्"}
-        ):
-            continue
-        # 1.2.4 makes an अपित् सार्वधातुक affix ङिद्वत्.
-        if "सार्वधातुक" in names and "प्" not in markers and "पित्" not in names:
-            continue
-        visible = state.visible_varnas()
-        base_visible, affix_visible = (
-            state.visible_varnas(base),
-            state.visible_varnas(affix),
-        )
+        left, right = state.visible_varnas(base), state.visible_varnas(affix)
         if (
-            base_visible
-            and visible.index(affix_visible[0]) == visible.index(base_visible[-1]) + 1
+            not left
+            or not right
+            or visible.index(right[0]) != visible.index(left[-1]) + 1
         ):
-            eligible.append(base)
-    return tuple(eligible)
+            continue
+        markers = affix_it_sounds(state, affix)
+        prohibited = bool(
+            markers & {"ग्", "क्", "ङ्"} or names & {"गित्", "कित्", "ङित्", "ङिद्वत्"}
+        )
+        # Preserve the existing 1.2.4 treatment of अपित् सार्वधातुक affixes.
+        if "सार्वधातुक" in names and "प्" not in markers and "पित्" not in names:
+            prohibited = True
+        contexts.append((base, prohibited))
+    return tuple(contexts)
 
 
 def substitute_vowels(
@@ -111,17 +107,27 @@ class Sarvadhatukardhadhatukayoh(Sutra):
         visible = state.visible_varnas(base)
         return visible[-1:] if visible and visible[-1].sound in GUNA else ()
 
-    def find_targets(
-        self, state: DerivationState
-    ) -> tuple[tuple[ElementRef, ...], ...]:
-        refs = tuple(
+    def targets_by_prohibition(
+        self, state: DerivationState, *, prohibited: bool
+    ) -> tuple[ElementRef, ...]:
+        return tuple(
             dict.fromkeys(
                 v.ref
-                for base in eligible_bases(state)
+                for base, blocked in guna_contexts(state)
+                if blocked == prohibited
                 for v in self.candidates(state, base)
             )
         )
-        return (refs,) if refs else ()
+
+    def find_targets(
+        self, state: DerivationState
+    ) -> tuple[tuple[ElementRef, ...], ...]:
+        # Separate blocked targets so 1.1.5 cannot suppress an unrelated base.
+        return tuple(
+            refs
+            for blocked in (False, True)
+            if (refs := self.targets_by_prohibition(state, prohibited=blocked))
+        )
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]

@@ -19,6 +19,63 @@ def pada(*forms):
 
 
 class TripadiConsonantsTest(TestCase):
+    def test_vrashchadi_substitution_before_tumun(self):
+        for index, expected in (
+            ("01.1157", "यष्टुम्"),
+            ("01.0992", "क्रोष्टुम्"),
+            ("06.0149", "प्रष्टुम्"),
+        ):
+            with self.subTest(index=index):
+                root = find_dhatus(index)[0]
+                result = derive(DerivationState.from_forms(root), tumun_rules())
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                rules = [s.sutra for s in result.steps]
+                self.assertLess(rules.index("8.2.36"), rules.index("8.4.41"))
+                self.assertNotIn("8.2.30", rules)
+                self.assertFalse(derive(result.state, tumun_rules()).steps)
+                if index == "01.1157":
+                    self.assertTrue(
+                        any(
+                            b.blocker.sutra == "8.2.36"
+                            and b.candidate.sutra == "8.2.30"
+                            for round_ in result.rounds
+                            for b in round_.blocks
+                        )
+                    )
+
+    def test_vrashchadi_padanta_and_kutva_on_separate_targets(self):
+        result = derive(pada("दिश्", "अपच्", "त"))
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(
+            [s.sutra for s in result.steps], ["8.2.30", "8.2.36", "8.2.39"]
+        )
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "दिडपक्त")
+        self.assertFalse(SUTRAS["8.2.36"].apply(DerivationState.from_forms("दिश्", "इ")))
+
+    def test_tumun_applies_shcutva_and_shtutva(self):
+        for index, expected, sutra, operation in (
+            ("01.0229", "सज्जितुम्", "8.4.40", "श्चुत्व"),
+            ("02.0003", "द्वेष्टुम्", "8.4.41", "ष्टुत्व"),
+        ):
+            with self.subTest(index=index):
+                root = find_dhatus(index)[0]
+                result = derive(DerivationState.from_forms(root), tumun_rules())
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                self.assertTrue(
+                    any(
+                        step.sutra == sutra and operation in step.reason
+                        for step in result.steps
+                    )
+                )
+
+    def test_later_parasavarna_cannot_feed_shcutva(self):
+        result = derive(DerivationState.from_forms("त्ंच"))
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "त्ञ्च")
+        self.assertEqual([step.sutra for step in result.steps], ["8.4.58"])
+
     def test_ku_substitution_at_boundary_and_all_five_members(self):
         for old, new in (("च्", "क्"), ("छ्", "ख्"), ("ज्", "ग्"), ("झ्", "घ्"), ("ञ्", "ङ्")):
             with self.subTest(old=old):

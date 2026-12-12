@@ -122,23 +122,24 @@ def _propose(
     # Establish the सनाद्यन्त group and affix class before vowel substitutions.
     # The class may license an augment; settle that structure first. This is
     # a state-construction phase, not textual-order precedence for गुण/वृद्धि.
-    if any(step.sutra in {"3.1.32", "3.4.113", "3.4.114"} for step in kept):
-        vowel_rules = {"6.1.78", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+    if any(step.sutra in {"1.2.1", "3.1.32", "3.4.113", "3.4.114"} for step in kept):
+        vowel_rules = {"6.1.78", "6.4.77", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     # Build the augmented affix before vowel substitutions allocate new sounds.
     # A prohibited इट् proposal must not defer गुण on an अनिट् root.
     active, _, _ = _resolve_blocks(kept)
     if any(step.sutra in {"7.2.35", "6.4.48"} for step in active):
-        vowel_rules = {"6.1.78", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        vowel_rules = {"6.1.78", "6.4.77", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
     # Establish the गुण/वृद्धि grade before resolving the resulting vowel
-    # junction (e.g. गो + णिच् → गौ + इ → गावि, not गवि).
+    # junction. Kāśikā on 6.4.77 gives precedence to गुण/वृद्धि.
     active, _, _ = _resolve_blocks(kept)
     if any(step.sutra in {"7.2.115", "7.2.116", "7.3.84", "7.3.86"} for step in active):
-        deferred += tuple(step for step in kept if step.sutra == "6.1.78")
-        kept = tuple(step for step in kept if step.sutra != "6.1.78")
+        junction_rules = {"6.1.78", "6.4.77"}
+        deferred += tuple(step for step in kept if step.sutra in junction_rules)
+        kept = tuple(step for step in kept if step.sutra not in junction_rules)
     return kept, deferred
 
 

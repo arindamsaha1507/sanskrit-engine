@@ -36,9 +36,10 @@ and an इर्-इत् vārttika.
 not mean a complete word has been derived. The separate worked अन्वय example
 is not run by this app.
 
-For 6.1.64, the engine infers and reverses initial-ष्-conditioned णत्व in a
-root's taught spelling when permitted intervening sounds are present. This
-does not model 8.4.2 as a general forward rule.
+6.1.64 reverses initial-ष्-conditioned णत्व in the taught root. Forward
+णत्व under 8.4.1–2 applies within an explicitly marked पद or within a
+form built with तुमुन्. For example, रिविँ (01.0679) gains नुम् to give
+रिन्व्, and 8.4.2 lets र् trigger णत्व across इ in रिण्वितुम्.
 
 See [data/README.md](data/README.md) for the Dhātupāṭha source and svara
 comparison.
@@ -272,7 +273,11 @@ active त्रिपादी rules run in order. Sound-substitution history l
 8.2 rules read the forms before later changes, so a palatal created by 8.4.40
 cannot feed 8.2.30.
 
-These rules do not include the ह् exceptions of 8.2.32–35, 8.2.36,
+**8.2.36** substitutes ष् for the final sound of the named roots and
+for छ्/श् endings before झल् or at पदान्त. It takes precedence over 8.2.30
+where both apply and supplies the ष् for ष्टुत्व in forms such as यष्टुम्.
+
+These rules do not include the ह् exceptions of 8.2.32–35,
 8.2.66, or the later ढ्-lopa and lengthening rules. Their intermediate
 outputs should not be read as complete forms in those contexts. For example,
 वह् currently reaches वड्ढुम्, pending the remaining operations for वोढुम्.
