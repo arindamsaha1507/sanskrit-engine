@@ -8,6 +8,7 @@ from sutras.adhyaya_01.pada_01.sutra_003 import IkoGunavriddhi
 from sutras.adhyaya_01.pada_01.sutra_005 import KngitiCha
 from sutras.adhyaya_01.pada_01.sutra_006 import DidhiVevitam
 from sutras.adhyaya_01.pada_02.sutra_001 import GangkutadibhyoNninNgit
+from sutras.adhyaya_01.pada_02.sutra_002 import VijaIt
 from sutras.adhyaya_01.pada_01.sutra_008 import MukhanasikavachanoNunasikah
 from sutras.adhyaya_01.pada_01.sutra_009 import TulyasyaprayatnamSavarnam
 from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
@@ -18,6 +19,7 @@ from sutras.adhyaya_01.pada_01.sutra_065 import AloNtyatPurvaUpadha
 from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 from sutras.adhyaya_01.pada_02.sutra_027 import UkaloJjhrasvaDirghaplutah
+from sutras.adhyaya_01.pada_02.varttika_vyaceh_kutaditvam import VyacehKutaditvamAnasi
 from sutras.adhyaya_01.pada_03.sutra_001 import BhuvadayoDhatavah
 from sutras.adhyaya_01.pada_03.sutra_002 import UpadesheAjanunasikaIt
 from sutras.adhyaya_01.pada_03.sutra_003 import Halantyam
@@ -47,6 +49,7 @@ from sutras.adhyaya_03.pada_04.sutra_113 import TingshitSarvadhatukam
 from sutras.adhyaya_03.pada_04.sutra_114 import ArdhadhatukamSheshah
 from sutras.adhyaya_06.pada_01.sutra_006 import JakshityadayahShat
 from sutras.adhyaya_06.pada_01.sutra_009 import PurvoBhyasah, Sanyangoh
+from sutras.adhyaya_06.pada_01.sutra_016 import Grahijyadi
 from sutras.adhyaya_06.pada_01.sutra_045 import AdechaUpadesheShiti
 from sutras.adhyaya_06.pada_01.sutra_050 import MinatiminotidingamLyapiCha
 from sutras.adhyaya_06.pada_01.sutra_058 import SrijidrishorJhalyamAkiti
@@ -118,6 +121,7 @@ SUTRAS: dict[str, Sutra] = {
         KngitiCha(),
         DidhiVevitam(),
         GangkutadibhyoNninNgit(),
+        VijaIt(),
         MukhanasikavachanoNunasikah(),
         TulyasyaprayatnamSavarnam(),
         AdyantauTakitau(),
@@ -156,6 +160,7 @@ SUTRAS: dict[str, Sutra] = {
         ArdhadhatukamSheshah(),
         PurvoBhyasah(),
         JakshityadayahShat(),
+        Grahijyadi(),
         Sanyangoh(),
         AdechaUpadesheShiti(),
         MinatiminotidingamLyapiCha(),
@@ -219,6 +224,7 @@ VARTTIKAS: dict[str, Sutra] = {
     rule.sutra_id: rule
     for rule in (
         IrItSanjnaVachya(),
+        VyacehKutaditvamAnasi(),
         SatvaPratishedha(),
         DaridraArdhadhatukaLopa(),
         RVarnaNatva(),

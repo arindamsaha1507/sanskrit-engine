@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from step import DerivationState, Designation, ElementRef, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_01.pada_02.varttika_vyaceh_kutaditvam import KUTADIVAT
 
 
 def affix_it_sounds(state: DerivationState, affix: VarnaGroup) -> set[str]:
@@ -37,9 +38,9 @@ class GangkutadibhyoNninNgit(Sutra):
                 f.name == "गाङादेश" and f.sutra in {"2.4.48", "2.4.49", "2.4.50"}
                 for f in state.designations_for(base.ref)
             )
-            if not (kutadi or substituted_gang):
-                continue
             names = {f.name for f in state.designations_for(affix.ref)}
+            if not (kutadi or substituted_gang or KUTADIVAT in names):
+                continue
             if "प्रत्यय" not in names or names & {"उपदेश", "ञित्", "णित्", "ङित्", "ङिद्वत्"}:
                 continue
             if affix_it_sounds(state, affix) & {"ञ्", "ण्", "ङ्"}:
@@ -65,6 +66,7 @@ class GangkutadibhyoNninNgit(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> str:
         return (
-            "The affix follows a कुटादि root or the गाङ् substitute for इङ्. "
+            "The affix follows a कुटादि root, a root treated as कुटादि by the "
+            "व्यच् vārttika, or the गाङ् substitute for इङ्. "
             "Since the affix is neither ञित् nor णित्, treat it as ङित् (ङिद्वत्)."
         )

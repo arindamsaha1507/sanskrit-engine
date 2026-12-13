@@ -155,3 +155,10 @@ For **01.0923 ज्ञा मारणतोषणनिशामनेषु**
 cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् for the specified senses.
 The audit omits the raw export's **ज्ञितुम्** for 01.0923 and displays the
 source note. [Ashtadhyayi.com entry](https://ashtadhyayi.com/dhatu/01.0923)
+
+For **06.0174 फुलँ सञ्चलने**, the audit expects **फुलितुम्**. The
+_Kṛdantarūpamālā_ treats फुल् as a कुटादि variant of स्फुल् and follows
+the forms of कुट्. 1.2.1 makes तुमुन् ङिद्वत् and 1.1.5 blocks guṇa.
+Vidyut's numeric कुटादि range excludes 06.0174, giving the upstream
+**फोलितुम्**. [Kṛdantarūpamālā entry](https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2)
+· [Vidyut's कुटादि lookup](https://github.com/ambuda-org/vidyut/blob/main/vidyut-prakriya/src/dhatupatha.rs#L237-L247)

@@ -21,6 +21,37 @@ def attached(base: str, affix: Pratyaya | None = None) -> DerivationState:
 
 
 class GunaTest(TestCase):
+    def test_vija_it_blocks_guna_only_after_it_for_both_o_viji_entries(self) -> None:
+        rules = tumun_rules()
+        without_it = tuple(rule for rule in rules if rule.sutra_id != "7.2.35")
+        for index in ("06.0009", "07.0023"):
+            with self.subTest(index=index):
+                state = DerivationState.from_forms(find_dhatus(index)[0])
+                result = derive(state, rules)
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), "विजितुम्")
+                ids = [step.sutra for step in result.steps]
+                self.assertLess(ids.index("7.2.35"), ids.index("1.2.2"))
+                designation = next(
+                    step for step in result.steps if step.sutra == "1.2.2"
+                )
+                self.assertIn(
+                    Designation(designation.targets[0], "ङिद्वत्", "1.2.2"),
+                    result.state.designations,
+                )
+                self.assertTrue(
+                    any(
+                        (block.blocker.sutra, block.candidate.sutra)
+                        == ("1.1.5", "7.3.86")
+                        for round_ in result.rounds
+                        for block in round_.blocks
+                    )
+                )
+                result = derive(state, without_it)
+                ids = [step.sutra for step in result.steps]
+                self.assertNotIn("1.2.2", ids)
+                self.assertIn("7.3.86", ids)
+
     def test_kutadi_tumun_is_ngidvat_and_blocks_upadha_guna(self) -> None:
         root = find_dhatus("06.0093")[0]
         result = derive(DerivationState.from_forms(root), tumun_rules())

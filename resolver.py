@@ -136,9 +136,23 @@ def _propose(
         kept = tuple(step for step in kept if step.sutra not in stem_rules)
     # Establish the सनाद्यन्त group and affix class before changing sounds.
     # This lets नुम् become part of the existing सनाद्यन्त group.
-    if any(step.sutra in {"1.2.1", "3.1.32", "3.4.113", "3.4.114"} for step in kept):
+    if any(
+        step.sutra
+        in {
+            "1.2.1",
+            "1.2.2",
+            "varttika.vyaceh-kutaditvam",
+            "3.1.32",
+            "3.4.113",
+            "3.4.114",
+        }
+        for step in kept
+    ):
         sound_rules = {
+            "6.1.16",
             "6.1.58",
+            "6.1.73",
+            "6.1.75",
             "6.1.77",
             "6.1.78",
             "6.4.77",
@@ -155,6 +169,15 @@ def _propose(
         }
         deferred += tuple(step for step in kept if step.sutra in sound_rules)
         kept = tuple(step for step in kept if step.sutra not in sound_rules)
+    # Let सम्प्रसारण and its पूर्वरूप supply the vowel that receives तुक्.
+    absorbed = {step.targets[1] for step in kept if step.sutra == "6.1.16"}
+    tuk_deferred = tuple(
+        step
+        for step in kept
+        if step.sutra in {"6.1.73", "6.1.75"} and absorbed.intersection(step.targets)
+    )
+    deferred += tuk_deferred
+    kept = tuple(step for step in kept if step not in tuk_deferred)
     # Use the substitute धातु for stem operations and the affix's इट् decision.
     if any(step.sutra in {"2.4.52", "2.4.53", "2.4.54"} for step in kept):
         stem_rules = {
