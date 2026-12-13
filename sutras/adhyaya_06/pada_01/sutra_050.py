@@ -1,0 +1,109 @@
+"""6.1.50 मीनातिमिनोतिदीङां ल्यपि च."""
+
+from dataclasses import replace
+
+from step import BlockedApplication, DerivationState, ElementRef, Step
+from sutras.adhyaya_01.pada_02.sutra_001 import affix_it_sounds
+from sutras.adhyaya_06.pada_01.sutra_045 import AdechaUpadesheShiti
+from sutras.adhyaya_07.pada_02.sutra_115 import AchoNniti
+from sutras.adhyaya_07.pada_03.sutra_084 import Sarvadhatukardhadhatukayoh
+
+ROOTS = frozenset({"09.0004", "05.0004", "04.0029"})
+
+
+class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
+    """Give मीञ्, डुमिञ् and दीङ् final आ in a ल्यप् or अशित् एच् context."""
+
+    chapter, quarter, number = 6, 1, 50
+    text = "मीनातिमिनोतिदीङां ल्यपि च"
+    source_url = "https://ashtadhyayi.com/sutraani/lsk637"
+
+    def __init__(self, *, purpose_infinitive: bool = False) -> None:
+        self.purpose_infinitive = purpose_infinitive
+
+    def find_targets(
+        self, state: DerivationState
+    ) -> tuple[tuple[ElementRef, ...], ...]:
+        prepared = {f.bearer for f in state.designations if f.name == "धातु"} - {
+            f.bearer for f in state.designations if f.name == "उपदेश"
+        }
+        endings = {
+            group.ref: part[-1].ref
+            for group in state.groups
+            if group.ref in prepared
+            and (entry := group.dhatu_adesha or group.dhatupatha_entry) is not None
+            and entry.base_index in ROOTS
+            and (part := state.visible_varnas(group))
+            and part[-1].sound in {"इ", "ई"}
+        }
+        if not endings:
+            return ()
+
+        attached = {link.base for link in state.attachments}
+        refs = [
+            vowel
+            for base, vowel in endings.items()
+            if self.purpose_infinitive and base not in attached
+        ]
+        if endings.keys() & attached:
+            groups = {group.ref: group for group in state.groups}
+            visible = {v.ref: i for i, v in enumerate(state.visible_varnas())}
+            guna = Sarvadhatukardhadhatukayoh().targets_by_prohibition(
+                state, prohibited=False
+            )
+            grade_refs = set(guna)
+            grade_refs.update(
+                ref for part in AchoNniti().find_targets(state) for ref in part
+            )
+            for link in state.attachments:
+                vowel = endings.get(link.base)
+                if vowel is None:
+                    continue
+                affix = groups[link.affix]
+                right = state.visible_varnas(affix)
+                names = {f.name for f in state.designations_for(affix.ref)}
+                if (
+                    affix.pratyaya is None
+                    or not right
+                    or visible[right[0].ref] != visible[vowel] + 1
+                    or "प्रत्यय" not in names
+                    or "उपदेश" in names
+                ):
+                    continue
+                if affix.pratyaya.aupadeshika == "ल्यप्" or (
+                    vowel in grade_refs
+                    and "शित्" not in names
+                    and "श्" not in affix_it_sounds(state, affix)
+                ):
+                    refs.append(vowel)
+        return (tuple(dict.fromkeys(refs)),) if refs else ()
+
+    def explain(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> str:
+        return (
+            "The intended affix is ल्यप् or an अशित् affix that would give the root "
+            "an एच् ending. Give the final इ or ई of मीञ्, डुमिञ्, or दीङ् "
+            "the आ substitute in उपदेश."
+        )
+
+    def record(
+        self,
+        before: DerivationState,
+        after: DerivationState,
+        targets: tuple[ElementRef, ...],
+    ) -> Step:
+        reason = self.detail("The specific आ substitution preempts the एच् grade.")
+        return replace(
+            super().record(before, after, targets),
+            supporting_sutras=("6.1.45", "1.1.51"),
+            blocked_applications=tuple(
+                BlockedApplication(rule.sutra_id, refs, reason)
+                for rule in (AchoNniti(), Sarvadhatukardhadhatukayoh())
+                for refs in rule.find_targets(before)
+                if set(targets).intersection(refs)
+            ),
+        )

@@ -57,6 +57,19 @@ class AuditRegistryTest(TestCase):
                 row = run_audit("tumun", [entry]).rows[0]
                 self.assertEqual((row.actual, row.status), (form, "Matching"))
 
+    def test_kit_jnane_takes_it_and_ki_jnane_keeps_its_anit_reading(self) -> None:
+        for index, settva, accent, expected in (
+            ("03.0021", "S", "उदात्तोपदेशः", "केतितुम्"),
+            ("03.0020", "A", "अनुदात्तोपदेशः", "केतुम्"),
+        ):
+            with self.subTest(index=index):
+                entry = find_dhatus(index)[0]
+                self.assertEqual(entry.settva, settva)
+                self.assertIn(accent, entry.tags)
+                (row,) = run_audit("tumun", [entry]).rows
+                self.assertEqual((row.actual, row.status), (expected, "Matching"))
+                self.assertEqual("7.2.35" in row.rules, settva == "S")
+
     def test_required_upasargas_are_part_of_the_tumun_derivation(self) -> None:
         for index, prefix, form in (
             ("02.0012", "आङ्", "आशासितुम्"),

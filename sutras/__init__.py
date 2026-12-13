@@ -48,6 +48,7 @@ from sutras.adhyaya_03.pada_04.sutra_114 import ArdhadhatukamSheshah
 from sutras.adhyaya_06.pada_01.sutra_006 import JakshityadayahShat
 from sutras.adhyaya_06.pada_01.sutra_009 import PurvoBhyasah, Sanyangoh
 from sutras.adhyaya_06.pada_01.sutra_045 import AdechaUpadesheShiti
+from sutras.adhyaya_06.pada_01.sutra_050 import MinatiminotidingamLyapiCha
 from sutras.adhyaya_06.pada_01.sutra_058 import SrijidrishorJhalyamAkiti
 from sutras.adhyaya_06.pada_01.sutra_064 import DhatvaderShahSah
 from sutras.adhyaya_06.pada_01.sutra_065 import NoNah
@@ -155,6 +156,7 @@ SUTRAS: dict[str, Sutra] = {
         JakshityadayahShat(),
         Sanyangoh(),
         AdechaUpadesheShiti(),
+        MinatiminotidingamLyapiCha(),
         SrijidrishorJhalyamAkiti(),
         DhatvaderShahSah(),
         NoNah(),

@@ -13,6 +13,47 @@ from sutras import SUTRAS
 
 
 class AdechaTest(TestCase):
+    def test_minaadi_substitution_precedes_tumun(self):
+        for index, root_form, expected in (
+            ("09.0004", "मी", "मातुम्"),
+            ("05.0004", "मि", "मातुम्"),
+            ("04.0029", "दी", "दातुम्"),
+            ("04.0032", "मी", "मेतुम्"),  # मीङ्
+        ):
+            with self.subTest(index=index):
+                state = DerivationState.from_forms(find_dhatus(index)[0])
+                prepared = derive(state)
+                self.assertEqual(
+                    render_varnas(prepared.state.visible_varnas()), root_form
+                )
+                result = derive(state, tumun_rules())
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                applied = [s.sutra for s in result.steps]
+                if index == "04.0032":
+                    self.assertNotIn("6.1.50", applied)
+                else:
+                    self.assertLess(applied.index("6.1.50"), applied.index("3.3.10"))
+
+    def test_minaadi_substitution_with_lyap_and_shit(self):
+        lyap = Pratyaya("ल्यप्", "7.1.37", vibhakti=False, taddhita=False, dhatoh=True)
+        for prefix, index, expected in (
+            ("प्र", "09.0004", "प्रमाय"),
+            ("नि", "05.0004", "निमाय"),
+            ("उप", "04.0029", "उपदाय"),
+        ):
+            with self.subTest(index=index):
+                state = DerivationState.from_forms(prefix, find_dhatus(index)[0])
+                result = derive(state.attach_pratyaya(state.groups[1], lyap))
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                self.assertIn("6.1.50", [s.sutra for s in result.steps])
+        state = DerivationState.from_forms(find_dhatus("09.0004")[0])
+        shna = Pratyaya("श्ना", "3.1.83", taddhita=False)
+        result = derive(state.attach_pratyaya(state.groups[0], shna))
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "मीना")
+        self.assertNotIn("6.1.50", [s.sutra for s in result.steps])
+
     def test_changes_taught_ech_after_marker_lopa(self):
         for index, expected in (
             ("01.1051", "ग्लातुम्"),

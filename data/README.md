@@ -20,6 +20,10 @@ The following user-confirmed corrections are applied to the snapshot:
 | 10.0397 | aupadeshik | रन्ह्      | रन्हँ     |
 | 10.0470 | dhatu      | कर्ण       | कर्ण्     |
 
+For 03.0021 कितँ ज्ञाने, the local snapshot uses सेट् and उदात्तोपदेशः,
+following the [accented Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_index_svara.pdf#page=11)
+and Vidyut's `kita~` reading. This gives केतितुम् in the तुमुन् audit.
+
 For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
 the user's explanation. This annotation is kept separately from the source
 snapshot; pronunciation-only sounds are not inferred from spelling.
