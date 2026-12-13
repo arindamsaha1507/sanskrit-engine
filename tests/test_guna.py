@@ -92,6 +92,24 @@ class GunaTest(TestCase):
         self.assertEqual(render_varnas(result.state.visible_varnas(root)), "चोर्")
         self.assertEqual(derive(result.state).steps, ())
 
+    def test_krit_upadha_becomes_ir_before_tripadi_lengthening(self) -> None:
+        root = find_dhatus("10.0155")[0]
+        initial = DerivationState.from_forms(root)
+        result = derive(initial, tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "कीर्तयितुम्")
+        ids = [step.sutra for step in result.steps]
+        self.assertLess(ids.index("7.1.101"), ids.index("8.2.78"))
+        (step,) = [step for step in result.steps if step.sutra == "7.1.101"]
+        base = next(
+            group for group in step.after.groups if group.dhatupatha_entry == root
+        )
+        nested = next(
+            group for group in step.after.groups if base.ref in group.components
+        )
+        self.assertEqual(render_varnas(step.after.visible_varnas(base)), "किर्त्")
+        self.assertEqual(render_varnas(step.after.visible_varnas(nested)), "किर्ति")
+
     def test_final_ik_guna_and_multi_sound_replacements(self) -> None:
         for base, expected in (
             ("नी", "ने"),

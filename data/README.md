@@ -18,7 +18,8 @@ The following user-confirmed corrections are applied to the snapshot:
 | 01.1048 | aupadeshik | षूर्क्ष्यँ | षूक्ष्यँ  |
 | 05.0038 | dhatu      | ऋक्ष्      | ऋक्षि     |
 | 10.0180 | dhatu      | गूद्       | गूर्द्    |
-| 10.0397 | aupadeshik | रन्ह्      | रन्हँ     |
+| 10.0397 | dhatu      | रंह्       | रङ्ग्     |
+| 10.0397 | aupadeshik | रन्ह्      | रङ्गँ     |
 | 10.0470 | dhatu      | कर्ण       | कर्ण्     |
 
 For 03.0021 कितँ ज्ञाने, the local snapshot uses सेट् and उदात्तोपदेशः,
@@ -45,6 +46,19 @@ so 7.2.10 does not block इट्. The अनुदात्त accent on ऋ i
 For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
 the user's explanation. This annotation is kept separately from the source
 snapshot; pronunciation-only sounds are not inferred from spelling.
+
+For **10.0368 षदँ पद्यर्थे**, the derivation starts with the required उपसर्ग
+**आङ्**, following the reading आङः षद पद्यर्थे. With णिच् the तुमुन् audit
+derives **आसादयितुम्**. The requirement is specific to this चुरादि entry.
+[Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupathaindex.pdf#page=5)
+
+For **10.0397 रङ्गँ गतौ**, the local snapshot follows the accented
+Dhātupāṭha and Vidyullekha. The earlier local reading **रन्हँ** was based on
+the Ashtadhyayi.com source spelling **रन्ह्**. The _Kṣīrataraṅgiṇī_ reads
+**रहि गतौ** in the corresponding position. With **रङ्गँ**, the तुमुन् audit
+derives **रङ्गयितुम्**. [Accented Dhātupāṭha](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_svara.html)
+· [Vidyullekha](https://ambuda-org.github.io/vidyullekha/?tab=dhatu&dhatu=10.0397)
+· [Kṣīrataraṅgiṇī, p. 324](https://jainqq.org/pagetext/Kshir_Tarangini/002433/381)
 
 ## Irregular dhātu citations
 

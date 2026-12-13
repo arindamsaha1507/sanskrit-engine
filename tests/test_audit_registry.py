@@ -87,12 +87,19 @@ class AuditRegistryTest(TestCase):
         self.assertLess(tumun.rules.index("7.2.35"), tumun.rules.index("7.3.84"))
         self.assertLess(tumun.rules.index("7.3.84"), tumun.rules.index("6.1.78"))
 
+    def test_ranga_gatau_follows_the_accented_dhatupatha(self) -> None:
+        entry = find_dhatus("10.0397")[0]
+        self.assertEqual(original_dhatu_reference(entry).aupadeshika, "रङ्गँ")
+        (row,) = run_audit("tumun", [entry]).rows
+        self.assertEqual((row.actual, row.status), ("रङ्गयितुम्", "Matching"))
+
     def test_required_upasargas_are_part_of_the_tumun_derivation(self) -> None:
         for index, prefix, form in (
             ("02.0012", "आङ्", "आशासितुम्"),
             ("02.0041", "अधि", "अध्येतुम्"),
             ("02.0042", "अधि", "अध्येतुम्"),
             ("02.0070", None, "शासितुम्"),
+            ("10.0368", "आङ्", "आसादयितुम्"),
         ):
             with self.subTest(index=index):
                 entry = find_dhatus(index)[0]
