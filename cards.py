@@ -21,10 +21,15 @@ GANA_NAMES = {
 
 TAG_STYLES = {
     "धातु": "root",
+    "मित्": "root",
+    "अभ्यास": "root",
+    "अभ्यस्त": "root",
     "प्रत्यय": "affix",
     "सनादि": "affix",
     "सार्वधातुक": "affix",
     "आर्धधातुक": "affix",
+    "ङिद्वत्": "affix",
+    "कुटादिवत्": "affix",
     "विभक्ति": "affix",
     "तद्धित": "affix",
     "कृत्": "affix",
@@ -69,6 +74,7 @@ def state_cards(
     """Render top-level elements; marker subgroups stay inside their bearer card."""
     varnas = {varna.ref: varna for varna in state.varnas}
     visible = {varna.ref for varna in state.visible_varnas()}
+    abhyasas = {fact.bearer for fact in state.designations if fact.name == "अभ्यास"}
     # Source elements are independent cards. Strictly contained auxiliary groups
     # (e.g. डु marked as इत्) annotate their parent rather than duplicating it.
     top_groups = [
@@ -78,6 +84,7 @@ def state_cards(
         or group.pratyaya is not None
         or group.pratipadika is not None
         or bool(group.components)
+        or group.ref in abhyasas
         or not any(
             group.ref != parent.ref
             and set(group.members) <= set(parent.members)
@@ -140,7 +147,11 @@ def state_cards(
             entry = group.dhatupatha_entry
             gana = GANA_NAMES.get(entry.gana)
             gana_label = f"{gana} गण ({entry.gana})" if gana else f"Gaṇa {entry.gana}"
-            context = f"Dhātupāṭha {entry.base_index} · {gana_label} · {entry.artha}"
+            context_parts = [f"Dhātupāṭha {entry.base_index}", gana_label]
+            if entry.antarganas:
+                context_parts.append("अन्तर्गण " + ", ".join(entry.antarganas))
+            context_parts.append(entry.artha)
+            context = " · ".join(context_parts)
         elif group.pratyaya is not None:
             context = f"Introduced by {group.pratyaya.introduced_by}"
         elif group.pratipadika is not None:
@@ -151,6 +162,8 @@ def state_cards(
             )
         elif group.components:
             context = "Derived dhātu · base + सनादि"
+        elif group.ref in abhyasas:
+            context = "Reduplicated portion"
         else:
             context = "Element"
         state_label = '<span class="sv-target">Rule target</span>' if affected else ""

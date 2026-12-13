@@ -1,0 +1,32 @@
+{
+  "01.0114": {
+    "upstream_forms": ["स्वक्कितुम्"],
+    "forms": ["ष्वक्कितुम्"],
+    "note": "Local correction: retain initial ष् in ष्वक्क् under the सत्व-प्रतिषेध vārttika on 6.1.64. Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते. The Vidyut source lists स्वक्कितुम्; this audit instead expects ष्वक्कितुम्.",
+    "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+  },
+  "01.0922": {
+    "upstream_forms": ["श्रितुम्"],
+    "forms": [],
+    "note": "Ashtadhyayi.com lists 01.0922 श्रा पाके as a घटादि cross-reference to 01.1067 श्रै and 02.0048 श्रा in the sense पाके. The site displays no independent कृदन्त forms for this entry.",
+    "source_url": "https://ashtadhyayi.com/dhatu/01.0922?tab=krut"
+  },
+  "01.0923": {
+    "upstream_forms": ["ज्ञितुम्"],
+    "forms": [],
+    "note": "Ashtadhyayi.com lists 01.0923 ज्ञा मारणतोषणनिशामनेषु as a घटादि cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् in the specified senses. The site displays no independent कृदन्त forms for this entry.",
+    "source_url": "https://ashtadhyayi.com/dhatu/01.0923?tab=krut"
+  },
+  "02.0007": {
+    "upstream_forms": ["चष्टुम्"],
+    "forms": ["ख्यातुम्", "क्शातुम्"],
+    "note": "Local correction: slide 14 of Neelesh Bodas’s Kṛdanta Prakaraṇam gives ख्या and क्शा as the आर्धधातुक substitutes for चक्षिङ् under 2.4.54 चक्षिङः ख्याञ्. With तुमुन् the corresponding forms are ख्यातुम् and क्शातुम्.",
+    "source_url": "https://drive.google.com/file/d/11lcR4kyT0vXxCmQKkaGZrSz8PY0McagK/view?usp=sharing"
+  },
+  "06.0174": {
+    "upstream_forms": ["फोलितुम्"],
+    "forms": ["फुलितुम्"],
+    "note": "Local correction: the Kṛdantarūpamālā (entry 1091) treats फुल् as a कुटादि variant of स्फुल् and directs that its derivatives follow कुट्. With इट् present, 1.2.1 makes तुमुन् ङिद्वत् and 1.1.5 blocks guṇa. Vidyut assigns कुटादि by index range, which excludes 06.0174 and gives फोलितुम्.",
+    "source_url": "https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2"
+  }
+}

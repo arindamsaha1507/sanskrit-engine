@@ -21,7 +21,12 @@ class AtaUpadhayah(AchoNniti):
 
     def candidates(self, state: DerivationState, base: VarnaGroup) -> tuple[Varna, ...]:
         visible = state.visible_varnas(base)
-        return (visible[-2],) if len(visible) >= 2 and visible[-2].sound == "अ" else ()
+        if len(visible) >= 2 and visible[-2].sound == "अ":
+            if not any(
+                f.sutra == "6.4.92" for f in state.designations_for(visible[-2].ref)
+            ):
+                return (visible[-2],)
+        return ()
 
     def explain(
         self,

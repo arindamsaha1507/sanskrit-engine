@@ -5,6 +5,7 @@ from typing import ClassVar
 
 from step import BlockedApplication, DerivationState, ElementRef, Step, Varna
 from sutra import Sutra
+from sutras.adhyaya_08.pada_02._consonants import visible_for
 
 
 class AssimilationSutra(Sutra):
@@ -12,9 +13,10 @@ class AssimilationSutra(Sutra):
 
     triggers: ClassVar[frozenset[str]]
     counterparts: ClassVar[dict[str, str]]
+    operation: ClassVar[str]
 
     def _matches(self, state: DerivationState) -> dict[ElementRef, tuple[Varna, Varna]]:
-        visible = state.visible_varnas()
+        visible = visible_for(state, self.sutra_id)
         matches: dict[ElementRef, tuple[Varna, Varna]] = {}
         for index, varna in enumerate(visible):
             if varna.sound not in self.counterparts:
@@ -69,6 +71,6 @@ class AssimilationSutra(Sutra):
     ) -> str:
         target, trigger = self._matches(before)[targets[0]]
         return (
-            f"{target.sound} touches {trigger.sound}, so it becomes "
-            f"{self.counterparts[target.sound]}."
+            f"{target.sound} touches {trigger.sound} in संहिता. "
+            f"{self.operation} changes {target.sound} to {self.counterparts[target.sound]}."
         )

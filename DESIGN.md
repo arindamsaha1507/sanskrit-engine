@@ -163,13 +163,18 @@ and unresolved decisions remain visible in the derivation workflow.
 ### Native controls
 
 The Streamlit theme supplies the warm background, secondary surface, ink,
-and green primary colour. Forms use a paper surface and fine border. Tab
-navigation continues to expose Derive, Audit, and Sutras.
+and green primary colour. Forms use a paper surface and fine border. Sidebar
+navigation separates the Derive & Sutras workspace from the Audit
+page. The workspace retains Derive and Sutras tabs. Audit uses a registry-backed
+selector, an explicit Run audit button, summary counts, Status/Gaṇa filters,
+and CSV export. Audits run independently and preserve their own results.
 
 ## Do's and Don'ts
 
 - Do render assigned saṃjñās from the derivation state.
 - Do retain hidden sounds as explanatory evidence.
 - Do preserve readable Sanskrit when system fonts are unavailable.
-- Don't imply affix selection is available: the current input is a dhātu.
+- Present dropdowns in the order धातु → अर्थ → प्रत्यय. Currently अर्थ
+  offers भविष्यति and प्रत्यय offers तुमुन् for the purpose-infinitive context
+  under 3.3.10. An empty प्रत्यय selection keeps dhātu-only preparation.
 - Don't infer new grammatical designations from an element's appearance.

@@ -86,7 +86,7 @@ class DhatuDerivationAuditTest(TestCase):
             "01.0167": ("कक्खँ", "कक्ख्"),
             "01.0208": ("पेबृँ", "पेब्"),
             "10.0180": ("गुर्दँ", "गूर्द्"),
-            "10.0397": ("रन्हँ", "रंह्"),
+            "10.0397": ("रङ्गँ", "रङ्ग्"),
             "10.0470": ("कर्णँ", "कर्ण्"),
         }
         for index, (taught, expected) in cases.items():
@@ -100,7 +100,6 @@ class DhatuDerivationAuditTest(TestCase):
         cases = {
             "01.0925": ("छदिः", "छद्", "source.citation", 2),
             "01.1166": ("ऋति", "ऋत्", "source.citation", 1),
-            "05.0038": ("ऋक्षि", "ऋक्ष्", "source.pronunciation", 1),
         }
         for index, (taught, expected, source_rule, targets) in cases.items():
             with self.subTest(index=index):

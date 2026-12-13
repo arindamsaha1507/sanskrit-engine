@@ -4,7 +4,7 @@ from dataclasses import replace
 from unittest import TestCase
 
 from cards import state_cards
-from dhatupatha import load_dhatupatha
+from dhatupatha import find_dhatus, load_dhatupatha
 from pratyaya import Pratyaya
 from resolver import derive
 from step import DerivationState, Designation, LopaKind
@@ -12,6 +12,38 @@ from sutras.adhyaya_01.pada_03._it import mark_it_group
 
 
 class CardsTestCase(TestCase):
+    def test_jnapadi_mit_tags_the_root_and_nijanta(self) -> None:
+        for index, eligible in (
+            ("10.0117", False),
+            ("10.0118", True),
+            ("10.0121", True),
+            ("10.0124", True),
+            ("10.0125", False),
+            ("10.0325", False),
+        ):
+            with self.subTest(index=index):
+                root = find_dhatus(index)[0]
+                result = derive(DerivationState.from_forms(root))
+                steps = [s for s in result.steps if s.sutra == "ganasutra.10.0493"]
+                self.assertEqual(len(steps), 2 if eligible else 0)
+                html = state_cards(result.state)
+                self.assertEqual(html.count(">मित्<"), 2 if eligible else 0)
+                if eligible:
+                    lexical, suffix, derived = result.state.groups
+                    self.assertEqual(
+                        [s.targets for s in steps], [(lexical.ref,), (derived.ref,)]
+                    )
+                    self.assertIn("णिजन्त", steps[1].reason)
+                    self.assertFalse(
+                        any(
+                            f.name == "मित्"
+                            for f in result.state.designations_for(suffix.ref)
+                        )
+                    )
+                    self.assertTrue(
+                        all(s.before.varnas == s.after.varnas for s in steps)
+                    )
+
     def test_root_and_affix_keep_separate_designations(self) -> None:
         state = DerivationState.from_forms(
             load_dhatupatha()[1], Pratyaya("तिप्", "3.4.78", vibhakti=True)

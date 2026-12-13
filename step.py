@@ -36,6 +36,8 @@ class Varna:
     svara: str | None = None
     nasalized: bool = False
     lupta: bool = False
+    # (rule, previous sound) for tripādī substitutions, in application order.
+    sound_history: tuple[tuple[str, str], ...] = ()
 
 
 def _parse_varnas(form: str, first_id: int) -> tuple[Varna, ...]:
@@ -81,6 +83,7 @@ class VarnaGroup:
     pratyaya: Pratyaya | None = None
     pratipadika: Pratipadika | None = None
     components: tuple[ElementRef, ...] = ()
+    dhatu_adesha: Dhatu | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +112,8 @@ def _source_designations(group: VarnaGroup) -> tuple[Designation, ...]:
 class Attachment:
     base: ElementRef
     affix: ElementRef
+    # Preserve the base ending at affix introduction for उपदेश-time conditions.
+    base_final: Varna | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -220,7 +225,16 @@ class DerivationState:
                 for fact in _source_designations(group)
                 if fact.name != "प्रत्यय"
             ),
-            attachments=(*self.attachments, Attachment(base.ref, group.ref)),
+            attachments=(
+                *self.attachments,
+                Attachment(
+                    base.ref,
+                    group.ref,
+                    self.visible_varnas(base)[-1]
+                    if self.visible_varnas(base)
+                    else None,
+                ),
+            ),
         )
 
 

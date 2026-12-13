@@ -15,9 +15,9 @@ uv run streamlit run app.py
 Search the dhātu list by its displayed index, form, or meaning, select an entry,
 and choose **Run derivation**. The result shows the combined visible form, the
 uncollapsed prakriyā with rule text, explanations, successive states, and
-any recorded blocks or unresolved conflicts. The **Audit** tab runs every
-dhātu through the installed rules and lists the entries whose derived form
-differs from the listed dhātu.
+any recorded blocks or unresolved conflicts. The **Audit** page in the sidebar
+offers dhātu-preparation and तुमुन्
+comparisons against reference forms. Select an audit and choose **Run audit**.
 
 Derivation elements appear as cards with coloured saṃjñā tags. Whole-element
 designations stay on the card; sound-specific designations appear beside the
@@ -36,9 +36,10 @@ and an इर्-इत् vārttika.
 not mean a complete word has been derived. The separate worked अन्वय example
 is not run by this app.
 
-For 6.1.64, the engine infers and reverses initial-ष्-conditioned णत्व in a
-root's taught spelling when permitted intervening sounds are present. This
-does not model 8.4.2 as a general forward rule.
+6.1.64 reverses initial-ष्-conditioned णत्व in the taught root. Forward
+णत्व under 8.4.1–2 applies within an explicitly marked पद or within a
+form built with तुमुन्. For example, रिविँ (01.0679) gains नुम् to give
+रिन्व्, and 8.4.2 lets र् trigger णत्व across इ in रिण्वितुम्.
 
 See [data/README.md](data/README.md) for the Dhātupāṭha source and svara
 comparison.
@@ -94,7 +95,8 @@ specified by the Kāśikā. The app's selector still accepts Dhātupāṭha entr
 
 Affix introduction follows the existing pre-tripādī root-preparation phase.
 This is an engine scheduling boundary, not a general grammatical precedence
-rule. The Audit tab continues to compare the prepared root with the catalogue,
+rule. The dhātu-preparation audit continues to compare the prepared root
+with the catalogue,
 without adding pratyayas.
 
 Source: [Kāśikā and Nyāsa on 3.1.25](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.25.htm).
@@ -175,3 +177,113 @@ vowel classes: अत् excludes आ and pluta अ; the following ऐच्/ए
 in the Sutras page and the गुण/वृद्धि rule details. This interprets technical
 तपर notation; it neither changes vowel duration nor treats ordinary त्
 occurrences as markers.
+
+### तुमुन् purpose infinitive (3.3.10)
+
+Choose **धातु → अर्थ (भविष्यति) → प्रत्यय (तुमुन्)** before running a
+derivation. Leave प्रत्यय empty for dhātu preparation only. Selecting तुमुन्
+chooses the तुमुन् branch of 3.3.10 तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्:
+another action is undertaken for the future action expressed by the root.
+The default derivation remains unchanged. The engine API enables the rule
+with `TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True)` in its rule set.
+
+तुमुन् attaches to the prepared धातु; for चुरादि roots it follows the
+whole णिच्-ending community after its existing preparation steps. It receives
+प्रत्यय and आर्धधातुक, retains its own card, and undergoes final न् इत्-lopa.
+The second उ is separately omitted as उच्चारणार्थ, following Nyāsa, leaving
+तुम्. कृ produces कर्तुम् with the currently installed rules.
+
+7.2.35 आर्धधातुकस्येड् वलादेः adds इट् to a वल्-initial आर्धधातुक
+affix after its इत्-lopa. The visible इ belongs to the affix, placed at its
+beginning by 1.1.46. 7.2.10 एकाच उपदेशेऽनुदात्तात् blocks that insertion
+after an originally एकाच्, अनुदात्त root. The check excludes इत् vowels and
+uses the original accented reference or the source's explicit
+अनुदात्तोपदेशः annotation; it does not infer the prohibition from later
+गुण or pass it from a component root to its सनाद्यन्त community.
+
+6.1.78 एचोऽयवायावः replaces ए, ओ, ऐ, औ with अय्, अव्, आय्, आव्
+respectively before a visible vowel in संहिता. It follows गुण/वृद्धि;
+the following vowel and the membership of nested धातु cards are preserved.
+भू now reaches भवितुम् (भो + इतुम् → भवितुम्), and चुर् reaches
+चोरयितुम् (चोरे + इतुम् → चोरयितुम्). पठितुम्, लेखितुम् and कर्तुम्
+remain unchanged. Other roots still stop at intermediate forms: additional
+इट् exceptions, optionality and later operations remain unimplemented.
+Separate पदान्त and प्रगृह्य exceptions to 6.1.78 are not yet implemented.
+
+6.4.48 अतो लोपः removes final short अ before an आर्धधातुक affix when
+that अ was already final at affix introduction. Attachments retain that
+earlier ending, so an अ exposed or created later does not qualify. The deleted
+occurrence remains in the trace with a लोप tag. Its स्थानिवद्भाव for preceding
+गुण/वृद्धि conditions prevents a newly exposed उपधा from being strengthened:
+कथ + णिच् → कथि, then कथयितुम् with तुमुन्; likewise गणयितुम्.
+This implements the relevant 1.1.57 constraint for these vowel rules, not a
+general framework for every स्थानिवत् or असिद्धवत् interaction.
+The ण्वुल् alternative and other contexts licensing तुमुन् remain separate.
+
+Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
+[7.2.10](https://ashtadhyayi-lite.github.io/sutra/7.2.10.html),
+[6.1.78](https://ashtadhyayi-lite.github.io/sutra/6.1.78.html),
+[6.4.48](https://ashtadhyayi-lite.github.io/sutra/6.4.48.html).
+
+Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
+
+## Audit workspace
+
+Open **Audit** from the sidebar (direct URL: `/audit`). Each audit runs only
+when requested, and its results remain available while switching between audits.
+Use Status and Gaṇa filters to inspect differences, matches, unresolved cases,
+missing references or errors. Download all results as CSV, including the rules
+applied to each form. “Matching” requires both a settled derivation and an
+accepted reference form; “settled” alone is not a correctness check.
+
+The तुमुन् audit uses 2,229 reference entries from the Vidyut-generated dataset
+displayed in [Ashtadhyayi.com's कृदन्त tab](https://ashtadhyayi.com/dhatu/01.0023?tab=krut).
+These are independent of our engine. It accepts every listed alternative and
+reports roots without a reference separately. The source is bundled locally;
+running the audit does not require network access. Further इट् exceptions
+and later operations currently account for many mismatches.
+
+To add an audit, register an `AuditDefinition` in `audit_registry.AUDITS` with
+its title, explanation, source URL, reference loader, and derivation function.
+The page, filters and export automatically use that registration. Shared तुमुन्
+rule selection lives in `derivation_options.py`, so the app and audit use the
+same derivation pipeline. The existing `python -m audit` dhātu snapshot command
+remains available.
+
+### त्रिपादी consonant changes (8.2.30–31, 8.2.39–40, 8.4.55)
+
+- **8.2.30 चोः कुः** changes च-वर्ग to क-वर्ग at a term boundary before
+  झल्, or at an explicitly designated पदान्त: पच् + तुम् → पक्तुम्.
+- **8.2.31 हो ढः** changes ह् to ढ् in those environments.
+- **8.2.39 झलां जशोऽन्ते** applies जश्त्व at an explicit पद boundary,
+  independently of the following sound: वाच् → वाक् → वाग्.
+- **8.2.40 झषस्तथोर्धोऽधः** changes त्/थ् to ध् after झष्, excluding
+  the lexical धा root. With 8.4.53, लभ् + तुम् → लभ्धुम् → लब्धुम्;
+  बुध् likewise reaches बोद्धुम् after गुण.
+- **8.4.55 खरि च** replaces झल् with the nearest चर् before खर्:
+  भिद् → भेद् + तुम् → भेत्तुम्, and भज् → भग् + तुम् → भक्तुम्.
+  श्/ष्/स् and already unaspirated voiceless stops remain unchanged.
+  A following खर् is required; optional चर्त्व at a pause (8.4.56) is separate.
+
+A bare root's final sound is not automatically पदान्त. The engine currently
+requires a group-level पद designation for that branch; automatic पद-संज्ञा
+rules remain separate work. Internal taught clusters such as उज्झ् and पिच्च्
+are preserved. Under 8.2.1, blocked earlier proposals do not delay त्रिपादी;
+active त्रिपादी rules run in order. Sound-substitution history lets these
+8.2 rules read the forms before later changes, so a palatal created by 8.4.40
+cannot feed 8.2.30.
+
+**8.2.36** substitutes ष् for the final sound of the named roots and
+for छ्/श् endings before झल् or at पदान्त. It takes precedence over 8.2.30
+where both apply and supplies the ष् for ष्टुत्व in forms such as यष्टुम्.
+
+These rules do not include the ह् exceptions of 8.2.32–35,
+8.2.66, or the later ढ्-lopa and lengthening rules. Their intermediate
+outputs should not be read as complete forms in those contexts. For example,
+वह् currently reaches वड्ढुम्, pending the remaining operations for वोढुम्.
+
+Sources: [8.2.30](https://ashtadhyayi-lite.github.io/sutra/8.2.30.html),
+[8.2.31](https://ashtadhyayi-lite.github.io/sutra/8.2.31.html),
+[8.2.39](https://ashtadhyayi-lite.github.io/sutra/8.2.39.html),
+[8.2.40](https://ashtadhyayi-lite.github.io/sutra/8.2.40.html),
+[8.4.55](https://ashtadhyayi-lite.github.io/sutra/8.4.55.html).

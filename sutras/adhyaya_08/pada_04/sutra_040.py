@@ -11,6 +11,8 @@ class StohShchunaShchuh(AssimilationSutra):
 
     chapter, quarter, number = 8, 4, 40
     text = "स्तोः श्चुना श्चुः"
+    source_url = "https://ashtadhyayi-lite.github.io/sutra/8.4.40.html"
+    operation = "श्चुत्व"
     triggers = frozenset(("श्", "च्", "छ्", "ज्", "झ्", "ञ्"))
     counterparts = {
         "स्": "श्",

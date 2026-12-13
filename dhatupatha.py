@@ -38,11 +38,21 @@ SVARA_REFERENCES = {
 # Explicitly identified non-root varṇas, indexed in the source spelling.
 PRONUNCIATION_ONLY = {
     "02.0007": ("चक्षिङ्", ((4, "इ"),)),
-    "05.0038": ("ऋक्षि", ((3, "इ"),)),
 }
 CITATION_ONLY = {
     "01.0925": ("छदिः", ((3, "इ"), (4, "ः"))),
     "01.1166": ("ऋति", ((2, "इ"),)),
+}
+
+# The Dhātupāṭha specifies these prefixes for these particular senses.
+REQUIRED_UPASARGA_SOURCE = (
+    "https://sanskritdocuments.org/doc_z_misc_major_works/dhatupathaindex.pdf#page=5"
+)
+REQUIRED_UPASARGAS = {
+    "02.0012": "आङ्",  # आङः शासुँ इच्छायाम्
+    "02.0041": "अधि",  # इङ् अध्ययने, नित्यमधिपूर्वः
+    "02.0042": "अधि",  # इक् स्मरणे, अयमप्यधिपूर्वः
+    "10.0368": "आङ्",  # आङः षदँ पद्यर्थे
 }
 
 
@@ -64,6 +74,11 @@ class Dhatu:
     svara_reference: SvaraReference | None = None
     pronunciation_only: tuple[tuple[int, str], ...] = ()
     citation_only: tuple[tuple[int, str], ...] = ()
+    antarganas: tuple[str, ...] = ()
+
+    @property
+    def required_upasarga(self) -> str | None:
+        return REQUIRED_UPASARGAS.get(self.base_index)
 
 
 @cache
@@ -73,7 +88,11 @@ def _svara_comparison() -> dict:
 
 
 def original_dhatu_reference(entry: Dhatu) -> SvaraReference:
-    """Choose a display reference without changing the engine's input spelling."""
+    """Choose the original accent reference without changing the input spelling.
+
+    Cards display it, and original-upadeśa conditions such as 7.2.10 consult it.
+    The automatic fallback requires an exact match apart from accent marks.
+    """
     if entry.svara_reference is not None:
         return entry.svara_reference
     marks = "॒॑᳚᳛"
@@ -96,7 +115,6 @@ def original_dhatu_reference(entry: Dhatu) -> SvaraReference:
     )
 
 
-@cache
 def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
     """Load the entries in source order, preserving their lexical identities."""
     with path.open(encoding="utf-8") as source:
@@ -116,6 +134,11 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
             dhatu=row["dhatu"],
             aupadeshika=row["aupadeshik"],
             gana=int(row["gana"]),
+            antarganas=tuple(
+                name.strip()
+                for name in row.get("antarganas", "").split(",")
+                if name.strip()
+            ),
             pada=row["pada"],
             settva=row["settva"],
             karma=row["karma"],

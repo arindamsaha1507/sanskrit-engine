@@ -8,17 +8,57 @@ The project hooks normalize its JSON formatting and line endings.
 
 The following user-confirmed corrections are applied to the snapshot:
 
-| Index   | Field      | Source | Corrected |
-| ------- | ---------- | ------ | --------- |
-| 01.0167 | aupadeshik | कक्ख   | कक्खँ     |
-| 01.0208 | aupadeshik | पेबृ   | पेबृँ     |
-| 10.0180 | dhatu      | गूद्   | गूर्द्    |
-| 10.0397 | aupadeshik | रन्ह्  | रन्हँ     |
-| 10.0470 | dhatu      | कर्ण   | कर्ण्     |
+| Index   | Field      | Source     | Corrected |
+| ------- | ---------- | ---------- | --------- |
+| 01.0167 | aupadeshik | कक्ख       | कक्खँ     |
+| 01.0208 | aupadeshik | पेबृ       | पेबृँ     |
+| 01.0648 | dhatu      | क्षीव्     | क्षिव्    |
+| 01.0648 | aupadeshik | क्षीवुँ    | क्षिवुँ   |
+| 01.1048 | dhatu      | सूर्क्ष्य् | सूक्ष्य्  |
+| 01.1048 | aupadeshik | षूर्क्ष्यँ | षूक्ष्यँ  |
+| 05.0038 | dhatu      | ऋक्ष्      | ऋक्षि     |
+| 10.0180 | dhatu      | गूद्       | गूर्द्    |
+| 10.0397 | dhatu      | रंह्       | रङ्ग्     |
+| 10.0397 | aupadeshik | रन्ह्      | रङ्गँ     |
+| 10.0470 | dhatu      | कर्ण       | कर्ण्     |
+
+For 03.0021 कितँ ज्ञाने, the local snapshot uses सेट् and उदात्तोपदेशः,
+following the [accented Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_index_svara.pdf#page=11)
+and Vidyut's `kita~` reading. This gives केतितुम् in the तुमुन् audit.
+
+For 04.0121 पुषँ विभागे, the local snapshot uses सेट् and उदात्तोपदेशः.
+The [Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/Dhatupatha-dhatu-Index-CorrAug14.pdf#page=46)
+lists this entry as सेट्, and Vidyut reads `puza~`. This agrees with
+पोषितुम् in the [published कृदन्त tab](https://ashtadhyayi.com/dhatu/04.0121?tab=krut).
+
+For 04.0127 ञिष्विदाँ गात्रप्रक्षरणे, the local snapshot uses सेट् and
+उदात्तोपदेशः, following Vidyut's `YizvidA~` and स्वेदितुम् in the
+[published कृदन्त tab](https://ashtadhyayi.com/dhatu/04.0127?tab=krut).
+The [Kāśikā on 7.2.10](https://avg-sanskrit.org/sutras/7-2-10.html) also
+distinguishes उदात्त ञिष्विदा from the अनिट् reading that yields स्वेत्ता.
+
+For 05.0038 ऋक्षि हिंसायाम्, the local snapshot retains final इ and lists the
+root as सेट्, following the [published कृदन्त forms](https://ashtadhyayi.com/dhatu/05.0038?tab=krut),
+including ऋक्षियित and ऋक्षयितुम्. The upstream catalogue marks it अनिट्
+and describes इ as उच्चारणार्थ. With इ retained, the root has two vowels,
+so 7.2.10 does not block इट्. The अनुदात्त accent on ऋ is retained.
 
 For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
 the user's explanation. This annotation is kept separately from the source
 snapshot; pronunciation-only sounds are not inferred from spelling.
+
+For **10.0368 षदँ पद्यर्थे**, the derivation starts with the required उपसर्ग
+**आङ्**, following the reading आङः षद पद्यर्थे. With णिच् the तुमुन् audit
+derives **आसादयितुम्**. The requirement is specific to this चुरादि entry.
+[Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupathaindex.pdf#page=5)
+
+For **10.0397 रङ्गँ गतौ**, the local snapshot follows the accented
+Dhātupāṭha and Vidyullekha. The earlier local reading **रन्हँ** was based on
+the Ashtadhyayi.com source spelling **रन्ह्**. The _Kṣīrataraṅgiṇī_ reads
+**रहि गतौ** in the corresponding position. With **रङ्गँ**, the तुमुन् audit
+derives **रङ्गयितुम्**. [Accented Dhātupāṭha](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_svara.html)
+· [Vidyullekha](https://ambuda-org.github.io/vidyullekha/?tab=dhatu&dhatu=10.0397)
+· [Kṣīrataraṅgiṇī, p. 324](https://jainqq.org/pagetext/Kshir_Tarangini/002433/381)
 
 ## Irregular dhātu citations
 
@@ -27,7 +67,6 @@ These source forms are retained; their underlying aupadeśika forms are unclear:
 - 01.0925 छदिः: the source describes इः as a धातु-निर्देश involving इक्,
   with इ indicating मित्त्व.
 - 01.1166 ऋति: a सौत्र धातु, described as त्-final but cited with इ.
-- 05.0038 ऋक्षि: the source explicitly describes इ as उच्चारणार्थ.
 
 The audit excludes the explicitly identified citation or pronunciation
 material when deriving the root. This is not a general implementation of इक्,
@@ -52,12 +91,19 @@ nasalization, vowel length, and consonants. There are 1,480 exact matches,
 was consulted by hand for selected entries:
 
 - 01.0268 and 01.1165 have a third prefix spelling, ट्वोँ.
-- 01.0648 lists both क्षिवुँ and क्षीवुँ.
+- For 01.0648, the app follows the short-इ reading क्षिवुँ in the
+  [accented Dhātupāṭha](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_svara.html)
+  and Vidyut. The Sanskrit Documents index also records the variant क्षीवुँ,
+  which is the reading in the Ashtadhyayi.com snapshot.
 - 02.0007 and 10.0397 support the Vidyut form.
 - 07.0011 retains ञिऽइन्धीँ with its own accent placement.
 - 10.0037 supports अट्टँ, with an avagraha in the index.
-- 01.0208 and 01.1048 point to different headwords at those numbers in
-  Sanskrit Documents. Their cross-edition alignment needs review.
+- 01.0208 points to a different headword at that number in Sanskrit Documents.
+  Its cross-edition alignment needs review.
+- For 01.1048, the app follows Vidyut's षूक्ष्यँ, as used in the
+  [published कृदन्त forms](https://ashtadhyayi.com/dhatu/01.1048?tab=krut).
+  The Ashtadhyayi.com headword षूर्क्ष्यँ is preserved in the source
+  comparison. The accented Dhātupāṭha lists the रेफ reading under 1.586.
 
 ## Aṣṭādhyāyī catalogue
 
@@ -77,3 +123,56 @@ only when removing its svara marks yields the same spelling as the current
 input (including nasalization). Otherwise the input form is retained. Each
 reference names and links its source. These are display references only;
 they do not change the derivation input, and missing svaras are not invented.
+
+## तुमुन् audit reference
+
+`tumun-reference.json` contains the तुमुन् forms displayed in
+[Ashtadhyayi.com's कृदन्त tab](https://ashtadhyayi.com/dhatu/01.0023?tab=krut).
+The page loads Vidyut-generated forms from
+[`dhatuforms_vidyut_shuddha_krut.txt`](https://github.com/ashtadhyayi-com/data/blob/1ad4bfdf66bf73763e4be689d37382e46288bfe4/dhatu/dhatuforms_vidyut_shuddha_krut.txt),
+at the same pinned commit as the Dhātupāṭha input. The upstream export has
+2,229 Dhātupāṭha base indices with तुमुन् forms. Semicolons separate upstream
+alternatives. Each alternative's first comma-delimited field gives its तुमुन् form.
+The remaining fields hold gendered forms and are unused for this अव्यय.
+The importer retains all alternatives, including slash-separated variants,
+and removes duplicates. For example, 01.0023 supplies गूर्दितुम्.
+This replaces the older `dhatuforms_krut.txt` baseline to match the website.
+Missing entries remain missing and are never generated by our engine.
+The JSON records the source URL, commit, page and generation provenance.
+Reproduce the extraction with
+`python scripts/import_tumun_reference.py` (network required only to import).
+The reference is a comparison baseline, not a claim that every listed form or
+sense is beyond review.
+
+### Documented local corrections
+
+`tumun-reference-overrides.json` records reviewed corrections separately from
+upstream data. The importer checks the original forms before applying each
+correction and embeds the notes in `tumun-reference.json`; re-importing therefore
+preserves them. A changed upstream value requires review rather than a silent
+replacement. Audit results and CSV exports include a Reference note column.
+An empty list of replacement forms removes a reference that the site suppresses.
+
+For **01.0114 ष्वक्कँ**, the local reference is **ष्वक्कितुम्**, replacing
+Vidyut's **स्वक्कितुम्**. The सत्व-प्रतिषेध vārttika associated with 6.1.64
+retains initial ष्; the Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते.
+See [the commentary on 6.1.64](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm).
+The derivation trace exposes this prohibition as `varttika.satva-pratishedha`
+blocking 6.1.64 rather than silently filtering out the root.
+
+For **01.0922 श्रा पाके**, the website shows a घटादि cross-reference to
+01.1067 श्रै and 02.0048 श्रा and suppresses the independent forms. The audit
+therefore omits the raw export's **श्रितुम्** for 01.0922 and displays the
+source note. [Ashtadhyayi.com entry](https://ashtadhyayi.com/dhatu/01.0922?tab=krut)
+
+For **01.0923 ज्ञा मारणतोषणनिशामनेषु**, the website shows a घटादि
+cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् for the specified senses.
+The audit omits the raw export's **ज्ञितुम्** for 01.0923 and displays the
+source note. [Ashtadhyayi.com entry](https://ashtadhyayi.com/dhatu/01.0923)
+
+For **06.0174 फुलँ सञ्चलने**, the audit expects **फुलितुम्**. The
+_Kṛdantarūpamālā_ treats फुल् as a कुटादि variant of स्फुल् and follows
+the forms of कुट्. 1.2.1 makes तुमुन् ङिद्वत् and 1.1.5 blocks guṇa.
+Vidyut's numeric कुटादि range excludes 06.0174, giving the upstream
+**फोलितुम्**. [Kṛdantarūpamālā entry](https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2)
+· [Vidyut's कुटादि lookup](https://github.com/ambuda-org/vidyut/blob/main/vidyut-prakriya/src/dhatupatha.rs#L237-L247)

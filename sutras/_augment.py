@@ -11,8 +11,10 @@ def insert_after(
     sound: str,
     designation: str,
     sutra_id: str,
+    *,
+    before: bool = False,
 ) -> DerivationState:
-    """Insert an आगम varṇa after `anchor`, within the anchor's group if it has one."""
+    """Insert an आगम after (or before) its anchor, inside all containing groups."""
     new_ref = ElementRef(
         max([g.ref.id for g in state.groups] + [v.ref.id for v in state.varnas]) + 1
     )
@@ -22,17 +24,18 @@ def insert_after(
     groups = []
     for group in state.groups:
         if anchor.ref in group.members:
-            at = group.members.index(anchor.ref) + 1
+            at = group.members.index(anchor.ref) + (0 if before else 1)
             group = replace(
                 group, members=(*group.members[:at], new_ref, *group.members[at:])
             )
         groups.append(group)
+    at = position + (0 if before else 1)
     return replace(
         state,
         varnas=(
-            *state.varnas[: position + 1],
+            *state.varnas[:at],
             Varna(new_ref, sound),
-            *state.varnas[position + 1 :],
+            *state.varnas[at:],
         ),
         groups=tuple(groups),
         designations=(*state.designations, Designation(new_ref, designation, sutra_id)),

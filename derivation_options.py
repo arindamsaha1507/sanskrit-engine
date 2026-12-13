@@ -1,0 +1,51 @@
+"""Shared inputs and rule selection for interactive derivations and audits."""
+
+from dataclasses import replace
+
+from dhatupatha import Dhatu
+from step import DerivationState, Designation
+from sutra import Sutra
+from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
+from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
+from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
+from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
+from sutras.adhyaya_06.pada_01.sutra_050 import MinatiminotidingamLyapiCha
+from sutras.adhyaya_06.pada_04.sutra_112 import DaridraArdhadhatukaLopa
+
+
+def verbal_derivation_state(entry: Dhatu) -> DerivationState:
+    prefix = entry.required_upasarga
+    if prefix is None:
+        return DerivationState.from_forms(entry)
+
+    # The lexical prefix is in क्रियायोग with the root (1.4.59), and 1.4.80
+    # places it before the root. Keep it as its own element throughout sandhi.
+    state = DerivationState.from_forms(prefix, entry)
+    bearer = state.groups[0].ref
+    designations = [Designation(bearer, "उपसर्ग", "1.4.59")]
+    if prefix == "आङ्":
+        designations.append(Designation(bearer, "उपदेश", "0.0.0"))
+    return replace(state, designations=(*state.designations, *designations))
+
+
+def tumun_rules() -> tuple[Sutra, ...]:
+    return (
+        *(
+            rule
+            for key, rule in SUTRAS.items()
+            if key not in {"2.4.52", "2.4.53", "2.4.54", "3.3.10", "6.1.50"}
+        ),
+        *(
+            rule
+            for rule in VARTTIKAS.values()
+            if not isinstance(rule, DaridraArdhadhatukaLopa)
+        ),
+        *SOURCE_RULES.values(),
+        AsterBhuh(purpose_infinitive=True),
+        BruvoVachih(purpose_infinitive=True),
+        ChakshingahKhyan(purpose_infinitive=True),
+        MinatiminotidingamLyapiCha(purpose_infinitive=True),
+        DaridraArdhadhatukaLopa(purpose_infinitive=True),
+        TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True),
+    )

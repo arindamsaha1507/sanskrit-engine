@@ -11,13 +11,24 @@ from sutras._augment import insert_after
 class AdyantauTakitau(Sutra):
     """A टित् augment goes at the start of what it augments, a कित् at the end.
 
-    This paribhāṣā only places a कित् augment, such as the तुक् of 6.1.73, so it
-    never changes a derivation by itself. The टित् case is not needed yet.
+    This paribhāṣā places कित् (तुक्) and टित् (इट्) augments when invoked
+    by their prescribing rules; it never changes a derivation by itself.
     """
 
     chapter, quarter, number = 1, 1, 46
     text = "आद्यन्तौ टकितौ"
     source_url = "https://ashtadhyayi.com/sutraani/1/1/46"
+
+    @staticmethod
+    def place_tit(
+        state: DerivationState,
+        base: Varna,
+        sound: str,
+        designation: str,
+        sutra_id: str,
+    ) -> DerivationState:
+        """Insert a टित् augment before the first visible sound of its host."""
+        return insert_after(state, base, sound, designation, sutra_id, before=True)
 
     @staticmethod
     def place_kit(
@@ -46,4 +57,4 @@ class AdyantauTakitau(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> str:
-        return "A कित् augment is placed at the end of what it augments."
+        return "A टित् augment is placed at the beginning, and a कित् augment at the end, of what it augments."

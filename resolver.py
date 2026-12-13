@@ -88,21 +88,31 @@ def _propose(
     if designating:
         return designating, tuple(step for step in steps if step not in designating)
     introducing = {rule.sutra_id for rule in rules if rule.introduces_pratyaya}
+    affix_introductions = tuple(
+        step
+        for step in steps
+        if step.sutra in introducing
+        and step.before.attachments != step.after.attachments
+    )
     # Prepare the taught base before introducing an affix. This is an engine
     # phase boundary, not a general precedence claim between unrelated sūtras.
     preparation_choices, _, _ = _resolve_blocks(steps)
     preparation = any(
-        step.sutra not in introducing
+        step not in affix_introductions
         and not PurvatraAsiddham.in_tripadi(step.sutra)
         and step.before != step.after
         for step in preparation_choices
     )
-    affix_deferred = tuple(
-        step for step in steps if preparation and step.sutra in introducing
-    )
-    kept, deferred = PurvatraAsiddham.defer(
-        tuple(step for step in steps if step not in affix_deferred)
-    )
+    affix_deferred = affix_introductions if preparation else ()
+    if any(step.sutra == "3.1.5" for step in affix_introductions):
+        # Apply the two lexical सन् introductions in order when different
+        # roots in the same state qualify for them.
+        affix_deferred = tuple(
+            step for step in affix_introductions if preparation or step.sutra == "3.1.6"
+        )
+    pending = tuple(step for step in steps if step not in affix_deferred)
+    active_pending, _, _ = _resolve_blocks(pending)
+    kept, deferred = PurvatraAsiddham.defer(pending, active_pending)
     deferred += affix_deferred
     # Process इत् and explicit non-root material before other kāryas apply.
     active, _, _ = _resolve_blocks(kept)
@@ -119,13 +129,113 @@ def _propose(
     ):
         deferred += tuple(step for step in kept if step.sutra == "1.3.9")
         kept = tuple(step for step in kept if step.sutra != "1.3.9")
-    # Establish the सनाद्यन्त group before vowel substitutions allocate new
-    # sounds into its components. This is a state-construction phase, not
-    # textual-order precedence between गुण and वृद्धि.
-    if any(step.sutra == "3.1.32" for step in kept):
-        vowel_rules = {"7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+    # Normalize the taught initial before building the णिजन्त stem.
+    if any(step.sutra in {"6.1.64", "6.1.65"} for step in survivors):
+        stem_rules = {"3.1.32", "7.3.36"}
+        deferred += tuple(step for step in kept if step.sutra in stem_rules)
+        kept = tuple(step for step in kept if step.sutra not in stem_rules)
+    # Establish the सनाद्यन्त group and affix class before changing sounds.
+    # This lets नुम् become part of the existing सनाद्यन्त group.
+    if any(
+        step.sutra
+        in {
+            "1.2.1",
+            "1.2.2",
+            "varttika.vyaceh-kutaditvam",
+            "3.1.32",
+            "3.4.113",
+            "3.4.114",
+        }
+        for step in kept
+    ):
+        sound_rules = {
+            "6.1.16",
+            "6.1.58",
+            "6.1.73",
+            "6.1.75",
+            "6.1.77",
+            "6.1.78",
+            "6.4.77",
+            "6.4.89",
+            "6.4.92",
+            "7.1.60",
+            "7.1.61",
+            "7.1.101",
+            "7.2.114",
+            "7.2.115",
+            "7.2.116",
+            "7.3.36",
+            "7.3.84",
+            "7.3.86",
+        }
+        deferred += tuple(step for step in kept if step.sutra in sound_rules)
+        kept = tuple(step for step in kept if step.sutra not in sound_rules)
+    # Let सम्प्रसारण and its पूर्वरूप supply the vowel that receives तुक्.
+    absorbed = {step.targets[1] for step in kept if step.sutra == "6.1.16"}
+    tuk_deferred = tuple(
+        step
+        for step in kept
+        if step.sutra in {"6.1.73", "6.1.75"} and absorbed.intersection(step.targets)
+    )
+    deferred += tuk_deferred
+    kept = tuple(step for step in kept if step not in tuk_deferred)
+    # Use the substitute धातु for stem operations and the affix's इट् decision.
+    if any(step.sutra in {"2.4.52", "2.4.53", "2.4.54"} for step in kept):
+        stem_rules = {
+            "3.1.32",
+            "3.4.114",
+            "6.1.77",
+            "6.1.78",
+            "6.4.48",
+            "6.4.77",
+            "6.4.92",
+            "7.1.101",
+            "7.2.35",
+            "7.2.114",
+            "7.2.115",
+            "7.2.116",
+            "7.3.84",
+            "7.3.86",
+        }
+        if any(step.sutra == "2.4.52" for step in kept):
+            stem_rules.add("2.4.53")
+        deferred += tuple(step for step in kept if step.sutra in stem_rules)
+        kept = tuple(step for step in kept if step.sutra not in stem_rules)
+    # Settle पुक्, इट् and अतो लोपः before choosing the vowels eligible for substitution.
+    # A prohibited इट् proposal must not defer गुण on an अनिट् root.
+    active, _, _ = _resolve_blocks(kept)
+    if any(step.sutra in {"7.3.36", "7.2.35", "6.4.48"} for step in active):
+        vowel_rules = {
+            "6.1.58",
+            "6.1.77",
+            "6.1.78",
+            "6.4.77",
+            "6.4.89",
+            "6.4.92",
+            "7.1.60",
+            "7.2.114",
+            "7.2.115",
+            "7.2.116",
+            "7.3.84",
+            "7.3.86",
+        }
         deferred += tuple(step for step in kept if step.sutra in vowel_rules)
         kept = tuple(step for step in kept if step.sutra not in vowel_rules)
+    # Resolve the taught final एच् before operations on the resulting junction.
+    if any(step.sutra == "6.1.45" for step in kept):
+        dependent_vowel_rules = {"6.1.77", "6.1.78", "7.2.115", "7.2.116", "7.3.36"}
+        deferred += tuple(step for step in kept if step.sutra in dependent_vowel_rules)
+        kept = tuple(step for step in kept if step.sutra not in dependent_vowel_rules)
+    # Establish the आ substitution or गुण/वृद्धि grade before resolving the vowel
+    # junction. Kāśikā on 6.4.77 gives precedence to गुण/वृद्धि.
+    active, _, _ = _resolve_blocks(kept)
+    if any(
+        step.sutra in {"6.1.50", "7.2.114", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        for step in active
+    ):
+        junction_rules = {"6.1.77", "6.1.78", "6.4.77"}
+        deferred += tuple(step for step in kept if step.sutra in junction_rules)
+        kept = tuple(step for step in kept if step.sutra not in junction_rules)
     return kept, deferred
 
 
@@ -193,7 +303,7 @@ def _outcome_key(
             for fact in state.designations
         ),
         frozenset(
-            (canonical_ref(link.base), canonical_ref(link.affix))
+            (canonical_ref(link.base), canonical_ref(link.affix), link.base_final)
             for link in state.attachments
         ),
     )

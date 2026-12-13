@@ -6,7 +6,6 @@ from pathlib import Path
 
 import streamlit as st
 
-from audit import DhatuAudit, audit_dhatupatha
 from cards import state_cards
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
@@ -15,6 +14,7 @@ from step import DerivationState, ElementRef, RuleExplanation
 from sutra import SupportingSutra
 from sutra_catalogue import filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+from derivation_options import tumun_rules, verbal_derivation_state
 
 
 @cache
@@ -50,7 +50,7 @@ def target_text(state: DerivationState, targets: tuple[ElementRef, ...]) -> str:
 
 
 def show_rule_explanation(detail: RuleExplanation) -> None:
-    rule = SUTRAS.get(detail.sutra)
+    rule = SUTRAS.get(detail.sutra) or VARTTIKAS.get(detail.sutra)
     title = detail.sutra
     if rule and rule.text:
         title += f" · {rule.text}"
@@ -64,7 +64,8 @@ def show_rule_explanation(detail: RuleExplanation) -> None:
 
 def show_result(root: Dhatu, result: DerivationResult) -> None:
     st.subheader(f"Derivation: {root.aupadeshika}")
-    st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}")
+    prefix = f" · उपसर्ग {root.required_upasarga}" if root.required_upasarga else ""
+    st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}{prefix}")
 
     st.caption("Combined visible form")
     st.write(visible_text(result.state))
@@ -89,6 +90,7 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
         '<span class="sv-tag sv-tag--affix">प्रत्यय · विभक्ति · तद्धित</span>'
         '<span class="sv-tag sv-tag--marker">इत्</span>'
         '<span class="sv-tag sv-tag--source">उपदेश</span>'
+        '<span class="sv-tag sv-tag--other">उपसर्ग</span>'
         "<span>Tags belong to the element or sound beside them.</span></div>"
     )
     if not result.steps:
@@ -107,6 +109,8 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
                 heading += f" · {rule.text}"
             if step.sutra in SUTRAS:
                 st.markdown(f"**[{heading}](?sutra={step.sutra})**")
+            elif rule and rule.source_url and step.sutra.startswith("ganasutra."):
+                st.markdown(f"**[{heading}]({rule.source_url})**")
             else:
                 st.markdown(f"**{heading}**")
             st.caption(f"Target: {target_text(step.before, step.targets)}")
@@ -122,11 +126,21 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
     blocks = [decision for round_ in result.rounds for decision in round_.blocks]
     if blocks:
         st.subheader("Blocked applications")
+        shown_blocks = set()
         for decision in blocks:
+            key = (
+                decision.blocker.sutra,
+                decision.candidate.sutra,
+                decision.candidate.targets,
+            )
+            if key in shown_blocks:
+                continue
+            shown_blocks.add(key)
             st.write(
                 f"{decision.blocker.sutra} blocked {decision.candidate.sutra}"
                 f" on {target_text(decision.candidate.before, decision.candidate.targets)}."
             )
+            st.write(decision.blocker.reason)
             if decision.explanation:
                 with st.expander("Precedence details"):
                     show_rule_explanation(decision.explanation)
@@ -143,64 +157,8 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
                 )
 
 
-@st.cache_resource(show_spinner="Deriving every dhātu…")
-def cached_audit() -> DhatuAudit:
-    return audit_dhatupatha()
-
-
-def show_audit() -> None:
-    audit = cached_audit()
-    mismatched = len(audit.mismatches)
-    st.write(
-        "Each dhātu's aupadeśika form is run through the root-preparation rules, then "
-        "compared with its listed dhātu form. Many mismatches are expected "
-        "until more sūtras are implemented. Pratyaya introduction is excluded "
-        "from this root-form audit."
-    )
-    checked, matched, failed, excluded = st.columns(4)
-    checked.metric("Checked", audit.checked)
-    matched.metric("Matching", audit.checked - mismatched)
-    failed.metric("Mismatching", mismatched)
-    excluded.metric("Gaṇasūtras excluded", len(audit.excluded_records))
-
-    if not mismatched:
-        st.info("No mismatches under the installed rules and source annotations.")
-        return
-
-    by_gana: dict[int, int] = {}
-    for mismatch in audit.mismatches:
-        by_gana[mismatch.entry.gana] = by_gana.get(mismatch.entry.gana, 0) + 1
-    st.subheader("Mismatches by gaṇa")
-    st.bar_chart({"Mismatches": dict(sorted(by_gana.items()))})
-
-    st.subheader("Mismatching entries")
-    ganas = st.multiselect(
-        "Filter by gaṇa",
-        sorted(by_gana),
-        key="audit_ganas",
-        placeholder="All gaṇas",
-    )
-    st.dataframe(
-        [
-            {
-                "Index": mismatch.entry.base_index,
-                "Gaṇa": mismatch.entry.gana,
-                "Aupadeśika": mismatch.entry.aupadeshika,
-                "Expected": mismatch.expected,
-                "Derived": mismatch.actual,
-                "Rules applied": ", ".join(mismatch.applied_sutras),
-                "Stopped": mismatch.stop_reason.value,
-            }
-            for mismatch in audit.mismatches
-            if not ganas or mismatch.entry.gana in ganas
-        ],
-        hide_index=True,
-        width="stretch",
-    )
-
-
 def show_derivation() -> None:
-    st.write("Choose a dhātu and follow its sounds and saṃjñās through the prakriyā.")
+    st.write("Choose a dhātu, artha, and pratyaya to follow the prakriyā.")
     roots = load_dhatupatha()
     with st.form("derivation"):
         root = st.selectbox(
@@ -214,6 +172,24 @@ def show_derivation() -> None:
             ),
             help="Search the list by typing part of a displayed entry.",
         )
+        artha = st.selectbox(
+            "अर्थ · Artha",
+            ("भविष्यति",),
+            key="artha_choice",
+            help="Choose भविष्यति for the purpose infinitive.",
+        )
+        pratyaya = st.selectbox(
+            "प्रत्यय · Pratyaya",
+            ("तुमुन्",),
+            index=None,
+            placeholder="Choose a pratyaya (optional)",
+            key="pratyaya_choice",
+            help=(
+                "तुमुन् expresses the future action intended as the purpose of "
+                "another action: in order to … (3.3.10). "
+                "Leave empty to prepare the dhātu with any required सनादि affix."
+            ),
+        )
         submitted = st.form_submit_button("Run derivation", type="primary")
 
     if submitted:
@@ -221,15 +197,31 @@ def show_derivation() -> None:
             st.warning("Choose a dhātu before running the derivation.")
         else:
             st.session_state["derivation_root"] = root
+            st.session_state["derivation_artha"] = artha
+            st.session_state["derivation_pratyaya"] = pratyaya
+            st.session_state.pop("derivation_tumun", None)
 
     # Keep the chosen input, not a frozen result from an older rule registry.
     # Migrate sessions opened before this change without losing their selection.
     legacy = st.session_state.pop("derivation_result", None)
     if legacy is not None and "derivation_root" not in st.session_state:
         st.session_state["derivation_root"] = legacy[0]
+    legacy_tumun = st.session_state.pop("derivation_tumun", False)
+    if legacy_tumun and "derivation_pratyaya" not in st.session_state:
+        st.session_state["derivation_artha"] = "भविष्यति"
+        st.session_state["derivation_pratyaya"] = "तुमुन्"
     selected_root = st.session_state.get("derivation_root")
     if selected_root is not None:
-        show_result(selected_root, derive(DerivationState.from_forms(selected_root)))
+        rules = None
+        if st.session_state.get("derivation_pratyaya") == "तुमुन्":
+            if st.session_state.get("derivation_artha") != "भविष्यति":
+                st.warning("Choose भविष्यति with तुमुन्.")
+                return
+            st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
+            rules = tumun_rules()
+        show_result(
+            selected_root, derive(verbal_derivation_state(selected_root), rules)
+        )
     else:
         st.info(
             "Choose a dhātu above to begin. Each element will appear as a card, "
@@ -325,27 +317,35 @@ def show_sutras() -> None:
     )
 
 
+def show_workspace() -> None:
+    derive_tab, sutras_tab = st.tabs(
+        ["Derive", "Sutras"],
+        default="Sutras" if "sutra" in st.query_params else "Derive",
+    )
+    with derive_tab:
+        show_derivation()
+    with sutras_tab:
+        show_sutras()
+
+
 def main() -> None:
     st.set_page_config(page_title="Sanskrit Vyutpatti", page_icon="📖", layout="wide")
     st.html(app_styles())
     st.title("Sanskrit Vyutpatti")
     st.caption("Explore Sanskrit formation, one rule at a time.")
-    derive_tab, audit_tab, sutras_tab = st.tabs(
-        ["Derive", "Audit", "Sutras"],
-        default="Sutras" if "sutra" in st.query_params else "Derive",
+    page = st.navigation(
+        [
+            st.Page(show_workspace, title="Derive & Sutras", default=True),
+            st.Page("app_pages/audit.py", title="Audit", url_path="audit"),
+        ]
     )
-    with derive_tab:
-        show_derivation()
-    with audit_tab:
-        show_audit()
-    with sutras_tab:
-        show_sutras()
+    page.run()
     with st.expander("About the source"):
         st.write(
-            "Current coverage: sūtras 1.1.1–3, 1.1.46–47, 1.1.65, 1.2.27, 1.3.1–1.3.9, "
-            "3.1.1–5, 3.1.25, 3.1.32, 3.4.113–114, 6.1.64–65, 6.1.73, "
-            "6.1.75, 7.1.58, 7.2.115–116, 7.3.84, 7.3.86, 8.2.1, 8.2.78, 8.3.24, "
-            "8.4.40–41, 8.4.53, 8.4.58, and the इर्-इत् vārttika. "
+            "Current coverage: sūtras 1.1.1–3, 1.1.5–6, 1.1.46–47, 1.1.65, 1.2.1–2, 1.2.27, 1.3.1–1.3.9, 1.4.59, "
+            "2.4.35, 2.4.52–54, 3.1.1–6, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.4, 6.1.6, 6.1.9, 6.1.16, 6.1.45, 6.1.50, 6.1.58, 6.1.64–65, 6.1.73, "
+            "6.1.75, 6.1.77–78, 6.3.111–112, 6.4.48, 6.4.77, 6.4.89, 6.4.92, 6.4.112, 7.1.58, 7.1.60–62, 7.1.101, 7.2.10, 7.2.35, 7.2.37, 7.2.114–116, 7.3.36, 7.3.84, 7.3.86, 8.2.1, 8.2.18, 8.2.29–32, 8.2.34, 8.2.36, 8.2.39–40, 8.2.78, 8.3.13, 8.3.24, "
+            "7.4.53, 7.4.59–60, 7.4.62, 7.4.79, 8.2.37, 8.4.1–2, 8.4.40–41, 8.4.53, 8.4.55, 8.4.58, and vārttikas including इर्-इत् and व्यचेः कुटादित्वमनसि. "
             "This is not yet a complete word-derivation engine."
         )
         st.write(

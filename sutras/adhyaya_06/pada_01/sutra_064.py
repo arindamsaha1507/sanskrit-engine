@@ -22,8 +22,8 @@ class DhatvaderShahSah(RootInitialSutra):
     chapter, quarter, number = 6, 1, 64
     text = "धात्वादेः षः सः"
     old, new = "ष्", "स्"
-    # The ṣ is retained in these roots (the ṣṭivu-ṣvaṣk exceptions).
-    exceptions = frozenset(("ष्ठिवुँ", "ष्वष्कँ", "ष्वक्कँ"))
+    # Retained ष् exceptions are proposed separately by SatvaPratishedha,
+    # allowing the resolver to show their prohibition in the trace.
     # With the ष् gone, a ṣ-conditioned ट-वर्ग sound returns to त-वर्ग.
     reverts = {"ट्": "त्", "ठ्": "थ्", "ड्": "द्", "ढ्": "ध्", "ण्": "न्"}
 
