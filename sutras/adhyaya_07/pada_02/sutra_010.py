@@ -13,9 +13,10 @@ AC = frozenset((*adir_antyena_sah_eta("अ", "च्")[0].sounds, "आ", "ई", 
 
 def ekach_anudatta(state: DerivationState, base: VarnaGroup) -> bool:
     """Read the taught root, excluding इत् and source-only material, not its विकार."""
-    if base.dhatupatha_entry is None or base.components:
+    entry = base.dhatu_adesha or base.dhatupatha_entry
+    if entry is None or base.components:
         return False
-    reference = original_dhatu_reference(base.dhatupatha_entry)
+    reference = original_dhatu_reference(entry)
     original = DerivationState.from_forms(reference.aupadeshika).varnas
     # Source occurrences are allocated consecutively before any inserted sounds.
     # Membership order can change through नुम् or गुण; allocation order cannot.
@@ -38,7 +39,7 @@ def ekach_anudatta(state: DerivationState, base: VarnaGroup) -> bool:
     ]
     return len(vowels) == 1 and (
         vowels[0].svara == "॒"
-        or (vowels[0].svara is None and "अनुदात्तोपदेशः" in base.dhatupatha_entry.tags)
+        or (vowels[0].svara is None and "अनुदात्तोपदेशः" in entry.tags)
     )
 
 
@@ -70,9 +71,11 @@ class EkachaUpadesheAnudattat(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> str:
         base = ArdhadhatukasyaIdValadeh().matches(before)[targets[0]]
-        assert base.dhatupatha_entry is not None
-        reference = original_dhatu_reference(base.dhatupatha_entry)
-        return f"The original उपदेश {reference.aupadeshika} ({reference.source_name}) has one non-it vowel, identified as अनुदात्त by its accent or the Dhātupāṭha's explicit अनुदात्तोपदेशः annotation. 7.2.10 therefore blocks the इट् proposed by 7.2.35."
+        entry = base.dhatu_adesha or base.dhatupatha_entry
+        assert entry is not None
+        reference = original_dhatu_reference(entry)
+        bearer = "The substitute’s उपदेश" if base.dhatu_adesha else "The original उपदेश"
+        return f"{bearer} {reference.aupadeshika} ({reference.source_name}) has one non-it vowel, identified as अनुदात्त by its accent or the Dhātupāṭha's explicit अनुदात्तोपदेशः annotation. 7.2.10 therefore blocks the इट् proposed by 7.2.35."
 
     def record(
         self,

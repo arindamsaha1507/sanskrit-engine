@@ -83,6 +83,7 @@ class VarnaGroup:
     pratyaya: Pratyaya | None = None
     pratipadika: Pratipadika | None = None
     components: tuple[ElementRef, ...] = ()
+    dhatu_adesha: Dhatu | None = None
 
 
 @dataclass(frozen=True, slots=True)
