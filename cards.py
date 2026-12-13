@@ -123,9 +123,8 @@ def state_cards(
             )
         )
         current = render_varnas(state.visible_varnas(group))
-        tags = "".join(
-            designation_tag(f, previous) for f in state.designations_for(group.ref)
-        )
+        group_facts = state.designations_for(group.ref)
+        tags = "".join(designation_tag(f, previous) for f in group_facts)
         notes = []
         children = [
             g for g in state.groups if g not in top_groups and set(g.members) <= members
@@ -160,6 +159,8 @@ def state_cards(
                 if group.pratipadika.dhatvartha
                 else "Prātipadika"
             )
+        elif group.components and any(fact.name == "प्रातिपदिक" for fact in group_facts):
+            context = "Derived prātipadika"
         elif group.components:
             context = "Derived dhātu · base + सनादि"
         elif group.ref in abhyasas:

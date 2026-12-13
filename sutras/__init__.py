@@ -19,6 +19,7 @@ from sutras.adhyaya_01.pada_01.sutra_065 import AloNtyatPurvaUpadha
 from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 from sutras.adhyaya_01.pada_01.sutra_071 import AdirAntyenaSaheta
 from sutras.adhyaya_01.pada_02.sutra_027 import UkaloJjhrasvaDirghaplutah
+from sutras.adhyaya_01.pada_02.sutra_046 import KrittaddhitaSamasashcha
 from sutras.adhyaya_01.pada_02.varttika_vyaceh_kutaditvam import VyacehKutaditvamAnasi
 from sutras.adhyaya_01.pada_03.sutra_001 import BhuvadayoDhatavah
 from sutras.adhyaya_01.pada_03.sutra_002 import UpadesheAjanunasikaIt
@@ -44,6 +45,7 @@ from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
 from sutras.adhyaya_03.pada_01.sutra_006 import ManbadhadanShanbhyoDirghashcha
 from sutras.adhyaya_03.pada_01.sutra_032 import SanadyantaDhatavah
 from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
+from sutras.adhyaya_03.pada_01.sutra_093 import KridAting
 from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
 from sutras.adhyaya_03.pada_04.sutra_113 import TingshitSarvadhatukam
 from sutras.adhyaya_03.pada_04.sutra_114 import ArdhadhatukamSheshah
@@ -134,6 +136,7 @@ SUTRAS: dict[str, Sutra] = {
         TaparasTatkalasya(),
         AdirAntyenaSaheta(),
         UkaloJjhrasvaDirghaplutah(),
+        KrittaddhitaSamasashcha(),
         BhuvadayoDhatavah(),
         UpadesheAjanunasikaIt(),
         Halantyam(),
@@ -157,6 +160,7 @@ SUTRAS: dict[str, Sutra] = {
         ManbadhadanShanbhyoDirghashcha(),
         SanadyantaDhatavah(),
         SatyapadibhyahNic(),
+        KridAting(),
         TumunnvulauKriyayamKriyarthayam(),
         TingshitSarvadhatukam(),
         ArdhadhatukamSheshah(),

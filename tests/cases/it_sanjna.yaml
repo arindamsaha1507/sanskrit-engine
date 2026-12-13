@@ -183,6 +183,10 @@
         - group: 0
           positions:
             - 0
+    - rule: 3.1.93
+      target:
+        group: 0
+      designation: कृत्
     - rule: 3.4.114
       target:
         group: 0
@@ -221,6 +225,10 @@
         - group: 0
           positions:
             - 0
+    - rule: 3.1.93
+      target:
+        group: 0
+      designation: कृत्
     - rule: 3.4.114
       target:
         group: 0

@@ -189,7 +189,9 @@ with `TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True)` in its rule set.
 
 तुमुन् attaches to the prepared धातु; for चुरादि roots it follows the
 whole णिच्-ending community after its existing preparation steps. It receives
-प्रत्यय and आर्धधातुक, retains its own card, and undergoes final न् इत्-lopa.
+प्रत्यय, कृत् (3.1.93), and आर्धधातुक, and undergoes final न् इत्-lopa.
+1.2.46 assigns प्रातिपदिक to the base plus तुमुन्, with separate cards for
+the base and affix inside that group.
 The second उ is separately omitted as उच्चारणार्थ, following Nyāsa, leaving
 तुम्. कृ produces कर्तुम् with the currently installed rules.
 

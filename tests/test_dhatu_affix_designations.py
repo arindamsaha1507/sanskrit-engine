@@ -1,12 +1,14 @@
 """Scope, marker retention and card integration for 3.4.113–114."""
 
+from dataclasses import replace
 from unittest import TestCase
 
 from cards import state_cards
 from dhatupatha import find_dhatus
+from pratipadika import Pratipadika
 from pratyaya import Pratyaya
 from resolver import StopReason, derive
-from step import DerivationState
+from step import DerivationState, Designation
 from sutras import SUTRAS
 
 
@@ -75,3 +77,42 @@ class DhatuAffixDesignationsTest(TestCase):
                         for f in result.state.designations
                     )
                 )
+
+    def test_krt_requires_the_dhatoh_heading_and_excludes_ting(self) -> None:
+        for affix in (
+            Pratyaya("तिप्", "3.4.78", vibhakti=True),
+            Pratyaya("णिच्", "3.1.25", dhatoh=True),
+            Pratyaya("शप्", "3.1.68", dhatoh=True),
+            Pratyaya("क्त", "3.2.102", dhatoh=False),
+        ):
+            with self.subTest(affix=affix):
+                result = derive(DerivationState.from_forms(affix))
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertNotIn(
+                    "कृत्", [fact.name for fact in result.state.designations]
+                )
+
+    def test_pratipadika_covers_attached_taddhita_and_designated_samasa(self) -> None:
+        state = DerivationState.from_forms(Pratipadika("उपगु"), "राजपुरुष")
+        base, compound = state.groups
+        state = state.attach_pratyaya(base, Pratyaya("अण्", "4.1.92", taddhita=True))
+        affix = state.attachments[0].affix
+        state = replace(
+            state,
+            designations=(
+                *state.designations,
+                Designation(compound.ref, "समास", "2.2.8"),
+            ),
+        )
+        result = derive(state)
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        stem = next(g for g in result.state.groups if g.components == (base.ref, affix))
+        self.assertEqual(
+            {
+                fact.bearer
+                for fact in result.state.designations
+                if fact.sutra == "1.2.46"
+            },
+            {stem.ref, compound.ref},
+        )
+        self.assertEqual(derive(result.state).steps, ())
