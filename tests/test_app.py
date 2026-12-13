@@ -14,6 +14,14 @@ from step import DerivationState, Step
 from sutra import SupportingSutra
 
 
+def resolution_panels(app: AppTest) -> list[str]:
+    return [
+        item.value
+        for item in app.get("html")
+        if isinstance(item, Element) and 'class="sv-resolution"' in item.value
+    ]
+
+
 class AppTestCase(TestCase):
     def test_combine_varnas_with_annotations(self) -> None:
         for form in ("च॒क्षिँ॒ङ्", "अँ३॑", "कुँअ", "डुपचँष्"):
@@ -33,9 +41,14 @@ class AppTestCase(TestCase):
         self.assertFalse(app.exception)
         self.assertIn("Settled", app.success[0].value)
         self.assertIn("एध्", [item.value for item in app.markdown])
-        self.assertEqual(
-            [item.label for item in app.expander],
-            ["Rule details", "Rule details", "About the source"],
+        panels = resolution_panels(app)
+        self.assertEqual(len(panels), 2)
+        self.assertIn('sv-resolution-status--either">Either order', panels[0])
+        self.assertIn('sv-resolution-status--deferred">Deferred', panels[0])
+        self.assertIn('sv-resolution-reason">Same result in either order.', panels[0])
+        self.assertIn("Collect all इत् markers before लोप", panels[0])
+        self.assertFalse(
+            any(item.label.startswith("Rule resolution") for item in app.expander)
         )
         text = [item.value for item in app.markdown]
         self.assertTrue(any("1.1.8 · मुखनासिकावचनोऽनुनासिकः" in line for line in text))
@@ -88,8 +101,12 @@ class AppTestCase(TestCase):
 
         self.assertFalse(app.exception)
         self.assertIn("01.1143", app.caption[1].value)
-        self.assertIn("Blocked applications", [item.value for item in app.subheader])
-        self.assertTrue(any("blocked" in item.value for item in app.markdown))
+        self.assertTrue(
+            any(
+                'sv-resolution-status--blocked">Blocked' in panel
+                for panel in resolution_panels(app)
+            )
+        )
         self.assertIn(
             "**2. varttika.ir-it · इँर इत्संज्ञा वाच्या**",
             [item.value for item in app.markdown],
@@ -106,13 +123,21 @@ class AppTestCase(TestCase):
         app.button[0].click().run()
 
         self.assertFalse(app.exception)
-        text = [item.value for item in app.markdown]
-        self.assertIn("7.1.58 blocked 6.1.73 on उ.", text)
-        self.assertIn("Precedence details", [item.label for item in app.expander])
-        self.assertTrue(any("1.4.2 · विप्रतिषेधे परं कार्यम्" in line for line in text))
-        self.assertTrue(
-            any("नुम् and तुक् both seek the position after उ" in line for line in text)
+        panels = resolution_panels(app)
+        panel = next(
+            panel
+            for panel in panels
+            if 'Blocked by <strong><a href="?sutra=7.1.58"' in panel
         )
+        self.assertIn('sv-resolution-status--applied">Applied', panel)
+        self.assertIn('sv-resolution-status--blocked">Blocked', panel)
+        self.assertIn(
+            '<strong><a href="?sutra=6.1.73">6.1.73 · छे च</a></strong>', panel
+        )
+        self.assertIn("1.4.2 · विप्रतिषेधे परं कार्यम्", panel)
+        self.assertIn("नुम् and तुक् both seek the position after उ", panel)
+        self.assertIn("Lecture 12, slide 13 · विप्रतिषेध", panel)
+        self.assertTrue(any("8.2.1 · पूर्वत्रासिद्धम्" in panel for panel in panels))
 
     def test_unresolved_conflict_is_exposed(self) -> None:
         root = load_dhatupatha()[0]
@@ -133,10 +158,45 @@ class AppTestCase(TestCase):
 
         self.assertFalse(app.exception)
         self.assertIn("Unresolved", app.warning[0].value)
-        self.assertTrue(
-            any("Precedence is unknown" in item.value for item in app.markdown)
+        (panel,) = resolution_panels(app)
+        self.assertIn("Precedence is unknown", panel)
+        self.assertIn("Unresolved · no rule applied", panel)
+        self.assertIn("<strong>test.1</strong>", panel)
+
+    def test_kut_guna_explains_it_deferral_and_the_existing_prohibition(self) -> None:
+        app = AppTest.from_file("../app.py").run()
+        index = next(
+            i
+            for i, root in enumerate(load_dhatupatha())
+            if root.base_index == "06.0093"
         )
-        self.assertTrue(any("test.1" in item.value for item in app.markdown))
+        app.selectbox[0].select_index(index)
+        app.selectbox(key="pratyaya_choice").select("तुमुन्")
+        app.button[0].click().run()
+        self.assertFalse(app.exception)
+        panels = resolution_panels(app)
+        panel = next(panel for panel in panels if "कुट्तुम् → कुटितुम्" in panel)
+        self.assertIn(
+            '<strong><a href="?sutra=7.3.86">7.3.86 · पुगन्तलघूपधस्य च</a></strong>', panel
+        )
+        self.assertIn('sv-resolution-intent">उ ↛ ओ', panel)
+        self.assertIn("(+इट्) → recheck", panel)
+        self.assertIn(
+            'sv-resolution-reason">⊣ Blocked by <strong><a href="?sutra=1.1.5">1.1.5 · क्ङिति च</a>',
+            panel,
+        )
+        self.assertIn(
+            'तुमुन् → ङित् (<strong><a href="?sutra=1.2.1">1.2.1 · गाङ्कुटादिभ्योऽञ्णिन्ङित्</a>',
+            panel,
+        )
+        self.assertIn("<details><summary>Explanations</summary>", panel)
+        self.assertIn("तुमुन् is treated as ङित् under 1.2.1", panel)
+        self.assertIn("Lecture 16, slide 7 · When इट् is added", panel)
+        self.assertIn("Lecture 33, slide 10 · कुटादि अतिदेश with तव्य", panel)
+        self.assertTrue(
+            any('sv-resolution-status--blocked">Blocked' in panel for panel in panels)
+        )
+        self.assertIn("कुटितुम्", [line.value for line in app.markdown])
 
 
 class SutraPageTestCase(TestCase):

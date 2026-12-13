@@ -4,6 +4,7 @@ from dataclasses import replace
 from unittest import TestCase
 
 from cards import state_cards
+from derivation_options import tumun_rules, verbal_derivation_state
 from dhatupatha import find_dhatus, load_dhatupatha
 from pratyaya import Pratyaya
 from resolver import derive
@@ -69,6 +70,39 @@ class CardsTestCase(TestCase):
         self.assertIn(">इत्</a>", final)
         self.assertNotIn('class="sv-new"', final)
         self.assertIn(">एध्</div>", final)
+
+    def test_ngit_atidesha_is_linked_on_the_affected_affix(self) -> None:
+        for index, rule in (("06.0013", "1.2.1"), ("06.0009", "1.2.2")):
+            with self.subTest(rule=rule):
+                root = find_dhatus(index)[0]
+                result = derive(verbal_derivation_state(root), tumun_rules())
+                step = next(step for step in result.steps if step.sutra == rule)
+                html = state_cards(step.after, previous=step.before)
+                card_parts = html.split("<article")[1:]
+                (affix_card,) = (
+                    part for part in card_parts if 'aria-label="तुमुन् element"' in part
+                )
+                for part in card_parts:
+                    if part != affix_card:
+                        self.assertNotIn("Treated as ङित्", part)
+                self.assertIn(f'href="?sutra={rule}"', affix_card)
+                self.assertIn(
+                    f'aria-label="Treated as ङित् under {rule}; newly assigned"',
+                    affix_card,
+                )
+                self.assertIn(f"अतिदेश · {rule}</span>", affix_card)
+                self.assertIn(f"अतिदेश · {rule}</span>", state_cards(result.state))
+                self.assertIn(">ङित्</span>", affix_card)
+                self.assertNotIn(">ङ्</del>", affix_card)
+                if rule == "1.2.1":
+                    self.assertIn(
+                        "The base is treated as कुटादि before this affix", affix_card
+                    )
+                    self.assertIn("अतिदेश · वार्त्तिक", affix_card)
+                    self.assertIn(
+                        "https://ashtadhyayi.com/balamanorama/48?scroll=balamanorama-82021",
+                        affix_card,
+                    )
 
     def test_multi_sound_marker_is_inside_its_parent(self) -> None:
         initial = DerivationState.from_forms("डुपचँष्")

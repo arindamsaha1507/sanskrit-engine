@@ -1,7 +1,10 @@
 """Explore the current derivation engine with a Dhātupāṭha entry."""
 
+import re
 from base64 import b64encode
+from collections.abc import Iterable
 from functools import cache
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -9,10 +12,16 @@ import streamlit as st
 from cards import state_cards
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
-from resolver import DerivationResult, StopReason, derive
-from step import DerivationState, ElementRef, RuleExplanation
+from resolver import (
+    BlockDecision,
+    DerivationResult,
+    ResolutionRound,
+    StopReason,
+    derive,
+)
+from step import DerivationState, ElementRef, RuleExplanation, Step
 from sutra import SupportingSutra
-from sutra_catalogue import filter_sutras, load_sutras
+from sutra_catalogue import TEACHING_SLIDES, filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from derivation_options import tumun_rules, verbal_derivation_state
 
@@ -62,6 +71,219 @@ def show_rule_explanation(detail: RuleExplanation) -> None:
     st.write(detail.reason)
 
 
+def rule_label(sutra_id: str, prefix: str = "") -> str:
+    rule = SUTRAS.get(sutra_id) or VARTTIKAS.get(sutra_id) or SOURCE_RULES.get(sutra_id)
+    title = f"{prefix}{sutra_id}"
+    if rule and rule.text:
+        title += f" · {rule.text}"
+    if sutra_id in SUTRAS:
+        return f"[{title}](?sutra={sutra_id})"
+    if rule and rule.source_url and sutra_id.startswith("ganasutra."):
+        return f"[{title}]({rule.source_url})"
+    return title
+
+
+def application_target(step: Step) -> str:
+    return target_text(step.before, step.targets) or "Whole state"
+
+
+def application_effect(step: Step, arrow: str = "→") -> str:
+    before, after = step.before.visible_varnas(), step.after.visible_varnas()
+    start, end_before, end_after = 0, len(before), len(after)
+    # Stable occurrence IDs keep inserted and removed sounds at their junction.
+    while start < min(end_before, end_after) and before[start] == after[start]:
+        start += 1
+    while (
+        min(end_before, end_after) > start
+        and before[end_before - 1] == after[end_after - 1]
+    ):
+        end_before -= 1
+        end_after -= 1
+    left = render_varnas(before[start:end_before])
+    right = render_varnas(after[start:end_after])
+    if left != right:
+        return f"{left or '∅'} {arrow} {right or '∅'}"
+    added = dict.fromkeys(
+        fact.name
+        for fact in step.after.designations
+        if fact not in step.before.designations
+    )
+    return f"+ {', '.join(added)}" if added else application_target(step)
+
+
+def resolution_rule(sutra_id: str, *, source: bool = False) -> str:
+    rule = SUTRAS.get(sutra_id) or VARTTIKAS.get(sutra_id) or SOURCE_RULES.get(sutra_id)
+    title = f"{sutra_id} · {rule.text}" if rule and rule.text else sutra_id
+    if rule and rule.text and sutra_id not in SUTRAS:
+        title = rule.text
+    url = f"?sutra={sutra_id}" if sutra_id in SUTRAS and not source else None
+    url = url or (rule.source_url if rule else None)
+    label = escape(title)
+    if url:
+        label = f'<a href="{escape(url, quote=True)}">{label}</a>'
+    return f"<strong>{label}</strong>"
+
+
+def resolution_reason(reason: str) -> str:
+    parts = re.split(r"\b(\d+\.\d+\.\d+)\b", reason)
+    return "".join(
+        resolution_rule(part) if index % 2 and part in SUTRAS else escape(part)
+        for index, part in enumerate(parts)
+    )
+
+
+def teaching_slide_links(sutra_ids: Iterable[str]) -> str:
+    references = dict.fromkeys(
+        reference
+        for sutra_id in sutra_ids
+        for reference in TEACHING_SLIDES.get(sutra_id, ())
+    )
+    if not references:
+        return ""
+    links = "".join(
+        f'<li><a href="{escape(reference.url, quote=True)}" target="_blank" '
+        f'rel="noopener noreferrer">{escape(reference.label)}</a></li>'
+        for reference in references
+    )
+    return f'<div class="sv-teaching-sources"><p><strong>Teaching slides</strong></p><ul>{links}</ul></div>'
+
+
+def block_summary(decision: BlockDecision) -> str:
+    reason = f"⊣ Blocked by {resolution_rule(decision.blocker.sutra)}"
+    if decision.explanation and decision.explanation.summary:
+        reason += f" · {resolution_reason(decision.explanation.summary)}"
+    elif decision.explanation and decision.explanation.sutra != decision.blocker.sutra:
+        reason += f" · {resolution_rule(decision.explanation.sutra)}"
+    return reason
+
+
+def resolution_panel(round_: ResolutionRound) -> str:
+    applications = (*round_.candidates, *round_.deferred)
+    if len({step.sutra for step in applications}) < 2 and not round_.conflicts:
+        return ""
+
+    selected = round_.selected
+    waiting = tuple(
+        step
+        for step in round_.candidates
+        if step != selected
+        and step.before != step.after
+        and all(step != decision.candidate for decision in round_.blocks)
+    )
+    all_blocks = (
+        *round_.blocks,
+        *(b for d in round_.deferrals for b in d.existing_blocks),
+    )
+    paragraphs = [
+        '<section class="sv-resolution" aria-label="Rule resolution">'
+        "<h4>Rule resolution</h4>"
+    ]
+    if selected is None:
+        paragraphs.append(
+            '<p class="sv-resolution-outcome">Unresolved · no rule applied</p>'
+            if round_.conflicts
+            else '<p class="sv-resolution-outcome">No state-changing rule applied</p>'
+        )
+
+    ordered = (
+        (selected, *(step for step in applications if step != selected))
+        if selected
+        else applications
+    )
+    paragraphs.append('<ul class="sv-resolution-list">')
+    for step in ordered:
+        blocks = [decision for decision in all_blocks if decision.candidate == step]
+        deferral = next((d for d in round_.deferrals if d.candidate == step), None)
+        conflicts = [
+            conflict for conflict in round_.conflicts if step in conflict.applications
+        ]
+        reasons = []
+        if step == selected:
+            status, colour = "Applied", "applied"
+        elif deferral:
+            status, colour = "Deferred", "deferred"
+            reasons.append(resolution_reason(deferral.reason))
+        elif blocks:
+            status, colour = "Blocked", "blocked"
+        elif conflicts:
+            status, colour = "Unresolved", "blocked"
+            for conflict in conflicts:
+                opponents = ", ".join(
+                    resolution_rule(other.sutra)
+                    for other in conflict.applications
+                    if other != step
+                )
+                reasons.append(f"{opponents} · {escape(conflict.reason)}")
+        elif step in waiting:
+            status, colour = (
+                ("Eligible", "neutral")
+                if selected is None
+                else ("Either order", "either")
+            )
+            if selected:
+                reasons.append("Same result in either order.")
+        elif any(decision.blocker == step for decision in all_blocks):
+            # Its full name and evidence appear beside the application it blocks.
+            continue
+        else:
+            status, colour = "No state change", "neutral"
+
+        effect = application_effect(step, "↛" if blocks else "→")
+        if step == selected and visible_text(step.before) != visible_text(step.after):
+            effect = f"{visible_text(step.before)} → {visible_text(step.after)}"
+        reasons.extend(block_summary(decision) for decision in blocks)
+        paragraphs.append(
+            '<li><div class="sv-resolution-rule">'
+            f"{resolution_rule(step.sutra)}"
+            f'<span class="sv-resolution-status sv-resolution-status--{colour}">{status}</span>'
+            "</div>"
+            f'<p class="sv-resolution-intent">{escape(effect)}</p>'
+            + "".join(
+                f'<p class="sv-resolution-reason">{reason}</p>' for reason in reasons
+            )
+            + "</li>"
+        )
+    paragraphs.append("</ul><details><summary>Explanations</summary>")
+    for step in applications:
+        paragraphs.append(
+            f"<p>{resolution_rule(step.sutra)} · {escape(application_target(step))}</p>"
+            f'<p class="sv-resolution-intent">{escape(step.reason)}</p>'
+        )
+        for decision in all_blocks:
+            if decision.candidate == step and decision.explanation:
+                detail = decision.explanation
+                paragraphs.append(
+                    f"<p>{resolution_rule(detail.sutra, source=True)} · {escape(detail.reason)}</p>"
+                )
+    citation_ids = [step.sutra for step in applications]
+    for deferral in round_.deferrals:
+        citation_ids.extend(re.findall(r"\b\d+\.\d+\.\d+\b", deferral.reason))
+    for decision in all_blocks:
+        if decision.explanation:
+            citation_ids.append(decision.explanation.sutra)
+            citation_ids.extend(
+                re.findall(r"\b\d+\.\d+\.\d+\b", decision.explanation.summary or "")
+            )
+    paragraphs.append(teaching_slide_links(citation_ids))
+    paragraphs.append("</details></section>")
+    return "".join(paragraphs)
+
+
+def show_applied_step(number: int, step: Step) -> None:
+    st.markdown(f"**{rule_label(step.sutra, f'{number}. ')}**")
+    st.caption(f"Target: {application_target(step)}")
+    st.write(step.reason)
+    if step.supporting_sutras:
+        st.caption(f"Supporting rules: {', '.join(step.supporting_sutras)}")
+    slide_links = teaching_slide_links((step.sutra, *step.supporting_sutras))
+    if step.rule_explanations or slide_links:
+        with st.expander("Rule details"):
+            for detail in step.rule_explanations:
+                show_rule_explanation(detail)
+            if slide_links:
+                st.html(slide_links)
+
+
 def show_result(root: Dhatu, result: DerivationResult) -> None:
     st.subheader(f"Derivation: {root.aupadeshika}")
     prefix = f" · उपसर्ग {root.required_upasarga}" if root.required_upasarga else ""
@@ -93,68 +315,27 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
         '<span class="sv-tag sv-tag--other">उपसर्ग</span>'
         "<span>Tags belong to the element or sound beside them.</span></div>"
     )
-    if not result.steps:
+    steps = result.steps
+    if not steps:
         st.info("No state-changing rule was applied.")
-    st.caption("Initial state" if result.steps else "Current state")
-    st.html(state_cards(result.steps[0].before if result.steps else result.state))
-    for number, step in enumerate(result.steps, start=1):
+    st.caption("Initial state" if steps else "Current state")
+    st.html(state_cards(steps[0].before if steps else result.state))
+    for number, round_ in enumerate(result.rounds, start=1):
+        step = round_.selected
+        panel = resolution_panel(round_)
+        if step is None:
+            if panel:
+                st.html(panel)
+            continue
         with st.container(key=f"sutra-link-{number}"):
-            rule = (
-                SUTRAS.get(step.sutra)
-                or VARTTIKAS.get(step.sutra)
-                or SOURCE_RULES.get(step.sutra)
-            )
-            heading = f"{number}. {step.sutra}"
-            if rule and rule.text:
-                heading += f" · {rule.text}"
-            if step.sutra in SUTRAS:
-                st.markdown(f"**[{heading}](?sutra={step.sutra})**")
-            elif rule and rule.source_url and step.sutra.startswith("ganasutra."):
-                st.markdown(f"**[{heading}]({rule.source_url})**")
+            if panel:
+                trace, resolution = st.columns([5, 7], gap="medium")
+                with trace:
+                    show_applied_step(number, step)
+                resolution.html(panel)
             else:
-                st.markdown(f"**{heading}**")
-            st.caption(f"Target: {target_text(step.before, step.targets)}")
-            st.write(step.reason)
-            if step.supporting_sutras:
-                st.caption(f"Supporting rules: {', '.join(step.supporting_sutras)}")
-            if step.rule_explanations:
-                with st.expander("Rule details"):
-                    for detail in step.rule_explanations:
-                        show_rule_explanation(detail)
+                show_applied_step(number, step)
         st.html(state_cards(step.after, previous=step.before, targets=step.targets))
-
-    blocks = [decision for round_ in result.rounds for decision in round_.blocks]
-    if blocks:
-        st.subheader("Blocked applications")
-        shown_blocks = set()
-        for decision in blocks:
-            key = (
-                decision.blocker.sutra,
-                decision.candidate.sutra,
-                decision.candidate.targets,
-            )
-            if key in shown_blocks:
-                continue
-            shown_blocks.add(key)
-            st.write(
-                f"{decision.blocker.sutra} blocked {decision.candidate.sutra}"
-                f" on {target_text(decision.candidate.before, decision.candidate.targets)}."
-            )
-            st.write(decision.blocker.reason)
-            if decision.explanation:
-                with st.expander("Precedence details"):
-                    show_rule_explanation(decision.explanation)
-
-    conflicts = [conflict for round_ in result.rounds for conflict in round_.conflicts]
-    if conflicts:
-        st.subheader("Unresolved conflicts")
-        for conflict in conflicts:
-            st.write(conflict.reason)
-            for application in conflict.applications:
-                st.write(
-                    f"{application.sutra} · "
-                    f"{target_text(application.before, application.targets)}"
-                )
 
 
 def show_derivation() -> None:
@@ -261,6 +442,9 @@ def show_sutras() -> None:
                 rule.source_url
                 or f"https://ashtadhyayi.com/sutraani/{selected_id.replace('.', '/')}",
             )
+            slide_links = teaching_slide_links((selected_id,))
+            if slide_links:
+                st.html(slide_links)
         st.divider()
 
     query = st.text_input(

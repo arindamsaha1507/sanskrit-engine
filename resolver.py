@@ -38,14 +38,24 @@ class Conflict:
 
 
 @dataclass(frozen=True, slots=True)
+class Deferral:
+    candidate: Step
+    reason: str
+    existing_blocks: tuple[BlockDecision, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class ResolutionRound:
     state: DerivationState
     candidates: tuple[Step, ...]
     blocks: tuple[BlockDecision, ...]
     selected: Step | None = None
     conflicts: tuple[Conflict, ...] = ()
-    # Candidates held back by 8.2.1 पूर्वत्रासिद्धम् or until the इत् rules settle.
-    deferred: tuple[Step, ...] = ()
+    deferrals: tuple[Deferral, ...] = ()
+
+    @property
+    def deferred(self) -> tuple[Step, ...]:
+        return tuple(decision.candidate for decision in self.deferrals)
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,13 +90,34 @@ def _is_upadesha_rule(step: Step) -> bool:
 
 def _propose(
     state: DerivationState, rules: tuple[Sutra, ...]
-) -> tuple[tuple[Step, ...], tuple[Step, ...]]:
+) -> tuple[tuple[Step, ...], tuple[Deferral, ...]]:
     steps = tuple(step for rule in rules for step in rule.propose(state))
+    deferrals: list[Deferral] = []
+
+    def hold(
+        candidates: tuple[Step, ...],
+        deferred: tuple[Step, ...],
+        reason: str,
+        blocks: tuple[BlockDecision, ...] = (),
+    ) -> tuple[Step, ...]:
+        deferrals.extend(
+            Deferral(step, reason, tuple(b for b in blocks if b.candidate == step))
+            for step in deferred
+        )
+        return tuple(step for step in candidates if step not in deferred)
+
     # Affix-specific इत् rules require प्रत्यय-संज्ञा. Establish it before
     # collecting markers, so तस्य लोपः still removes them in one batch.
     designating = tuple(step for step in steps if step.sutra == "3.1.1")
     if designating:
-        return designating, tuple(step for step in steps if step not in designating)
+        return designating, tuple(
+            Deferral(
+                step,
+                "3.1.1 प्रत्यय-संज्ञा first",
+            )
+            for step in steps
+            if step not in designating
+        )
     introducing = {rule.sutra_id for rule in rules if rule.introduces_pratyaya}
     affix_introductions = tuple(
         step
@@ -113,12 +144,28 @@ def _propose(
     pending = tuple(step for step in steps if step not in affix_deferred)
     active_pending, _, _ = _resolve_blocks(pending)
     kept, deferred = PurvatraAsiddham.defer(pending, active_pending)
-    deferred += affix_deferred
+    deferrals.extend(
+        Deferral(
+            step,
+            "8.2.1 · earlier rules first",
+        )
+        for step in deferred
+    )
+    deferrals.extend(
+        Deferral(
+            step,
+            "Base preparation first" if preparation else "3.1.5 before 3.1.6",
+        )
+        for step in affix_deferred
+    )
     # Process इत् and explicit non-root material before other kāryas apply.
     active, _, _ = _resolve_blocks(kept)
     if any(_is_upadesha_rule(step) and step.before != step.after for step in active):
-        deferred += tuple(step for step in kept if not _is_upadesha_rule(step))
-        kept = tuple(step for step in kept if _is_upadesha_rule(step))
+        kept = hold(
+            kept,
+            tuple(step for step in kept if not _is_upadesha_rule(step)),
+            "उपदेश preparation first · इत् and लोप",
+        )
     # Finish all active उपदेश preparation before lopa retires that label,
     # including source annotations and the no-marker completion case.
     # Blocked proposals must not keep completion waiting indefinitely.
@@ -127,13 +174,19 @@ def _propose(
         _is_upadesha_rule(step) and step.sutra != "1.3.9" and step.before != step.after
         for step in survivors
     ):
-        deferred += tuple(step for step in kept if step.sutra == "1.3.9")
-        kept = tuple(step for step in kept if step.sutra != "1.3.9")
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra == "1.3.9"),
+            "Collect all इत् markers before लोप",
+        )
     # Normalize the taught initial before building the णिजन्त stem.
     if any(step.sutra in {"6.1.64", "6.1.65"} for step in survivors):
         stem_rules = {"3.1.32", "7.3.36"}
-        deferred += tuple(step for step in kept if step.sutra in stem_rules)
-        kept = tuple(step for step in kept if step.sutra not in stem_rules)
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra in stem_rules),
+            "6.1.64 and 6.1.65 · normalize initials before forming णिजन्त",
+        )
     # Establish the सनाद्यन्त group and affix class before changing sounds.
     # This lets नुम् become part of the existing सनाद्यन्त group.
     if any(
@@ -168,8 +221,11 @@ def _propose(
             "7.3.84",
             "7.3.86",
         }
-        deferred += tuple(step for step in kept if step.sutra in sound_rules)
-        kept = tuple(step for step in kept if step.sutra not in sound_rules)
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra in sound_rules),
+            "सनाद्यन्त grouping or affix classification first",
+        )
     # Let सम्प्रसारण and its पूर्वरूप supply the vowel that receives तुक्.
     absorbed = {step.targets[1] for step in kept if step.sutra == "6.1.16"}
     tuk_deferred = tuple(
@@ -177,8 +233,11 @@ def _propose(
         for step in kept
         if step.sutra in {"6.1.73", "6.1.75"} and absorbed.intersection(step.targets)
     )
-    deferred += tuk_deferred
-    kept = tuple(step for step in kept if step not in tuk_deferred)
+    kept = hold(
+        kept,
+        tuk_deferred,
+        "6.1.16 · establish the vowel before तुक्",
+    )
     # Use the substitute धातु for stem operations and the affix's इट् decision.
     if any(step.sutra in {"2.4.52", "2.4.53", "2.4.54"} for step in kept):
         stem_rules = {
@@ -199,12 +258,23 @@ def _propose(
         }
         if any(step.sutra == "2.4.52" for step in kept):
             stem_rules.add("2.4.53")
-        deferred += tuple(step for step in kept if step.sutra in stem_rules)
-        kept = tuple(step for step in kept if step.sutra not in stem_rules)
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra in stem_rules),
+            "धातु substitution first · recheck stem and इट्",
+        )
     # Settle पुक्, इट् and अतो लोपः before choosing the vowels eligible for substitution.
     # A prohibited इट् proposal must not defer गुण on an अनिट् root.
-    active, _, _ = _resolve_blocks(kept)
-    if any(step.sutra in {"7.3.36", "7.2.35", "6.4.48"} for step in active):
+    active, existing_blocks, _ = _resolve_blocks(kept)
+    prerequisites = {
+        "7.3.36": "7.3.36 (+पुक्)",
+        "7.2.35": "7.2.35 (+इट्)",
+        "6.4.48": "6.4.48 (अ → ∅)",
+    }
+    pending_changes = dict.fromkeys(
+        prerequisites[step.sutra] for step in active if step.sutra in prerequisites
+    )
+    if pending_changes:
         vowel_rules = {
             "6.1.58",
             "6.1.77",
@@ -219,13 +289,20 @@ def _propose(
             "7.3.84",
             "7.3.86",
         }
-        deferred += tuple(step for step in kept if step.sutra in vowel_rules)
-        kept = tuple(step for step in kept if step.sutra not in vowel_rules)
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra in vowel_rules),
+            " + ".join(pending_changes) + " → recheck",
+            existing_blocks,
+        )
     # Resolve the taught final एच् before operations on the resulting junction.
     if any(step.sutra == "6.1.45" for step in kept):
         dependent_vowel_rules = {"6.1.77", "6.1.78", "7.2.115", "7.2.116", "7.3.36"}
-        deferred += tuple(step for step in kept if step.sutra in dependent_vowel_rules)
-        kept = tuple(step for step in kept if step.sutra not in dependent_vowel_rules)
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra in dependent_vowel_rules),
+            "6.1.45 · resolve final एच् first",
+        )
     # Establish the आ substitution or गुण/वृद्धि grade before resolving the vowel
     # junction. Kāśikā on 6.4.77 gives precedence to गुण/वृद्धि.
     active, _, _ = _resolve_blocks(kept)
@@ -234,9 +311,12 @@ def _propose(
         for step in active
     ):
         junction_rules = {"6.1.77", "6.1.78", "6.4.77"}
-        deferred += tuple(step for step in kept if step.sutra in junction_rules)
-        kept = tuple(step for step in kept if step.sutra not in junction_rules)
-    return kept, deferred
+        kept = hold(
+            kept,
+            tuple(step for step in kept if step.sutra in junction_rules),
+            "आ substitution or गुण/वृद्धि → recheck junction",
+        )
+    return kept, tuple(deferrals)
 
 
 def _candidates(state: DerivationState, rules: tuple[Sutra, ...]) -> tuple[Step, ...]:
@@ -371,24 +451,26 @@ def derive(
     seen = set()
     while state not in seen:
         seen.add(state)
-        candidates, deferred = _propose(state, ordered)
+        candidates, deferrals = _propose(state, ordered)
         survivors, blocks, conflicts = _resolve_blocks(candidates)
         choices = tuple(step for step in survivors if step.before != step.after)
         conflicts = conflicts or _unresolved_pairs(state, choices, ordered)
         if conflicts:
             rounds.append(
                 ResolutionRound(
-                    state, candidates, blocks, conflicts=conflicts, deferred=deferred
+                    state, candidates, blocks, conflicts=conflicts, deferrals=deferrals
                 )
             )
             return DerivationResult(state, tuple(rounds), StopReason.UNRESOLVED)
         if not choices:
-            rounds.append(ResolutionRound(state, candidates, blocks, deferred=deferred))
+            rounds.append(
+                ResolutionRound(state, candidates, blocks, deferrals=deferrals)
+            )
             return DerivationResult(state, tuple(rounds), StopReason.SETTLED)
 
         selected = choices[0]
         rounds.append(
-            ResolutionRound(state, candidates, blocks, selected, deferred=deferred)
+            ResolutionRound(state, candidates, blocks, selected, deferrals=deferrals)
         )
         state = selected.after
 

@@ -116,6 +116,14 @@ from the local `SUTRAS` registry; catalogue inclusion does not imply that a
 rule is implemented. App notes use existing supporting-rule descriptions or
 rule-class documentation, with links to their source explanations.
 
+Teaching citations refer to verified slides from Neelesh Bodas's
+[_Kṛdantaprakaraṇam_ lecture series](https://drive.google.com/drive/folders/1NigbG7PE0Sk7Ywo1te-ymeJ6aliQoebF).
+`TEACHING_SLIDES` in `sutra_catalogue.py` records lecture and slide numbers
+alongside the specific point each slide supports. For 6.4.77, lecture 21,
+slide 9 explains इयङ् and उवङ्, and lecture 12, slide 8 explains the general
+अपवाद principle. The direct attribution of यणादेशापवाद comes from the
+[Nyāsa on 6.4.77](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.4.77.htm).
+
 Dhātu cards show an original-form reference throughout the derivation. They
 prefer a manually checked `svara_reference`, then preserve any svaras already
 present in the input. For unaccented inputs, the bundled Vidyut form is used

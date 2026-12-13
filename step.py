@@ -242,6 +242,7 @@ class DerivationState:
 class RuleExplanation:
     sutra: str
     reason: str
+    summary: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

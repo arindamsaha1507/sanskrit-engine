@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from step import BlockedApplication, DerivationState, ElementRef, Step
+from step import BlockedApplication, DerivationState, ElementRef, RuleExplanation, Step
 from sutra import Sutra
 from sutras.adhyaya_01.pada_01._grade import grade_target_groups
 from sutras.adhyaya_07.pada_02.sutra_114 import MrijerVriddhih
@@ -34,6 +34,35 @@ class KngitiCha(Sutra):
             )
         )
 
+    def _ngidvat_reasons(
+        self, state: DerivationState, targets: tuple[ElementRef, ...]
+    ) -> tuple[tuple[str, str], ...]:
+        """Identify adjacent affixes with recorded ङित् treatment on these bases."""
+        treatments = {f.bearer: f for f in state.designations if f.name == "ङिद्वत्"}
+        if not treatments:
+            return ()
+        groups = {group.ref: group for group in state.groups}
+        positions = {v.ref: i for i, v in enumerate(state.visible_varnas())}
+        reasons = []
+        for link in state.attachments:
+            fact = treatments.get(link.affix)
+            base, affix = groups[link.base], groups[link.affix]
+            if fact is None or not set(targets).intersection(base.members):
+                continue
+            left, right = state.visible_varnas(base), state.visible_varnas(affix)
+            if (
+                left
+                and right
+                and positions[right[0].ref] == positions[left[-1].ref] + 1
+            ):
+                reasons.append(
+                    (
+                        f"{affix.original_form} is treated as ङित् under {fact.sutra}, so 1.1.5 prevents the grade change to {base.original_form}.",
+                        f"{affix.original_form} → ङित् ({fact.sutra})",
+                    )
+                )
+        return tuple(dict.fromkeys(reasons))
+
     def find_targets(
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:
@@ -50,10 +79,22 @@ class KngitiCha(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> Step:
+        reasons = self._ngidvat_reasons(before, targets)
+        explanation = (
+            RuleExplanation(
+                self.sutra_id,
+                " ".join(reason for reason, _ in reasons),
+                " · ".join(dict.fromkeys(summary for _, summary in reasons)),
+            )
+            if reasons
+            else None
+        )
         return replace(
             super().record(before, after, targets),
             blocked_applications=tuple(
-                block for block in self._blocks(before) if block.targets == targets
+                replace(block, explanation=explanation)
+                for block in self._blocks(before)
+                if block.targets == targets
             ),
         )
 
