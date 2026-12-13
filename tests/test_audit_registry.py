@@ -57,10 +57,14 @@ class AuditRegistryTest(TestCase):
                 row = run_audit("tumun", [entry]).rows[0]
                 self.assertEqual((row.actual, row.status), (form, "Matching"))
 
-    def test_kit_jnane_takes_it_and_ki_jnane_keeps_its_anit_reading(self) -> None:
+    def test_it_metadata_distinguishes_nearby_dhatupatha_entries(self) -> None:
         for index, settva, accent, expected in (
             ("03.0021", "S", "उदात्तोपदेशः", "केतितुम्"),
             ("03.0020", "A", "अनुदात्तोपदेशः", "केतुम्"),
+            ("04.0121", "S", "उदात्तोपदेशः", "पोषितुम्"),
+            ("04.0079", "A", "अनुदात्तोपदेशः", "पोष्टुम्"),
+            ("04.0127", "S", "उदात्तोपदेशः", "स्वेदितुम्"),
+            ("04.0085", "A", "अनुदात्तोपदेशः", "स्वेत्तुम्"),
         ):
             with self.subTest(index=index):
                 entry = find_dhatus(index)[0]
@@ -69,6 +73,19 @@ class AuditRegistryTest(TestCase):
                 (row,) = run_audit("tumun", [entry]).rows
                 self.assertEqual((row.actual, row.status), (expected, "Matching"))
                 self.assertEqual("7.2.35" in row.rules, settva == "S")
+
+    def test_rikshi_keeps_final_i_in_both_audits(self) -> None:
+        entry = find_dhatus("05.0038")[0]
+        self.assertEqual(entry.aupadeshika, "ऋक्षि")
+        self.assertEqual(entry.settva, "S")
+        self.assertEqual(entry.pronunciation_only, ())
+        (root,) = run_audit("dhatu", [entry]).rows
+        self.assertEqual((root.actual, root.status), ("ऋक्षि", "Matching"))
+        self.assertNotIn("source.pronunciation", root.rules)
+        (tumun,) = run_audit("tumun", [entry]).rows
+        self.assertEqual((tumun.actual, tumun.status), ("ऋक्षयितुम्", "Matching"))
+        self.assertLess(tumun.rules.index("7.2.35"), tumun.rules.index("7.3.84"))
+        self.assertLess(tumun.rules.index("7.3.84"), tumun.rules.index("6.1.78"))
 
     def test_required_upasargas_are_part_of_the_tumun_derivation(self) -> None:
         for index, prefix, form in (
@@ -139,6 +156,9 @@ class AuditRegistryTest(TestCase):
         from streamlit.testing.v1 import AppTest
 
         result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "04.0062")])
+        matching, nah = result.rows
+        mismatch = replace(nah, actual="नढुम्", status="Mismatching")
+        result = replace(result, rows=(matching, mismatch))
         app = AppTest.from_file("../app.py").run(timeout=60)
         app.switch_page("app_pages/audit.py").run()
         app.selectbox[0].select("tumun").run()

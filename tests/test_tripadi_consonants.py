@@ -144,8 +144,8 @@ class TripadiConsonantsTest(TestCase):
         step = next(step for step in result.steps if step.sutra == "8.2.32")
         self.assertEqual(render_varnas(step.after.visible_varnas()), "अदुघ्")
 
-    def test_gha_exception_allows_dha_on_a_separate_root(self):
-        state = DerivationState.from_forms("दह्", "त", "लेह्", "त")
+    def test_ha_substitutions_can_apply_on_separate_roots(self):
+        state = DerivationState.from_forms("दह्", "त", "नह्", "त", "लेह्", "त")
         state = replace(
             state,
             designations=tuple(
@@ -154,11 +154,47 @@ class TripadiConsonantsTest(TestCase):
         )
         result = derive(state)
         self.assertIs(result.stop_reason, StopReason.SETTLED)
-        self.assertEqual(render_varnas(result.state.visible_varnas()), "दग्धलेढ")
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "दग्धनद्धलेढ")
         self.assertEqual(
-            [step.sutra for step in result.steps if step.sutra in {"8.2.31", "8.2.32"}],
-            ["8.2.32", "8.2.31"],
+            [
+                step.sutra
+                for step in result.steps
+                if step.sutra in {"8.2.31", "8.2.32", "8.2.34"}
+            ],
+            ["8.2.32", "8.2.34", "8.2.31"],
         )
+
+    def test_nah_takes_dental_dha_in_tumun(self):
+        initial = DerivationState.from_forms(find_dhatus("04.0062")[0])
+        result = derive(initial, tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "नद्धुम्")
+        self.assertEqual(
+            [s.sutra for s in result.steps][-3:], ["8.2.34", "8.2.40", "8.4.53"]
+        )
+        self.assertTrue(
+            any(
+                (b.blocker.sutra, b.candidate.sutra) == ("8.2.34", "8.2.31")
+                for round_ in result.rounds
+                for b in round_.blocks
+            )
+        )
+        self.assertFalse(derive(result.state, tumun_rules()).steps)
+
+    def test_nah_takes_dental_dha_at_an_explicit_padanta(self):
+        root = find_dhatus("04.0062")[0]
+        initial = DerivationState.from_forms(root, "अ")
+        self.assertNotIn("8.2.34", [step.sutra for step in derive(initial).steps])
+        marked = replace(
+            initial,
+            designations=(
+                *initial.designations,
+                Designation(initial.groups[0].ref, "पद", "test"),
+            ),
+        )
+        result = derive(marked)
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual([s.sutra for s in result.steps][-2:], ["8.2.34", "8.2.39"])
 
     def test_guh_tumun_with_and_without_it(self):
         initial = DerivationState.from_forms(find_dhatus("01.1043")[0])

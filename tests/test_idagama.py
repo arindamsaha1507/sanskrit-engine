@@ -120,7 +120,8 @@ class IdagamaTest(TestCase):
         self.assertNotIn("7.2.35", [s.sutra for s in result.steps])
 
     def test_explicit_source_annotation_supplies_unwritten_accent(self):
-        root = find_dhatus("04.0121")[0]
+        # Use the unaccented input spelling without Vidyut's accent reference.
+        root = replace(find_dhatus("04.0079")[0], base_index="test")
         self.assertIn("अनुदात्तोपदेशः", root.tags)
         result = derive(DerivationState.from_forms(root), reversed(tumun_rules()))
         self.assertIs(result.stop_reason, StopReason.SETTLED)

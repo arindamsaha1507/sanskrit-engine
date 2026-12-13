@@ -38,7 +38,6 @@ SVARA_REFERENCES = {
 # Explicitly identified non-root varṇas, indexed in the source spelling.
 PRONUNCIATION_ONLY = {
     "02.0007": ("चक्षिङ्", ((4, "इ"),)),
-    "05.0038": ("ऋक्षि", ((3, "इ"),)),
 }
 CITATION_ONLY = {
     "01.0925": ("छदिः", ((3, "इ"), (4, "ः"))),

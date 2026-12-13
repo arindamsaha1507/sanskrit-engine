@@ -100,7 +100,6 @@ class DhatuDerivationAuditTest(TestCase):
         cases = {
             "01.0925": ("छदिः", "छद्", "source.citation", 2),
             "01.1166": ("ऋति", "ऋत्", "source.citation", 1),
-            "05.0038": ("ऋक्षि", "ऋक्ष्", "source.pronunciation", 1),
         }
         for index, (taught, expected, source_rule, targets) in cases.items():
             with self.subTest(index=index):

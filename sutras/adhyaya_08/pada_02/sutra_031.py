@@ -14,5 +14,9 @@ class HoDhah(BeforeJhalOrPadaEnd):
 
     def matches(self, state: DerivationState) -> tuple[ElementRef, ...]:
         # 8.2.31 still sees ह् under पूर्वत्रासिद्धम् after the अपवाद has acted.
-        resolved = {v.ref for v in state.varnas if ("8.2.32", "ह्") in v.sound_history}
+        resolved = {
+            v.ref
+            for v in state.varnas
+            if ("8.2.32", "ह्") in v.sound_history or ("8.2.34", "ह्") in v.sound_history
+        }
         return tuple(ref for ref in super().matches(state) if ref not in resolved)

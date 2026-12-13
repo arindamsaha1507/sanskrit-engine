@@ -68,6 +68,7 @@ from sutras.adhyaya_06.pada_04.sutra_112 import (
 )
 from sutras.adhyaya_06.pada_01.varttika_satva_pratishedha import SatvaPratishedha
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
+from sutras.adhyaya_07.pada_01.sutra_060 import MasjinashorJhali
 from sutras.adhyaya_07.pada_01.sutra_061 import RadhijabhorAchi
 from sutras.adhyaya_07.pada_01.sutra_062 import NetyAlitiRadheh
 from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
@@ -89,6 +90,7 @@ from sutras.adhyaya_08.pada_02.sutra_029 import SkohSamyogadyorAnteCha
 from sutras.adhyaya_08.pada_02.sutra_030 import ChohKuh
 from sutras.adhyaya_08.pada_02.sutra_031 import HoDhah
 from sutras.adhyaya_08.pada_02.sutra_032 import DaderDhatorGhah
+from sutras.adhyaya_08.pada_02.sutra_034 import NahoDhah
 from sutras.adhyaya_08.pada_02.sutra_036 import VrashchadibhyahShah
 from sutras.adhyaya_08.pada_02.sutra_037 import EkachoBashoBhash
 from sutras.adhyaya_08.pada_02.sutra_039 import JhalamJashoNte
@@ -172,6 +174,7 @@ SUTRAS: dict[str, Sutra] = {
         MitamHrasvah(),
         ShnabhyastayorAtah(),
         IditoNumDhatoh(),
+        MasjinashorJhali(),
         RadhijabhorAchi(),
         NetyAlitiRadheh(),
         EkachaUpadesheAnudattat(),
@@ -193,6 +196,7 @@ SUTRAS: dict[str, Sutra] = {
         ChohKuh(),
         HoDhah(),
         DaderDhatorGhah(),
+        NahoDhah(),
         VrashchadibhyahShah(),
         EkachoBashoBhash(),
         JhalamJashoNte(),

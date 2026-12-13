@@ -16,6 +16,7 @@ The following user-confirmed corrections are applied to the snapshot:
 | 01.0648 | aupadeshik | क्षीवुँ    | क्षिवुँ   |
 | 01.1048 | dhatu      | सूर्क्ष्य् | सूक्ष्य्  |
 | 01.1048 | aupadeshik | षूर्क्ष्यँ | षूक्ष्यँ  |
+| 05.0038 | dhatu      | ऋक्ष्      | ऋक्षि     |
 | 10.0180 | dhatu      | गूद्       | गूर्द्    |
 | 10.0397 | aupadeshik | रन्ह्      | रन्हँ     |
 | 10.0470 | dhatu      | कर्ण       | कर्ण्     |
@@ -23,6 +24,23 @@ The following user-confirmed corrections are applied to the snapshot:
 For 03.0021 कितँ ज्ञाने, the local snapshot uses सेट् and उदात्तोपदेशः,
 following the [accented Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/dhatupatha_index_svara.pdf#page=11)
 and Vidyut's `kita~` reading. This gives केतितुम् in the तुमुन् audit.
+
+For 04.0121 पुषँ विभागे, the local snapshot uses सेट् and उदात्तोपदेशः.
+The [Dhātupāṭha index](https://sanskritdocuments.org/doc_z_misc_major_works/Dhatupatha-dhatu-Index-CorrAug14.pdf#page=46)
+lists this entry as सेट्, and Vidyut reads `puza~`. This agrees with
+पोषितुम् in the [published कृदन्त tab](https://ashtadhyayi.com/dhatu/04.0121?tab=krut).
+
+For 04.0127 ञिष्विदाँ गात्रप्रक्षरणे, the local snapshot uses सेट् and
+उदात्तोपदेशः, following Vidyut's `YizvidA~` and स्वेदितुम् in the
+[published कृदन्त tab](https://ashtadhyayi.com/dhatu/04.0127?tab=krut).
+The [Kāśikā on 7.2.10](https://avg-sanskrit.org/sutras/7-2-10.html) also
+distinguishes उदात्त ञिष्विदा from the अनिट् reading that yields स्वेत्ता.
+
+For 05.0038 ऋक्षि हिंसायाम्, the local snapshot retains final इ and lists the
+root as सेट्, following the [published कृदन्त forms](https://ashtadhyayi.com/dhatu/05.0038?tab=krut),
+including ऋक्षियित and ऋक्षयितुम्. The upstream catalogue marks it अनिट्
+and describes इ as उच्चारणार्थ. With इ retained, the root has two vowels,
+so 7.2.10 does not block इट्. The अनुदात्त accent on ऋ is retained.
 
 For 02.0007 चक्षिङ्, the इ is explicitly identified as उच्चारणार्थ, based on
 the user's explanation. This annotation is kept separately from the source
@@ -35,7 +53,6 @@ These source forms are retained; their underlying aupadeśika forms are unclear:
 - 01.0925 छदिः: the source describes इः as a धातु-निर्देश involving इक्,
   with इ indicating मित्त्व.
 - 01.1166 ऋति: a सौत्र धातु, described as त्-final but cited with इ.
-- 05.0038 ऋक्षि: the source explicitly describes इ as उच्चारणार्थ.
 
 The audit excludes the explicitly identified citation or pronunciation
 material when deriving the root. This is not a general implementation of इक्,
