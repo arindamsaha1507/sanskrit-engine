@@ -14,6 +14,34 @@ from sutras.adhyaya_07.pada_02.sutra_010 import ekach_anudatta
 
 
 class IdagamaTest(TestCase):
+    def test_grah_lengthens_existing_it_outside_lit(self):
+        initial = DerivationState.from_forms(find_dhatus("09.0071")[0])
+        result = derive(initial, tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "ग्रहीतुम्")
+        (lengthening,) = [step for step in result.steps if step.sutra == "7.2.37"]
+        (augment,) = lengthening.targets
+        ordinary_it = Designation(augment, "इट्", "7.2.35")
+        self.assertIn(ordinary_it, lengthening.before.designations)
+        self.assertIn(ordinary_it, lengthening.after.designations)
+        self.assertEqual(SUTRAS["7.2.37"].apply(result.state), ())
+
+        affix = lengthening.before.attachments[-1].affix
+        lit = replace(
+            lengthening.before,
+            designations=lengthening.before.designations
+            + (Designation(affix, "लिट्", "3.2.115"),),
+        )
+        self.assertEqual(SUTRAS["7.2.37"].apply(lit), ())
+        cinvad = replace(
+            lengthening.before,
+            designations=tuple(
+                replace(fact, sutra="6.4.62") if fact == ordinary_it else fact
+                for fact in lengthening.before.designations
+            ),
+        )
+        self.assertEqual(SUTRAS["7.2.37"].apply(cinvad), ())
+
     def test_set_roots_get_one_augment_inside_the_affix(self):
         for root, expected in (("पठ्", "पठितुम्"), ("लिख्", "लेखितुम्"), ("तॄ", "तरितुम्")):
             with self.subTest(root=root):

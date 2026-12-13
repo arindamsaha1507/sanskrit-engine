@@ -76,6 +76,7 @@ from sutras.adhyaya_07.pada_01.sutra_061 import RadhijabhorAchi
 from sutras.adhyaya_07.pada_01.sutra_062 import NetyAlitiRadheh
 from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
 from sutras.adhyaya_07.pada_02.sutra_035 import ArdhadhatukasyaIdValadeh
+from sutras.adhyaya_07.pada_02.sutra_037 import GrahoAlitiDirghah
 from sutras.adhyaya_07.pada_02.sutra_114 import MrijerVriddhih
 from sutras.adhyaya_07.pada_02.sutra_115 import AchoNniti
 from sutras.adhyaya_07.pada_02.sutra_116 import AtaUpadhayah
@@ -184,6 +185,7 @@ SUTRAS: dict[str, Sutra] = {
         NetyAlitiRadheh(),
         EkachaUpadesheAnudattat(),
         ArdhadhatukasyaIdValadeh(),
+        GrahoAlitiDirghah(),
         MrijerVriddhih(),
         AchoNniti(),
         AtaUpadhayah(),
