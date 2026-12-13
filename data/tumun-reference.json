@@ -1165,7 +1165,7 @@
     "02.0004": ["दोग्धुम्"],
     "02.0005": ["देग्धुम्"],
     "02.0006": ["लेढुम्"],
-    "02.0007": ["चष्टुम्"],
+    "02.0007": ["ख्यातुम्", "क्शातुम्"],
     "02.0008": ["ईरितुम्"],
     "02.0009": ["ईडितुम्"],
     "02.0010": ["ईशितुम्"],
@@ -2251,6 +2251,12 @@
       "forms": [],
       "note": "Ashtadhyayi.com lists 01.0923 ज्ञा मारणतोषणनिशामनेषु as a घटादि cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् in the specified senses. The site displays no independent कृदन्त forms for this entry.",
       "source_url": "https://ashtadhyayi.com/dhatu/01.0923?tab=krut"
+    },
+    "02.0007": {
+      "upstream_forms": ["चष्टुम्"],
+      "forms": ["ख्यातुम्", "क्शातुम्"],
+      "note": "Local correction: slide 14 of Neelesh Bodas’s Kṛdanta Prakaraṇam gives ख्या and क्शा as the आर्धधातुक substitutes for चक्षिङ् under 2.4.54 चक्षिङः ख्याञ्. With तुमुन् the corresponding forms are ख्यातुम् and क्शातुम्.",
+      "source_url": "https://drive.google.com/file/d/11lcR4kyT0vXxCmQKkaGZrSz8PY0McagK/view?usp=sharing"
     }
   }
 }

@@ -121,6 +121,9 @@ class EdgeItSutra(SingleVarnaItSutra):
     ) -> str:
         group, varna = self.matches(before)[targets[0]]
         position = "initial" if self.initial else "final"
-        return (
-            f"The {position} {varna.sound} in उपदेश {group.original_form} receives इत्."
+        upadesha = (
+            group.dhatu_adesha.aupadeshika
+            if group.dhatu_adesha is not None
+            else group.original_form
         )
+        return f"The {position} {varna.sound} in उपदेश {upadesha} receives इत्."

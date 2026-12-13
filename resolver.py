@@ -154,7 +154,7 @@ def _propose(
         deferred += tuple(step for step in kept if step.sutra in sound_rules)
         kept = tuple(step for step in kept if step.sutra not in sound_rules)
     # Use the substitute धातु for stem operations and the affix's इट् decision.
-    if any(step.sutra in {"2.4.52", "2.4.53"} for step in kept):
+    if any(step.sutra in {"2.4.52", "2.4.53", "2.4.54"} for step in kept):
         stem_rules = {
             "3.1.32",
             "3.4.114",

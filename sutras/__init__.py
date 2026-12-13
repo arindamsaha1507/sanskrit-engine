@@ -31,6 +31,7 @@ from sutras.adhyaya_01.pada_04.sutra_002 import VipratishedheParamKaryam
 from sutras.adhyaya_02.pada_04.sutra_035 import Ardhadhatuke
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
+from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
 from sutras.adhyaya_03.pada_01.sutra_001 import Pratyayah
 from sutras.adhyaya_03.pada_01.sutra_002 import Parashcha
 from sutras.adhyaya_03.pada_01.sutra_003 import Adyudattashcha
@@ -51,6 +52,8 @@ from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_06.pada_01.sutra_077 import IkoYanAchi
 from sutras.adhyaya_06.pada_01.sutra_078 import EchoYavayavah
+from sutras.adhyaya_06.pada_03.sutra_111 import DhralopePurvasyaDirghonah
+from sutras.adhyaya_06.pada_03.sutra_112 import SahivahorOdAvarnasya
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
 from sutras.adhyaya_06.pada_04.sutra_089 import UdupadhayaGohah
@@ -72,8 +75,10 @@ from sutras.adhyaya_07.pada_04.sutra_062 import KuhoshChuh
 from sutras.adhyaya_07.pada_04.sutra_079 import Sanyatah
 from sutras.adhyaya_08.pada_02.sutra_001 import PurvatraAsiddham
 from sutras.adhyaya_08.pada_02.sutra_018 import KripoRoLah
+from sutras.adhyaya_08.pada_02.sutra_029 import SkohSamyogadyorAnteCha
 from sutras.adhyaya_08.pada_02.sutra_030 import ChohKuh
 from sutras.adhyaya_08.pada_02.sutra_031 import HoDhah
+from sutras.adhyaya_08.pada_02.sutra_032 import DaderDhatorGhah
 from sutras.adhyaya_08.pada_02.sutra_036 import VrashchadibhyahShah
 from sutras.adhyaya_08.pada_02.sutra_037 import EkachoBashoBhash
 from sutras.adhyaya_08.pada_02.sutra_039 import JhalamJashoNte
@@ -123,6 +128,7 @@ SUTRAS: dict[str, Sutra] = {
         Ardhadhatuke(),
         AsterBhuh(),
         BruvoVachih(),
+        ChakshingahKhyan(),
         Pratyayah(),
         Parashcha(),
         Adyudattashcha(),
@@ -144,6 +150,8 @@ SUTRAS: dict[str, Sutra] = {
         Dirghat(),
         IkoYanAchi(),
         EchoYavayavah(),
+        DhralopePurvasyaDirghonah(),
+        SahivahorOdAvarnasya(),
         AtoLopah(),
         AchiShnudhatubhruvam(),
         UdupadhayaGohah(),
@@ -164,8 +172,10 @@ SUTRAS: dict[str, Sutra] = {
         Sanyatah(),
         PurvatraAsiddham(),
         KripoRoLah(),
+        SkohSamyogadyorAnteCha(),
         ChohKuh(),
         HoDhah(),
+        DaderDhatorGhah(),
         VrashchadibhyahShah(),
         EkachoBashoBhash(),
         JhalamJashoNte(),

@@ -45,7 +45,11 @@ class DhatuAdeshaTest(TestCase):
                     self.assertIn("7.2.35", row.rules)
 
     def test_an_attached_ardhadhatuka_affix_licenses_the_substitution(self):
-        for index, rule in (("02.0039", "2.4.53"), ("02.0060", "2.4.52")):
+        for index, rule in (
+            ("02.0039", "2.4.53"),
+            ("02.0060", "2.4.52"),
+            ("02.0007", "2.4.54"),
+        ):
             with self.subTest(index=index):
                 initial = DerivationState.from_forms(find_dhatus(index)[0])
                 for affix, licensing in (
@@ -57,6 +61,31 @@ class DhatuAdeshaTest(TestCase):
                     self.assertEqual(
                         rule in [step.sutra for step in result.steps], licensing
                     )
+
+    def test_chakshing_uses_khyan_for_tumun(self):
+        entry = find_dhatus("02.0007")[0]
+        (row,) = run_audit("tumun", [entry]).rows
+        self.assertEqual((row.actual, row.status), ("ख्यातुम्", "Matching"))
+        self.assertEqual(row.expected, ("ख्यातुम्", "क्शातुम्"))
+        self.assertIn("slide 14", row.reference_note)
+        self.assertLess(row.rules.index("2.4.54"), row.rules.index("3.3.10"))
+        self.assertNotIn("7.2.35", row.rules)
+
+        initial = DerivationState.from_forms(entry)
+        result = derive(initial, tumun_rules())
+        base = result.state.groups[0]
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(base.dhatupatha_entry, entry)
+        assert base.dhatu_adesha is not None
+        self.assertEqual(
+            (base.dhatu_adesha.aupadeshika, base.dhatu_adesha.pada), ("ख्याञ्", "U")
+        )
+        self.assertTrue(
+            any(
+                step.sutra == "1.3.3" and "ख्याञ्" in step.reason for step in result.steps
+            )
+        )
+        self.assertFalse(derive(result.state, tumun_rules()).steps)
 
     def test_other_as_entries_keep_their_lexical_forms(self):
         for index in ("01.1029", "04.0106"):

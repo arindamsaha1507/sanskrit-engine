@@ -58,11 +58,14 @@ class DhatuAdesha(Sutra):
     ) -> DerivationState | None:
         if targets not in self.find_targets(state):
             return None
-        substitute = find_dhatus(self.substitute_index)[0]
+        substitute = self.substitute()
         for ref in targets:
             base = next(group for group in state.groups if group.ref == ref)
             state = self._substitute(state, base, substitute)
         return state
+
+    def substitute(self) -> Dhatu:
+        return find_dhatus(self.substitute_index)[0]
 
     def _substitute(
         self, state: DerivationState, base: VarnaGroup, substitute: Dhatu

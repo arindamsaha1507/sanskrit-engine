@@ -1,4 +1,4 @@
-"""8.2.30–31, 39–40: term/pada boundaries, धा exception and असिद्धत्व."""
+"""Tripādī consonant rules, term and पद boundaries, and असिद्धत्व."""
 
 from dataclasses import replace
 from unittest import TestCase
@@ -10,6 +10,7 @@ from render import render_varnas
 from resolver import StopReason, derive
 from step import DerivationState, Designation
 from sutras import SUTRAS
+from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
 
 
 def pada(*forms):
@@ -20,6 +21,145 @@ def pada(*forms):
 
 
 class TripadiConsonantsTest(TestCase):
+    def test_cluster_initial_lopa_precedes_kutva_and_shtutva(self):
+        for root, intermediate, expected, following_rule in (
+            ("मस्ज्", "मज्त", "मक्त", "8.2.30"),
+            ("तक्ष्", "तष्त", "तष्ट", "8.4.41"),
+        ):
+            with self.subTest(root=root):
+                result = derive(DerivationState.from_forms(root, "त"))
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(result.steps[0].sutra, "8.2.29")
+                self.assertEqual(
+                    render_varnas(result.steps[0].after.visible_varnas()), intermediate
+                )
+                self.assertEqual(result.steps[1].sutra, following_rule)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+
+    def test_cluster_initial_lopa_requires_jhal_or_an_explicit_padanta(self):
+        rule = SUTRAS["8.2.29"]
+        for state in (
+            DerivationState.from_forms("तक्ष्", "इ"),
+            DerivationState.from_forms("तक्ष्"),
+            DerivationState.from_forms("तक्ष्त"),
+            pada("पयःशक्"),
+        ):
+            with self.subTest(forms=[g.original_form for g in state.groups]):
+                self.assertFalse(rule.apply(state))
+
+        (step,) = rule.apply(pada("भृस्ज्", "औ"))
+        self.assertEqual(render_varnas(step.after.visible_varnas()), "भृजौ")
+
+        (step,) = rule.apply(pada("स्क्त्"))
+        self.assertEqual(render_varnas(step.after.visible_varnas()), "क्त्")
+        self.assertFalse(rule.apply(step.after))
+
+    def test_cluster_initial_lopa_in_bhrasj_tumun(self):
+        root = find_dhatus("06.0004")[0]
+        result = derive(DerivationState.from_forms(root), tumun_rules())
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "भ्रष्टुम्")
+        self.assertEqual(
+            [s.sutra for s in result.steps][-3:], ["8.2.29", "8.2.36", "8.4.41"]
+        )
+
+    def test_sah_and_vah_take_o_after_dha_lopa(self):
+        full_rules = tumun_rules()
+        without_it = tuple(rule for rule in full_rules if rule.sutra_id != "7.2.35")
+        for index, expected, rules in (
+            ("01.0988", "सोढुम्", without_it),
+            ("01.1159", "वोढुम्", full_rules),
+        ):
+            with self.subTest(index=index):
+                initial = DerivationState.from_forms(find_dhatus(index)[0])
+                result = derive(initial, rules)
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), expected)
+                self.assertEqual(
+                    [step.sutra for step in result.steps][-2:], ["8.3.13", "6.3.112"]
+                )
+                self.assertFalse(derive(result.state, rules).steps)
+
+        # With इट्, सह् retains ह् and the ओ substitution has no trigger.
+        initial = DerivationState.from_forms(find_dhatus("01.0988")[0])
+        result = derive(initial, full_rules)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "सहितुम्")
+        self.assertNotIn("6.3.112", [step.sutra for step in result.steps])
+
+    def test_o_substitution_accepts_long_a_but_requires_lopa_provenance(self):
+        initial = DerivationState.from_forms(find_dhatus("01.1159")[0])
+        result = derive(initial, tumun_rules())
+        step = next(step for step in result.steps if step.sutra == "6.3.112")
+        (target,) = step.targets
+        state = replace(
+            step.before,
+            varnas=tuple(
+                replace(v, sound="आ") if v.ref == target else v
+                for v in step.before.varnas
+            ),
+        )
+        rule = SUTRAS["6.3.112"]
+        (long_a_step,) = rule.apply(state)
+        self.assertEqual(render_varnas(long_a_step.after.visible_varnas()), "वोढुम्")
+        unmarked = replace(
+            state,
+            designations=tuple(f for f in state.designations if f.sutra != "8.3.13"),
+        )
+        self.assertFalse(rule.apply(unmarked))
+
+    def test_d_initial_roots_take_gha_in_tumun(self):
+        for index, form in (
+            ("01.1146", "दग्धुम्"),
+            ("02.0004", "दोग्धुम्"),
+            ("02.0005", "देग्धुम्"),
+        ):
+            with self.subTest(index=index):
+                root = find_dhatus(index)[0]
+                result = derive(DerivationState.from_forms(root), tumun_rules())
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(render_varnas(result.state.visible_varnas()), form)
+                self.assertIn("8.2.32", [step.sutra for step in result.steps])
+                self.assertNotIn("8.2.31", [step.sutra for step in result.steps])
+                self.assertTrue(
+                    any(
+                        (b.blocker.sutra, b.candidate.sutra) == ("8.2.32", "8.2.31")
+                        for round_ in result.rounds
+                        for b in round_.blocks
+                    )
+                )
+                self.assertFalse(derive(result.state, tumun_rules()).steps)
+
+    def test_d_initial_scope_uses_the_taught_root_at_padanta(self):
+        state = derive(DerivationState.from_forms(find_dhatus("02.0004")[0])).state
+        base = state.groups[0]
+        augmented = AdyantauTakitau.place_tit(
+            state, state.visible_varnas(base)[0], "अ", "अट्", "6.4.71"
+        )
+        self.assertFalse(SUTRAS["8.2.32"].apply(augmented))
+        marked = replace(
+            augmented,
+            designations=(*augmented.designations, Designation(base.ref, "पद", "test")),
+        )
+        result = derive(marked)
+        step = next(step for step in result.steps if step.sutra == "8.2.32")
+        self.assertEqual(render_varnas(step.after.visible_varnas()), "अदुघ्")
+
+    def test_gha_exception_allows_dha_on_a_separate_root(self):
+        state = DerivationState.from_forms("दह्", "त", "लेह्", "त")
+        state = replace(
+            state,
+            designations=tuple(
+                Designation(group.ref, "धातु", "test") for group in state.groups[::2]
+            ),
+        )
+        result = derive(state)
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "दग्धलेढ")
+        self.assertEqual(
+            [step.sutra for step in result.steps if step.sutra in {"8.2.31", "8.2.32"}],
+            ["8.2.32", "8.2.31"],
+        )
+
     def test_guh_tumun_with_and_without_it(self):
         initial = DerivationState.from_forms(find_dhatus("01.1043")[0])
         result = derive(initial, tumun_rules())

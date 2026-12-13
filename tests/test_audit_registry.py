@@ -106,7 +106,7 @@ class AuditRegistryTest(TestCase):
     def test_page_runs_only_selected_audit_and_retains_results(self) -> None:
         from streamlit.testing.v1 import AppTest
 
-        result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "01.1159")])
+        result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "04.0062")])
         app = AppTest.from_file("../app.py").run(timeout=60)
         app.switch_page("app_pages/audit.py").run()
         app.selectbox[0].select("tumun").run()
@@ -114,7 +114,7 @@ class AuditRegistryTest(TestCase):
             app.button[0].click().run()
             run.assert_called_once_with("tumun")
         self.assertFalse(app.exception)
-        self.assertEqual(app.dataframe[0].value.iloc[0]["Dhātu"], "वह्")
+        self.assertEqual(app.dataframe[0].value.iloc[0]["Dhātu"], "नह्")
         app.multiselect[0].set_value(["Matching"]).run()
         self.assertEqual(app.dataframe[0].value.iloc[0]["Derived"], "कर्तुम्")
         app.selectbox[0].select("dhatu").run()
