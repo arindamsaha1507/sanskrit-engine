@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from step import BlockedApplication, DerivationState, ElementRef, Step, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01._grade import DIDHI_VEVI
 from sutras.adhyaya_06.pada_01.sutra_077 import IkoYanAchi
 from sutras.adhyaya_06.pada_01.sutra_078 import AC
 from sutras.adhyaya_07.pada_03.sutra_084 import substitute_vowels
@@ -39,6 +40,7 @@ class AchiShnudhatubhruvam(Sutra):
         groups = {group.ref: group for group in state.groups}
         visible = state.visible_varnas()
         refs = []
+        lopa_refs = []
         for link in state.attachments:
             base, affix = groups[link.base], groups[link.affix]
             names = {f.name for f in state.designations_for(affix.ref)}
@@ -47,7 +49,8 @@ class AchiShnudhatubhruvam(Sutra):
             left, right = state.visible_varnas(base), state.visible_varnas(affix)
             if not left or not right or left[-1].sound not in SUBSTITUTES:
                 continue
-            if right[0].sound.removesuffix("३") not in AC or (
+            initial = right[0].sound.removesuffix("३")
+            if initial not in AC or (
                 visible.index(right[0]) != visible.index(left[-1]) + 1
             ):
                 continue
@@ -59,8 +62,17 @@ class AchiShnudhatubhruvam(Sutra):
                     for group in state.groups
                 )
             ):
-                refs.append(left[-1].ref)
-        return (tuple(dict.fromkeys(refs)),) if refs else ()
+                entry = base.dhatu_adesha or base.dhatupatha_entry
+                if (
+                    entry is not None
+                    and entry.base_index in DIDHI_VEVI
+                    and initial in {"इ", "ई"}
+                ):
+                    lopa_refs.append(left[-1].ref)
+                else:
+                    refs.append(left[-1].ref)
+        # 7.4.53 blocks only the competing इयङ्, leaving other junctions active.
+        return tuple(tuple(dict.fromkeys(part)) for part in (refs, lopa_refs) if part)
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]

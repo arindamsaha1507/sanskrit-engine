@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01._grade import grade_target_groups
 from sutras.adhyaya_01.pada_02.sutra_001 import affix_it_sounds
 from sutras.adhyaya_06.pada_04.sutra_048 import has_final_a_lopa
 from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
@@ -126,9 +127,11 @@ class Sarvadhatukardhadhatukayoh(Sutra):
     ) -> tuple[tuple[ElementRef, ...], ...]:
         # Separate blocked targets so 1.1.5 cannot suppress an unrelated base.
         return tuple(
-            refs
+            targets
             for blocked in (False, True)
-            if (refs := self.targets_by_prohibition(state, prohibited=blocked))
+            for targets in grade_target_groups(
+                state, self.targets_by_prohibition(state, prohibited=blocked)
+            )
         )
 
     def transform(

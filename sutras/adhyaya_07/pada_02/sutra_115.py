@@ -11,6 +11,7 @@ from step import (
     VarnaGroup,
 )
 from sutra import Sutra
+from sutras.adhyaya_01.pada_01._grade import grade_target_groups
 from sutras.adhyaya_06.pada_04.sutra_048 import has_final_a_lopa
 from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 from sutras.adhyaya_01.pada_01.sutra_001 import VriddhirAdaich
@@ -83,7 +84,7 @@ class AchoNniti(Sutra):
                 for v in self.candidates(state, base)
             )
         )
-        return (refs,) if refs else ()
+        return grade_target_groups(state, refs)
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]

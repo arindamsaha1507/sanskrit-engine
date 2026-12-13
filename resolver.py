@@ -145,6 +145,7 @@ def _propose(
             "6.4.89",
             "6.4.92",
             "7.1.61",
+            "7.2.114",
             "7.2.115",
             "7.2.116",
             "7.3.36",
@@ -164,6 +165,7 @@ def _propose(
             "6.4.77",
             "6.4.92",
             "7.2.35",
+            "7.2.114",
             "7.2.115",
             "7.2.116",
             "7.3.84",
@@ -184,6 +186,7 @@ def _propose(
             "6.4.77",
             "6.4.89",
             "6.4.92",
+            "7.2.114",
             "7.2.115",
             "7.2.116",
             "7.3.84",
@@ -199,7 +202,10 @@ def _propose(
     # Establish the गुण/वृद्धि grade before resolving the resulting vowel
     # junction. Kāśikā on 6.4.77 gives precedence to गुण/वृद्धि.
     active, _, _ = _resolve_blocks(kept)
-    if any(step.sutra in {"7.2.115", "7.2.116", "7.3.84", "7.3.86"} for step in active):
+    if any(
+        step.sutra in {"7.2.114", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
+        for step in active
+    ):
         junction_rules = {"6.1.77", "6.1.78", "6.4.77"}
         deferred += tuple(step for step in kept if step.sutra in junction_rules)
         kept = tuple(step for step in kept if step.sutra not in junction_rules)
