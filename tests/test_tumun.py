@@ -116,3 +116,24 @@ class TumunTest(TestCase):
         app.button[0].click().run()
         self.assertFalse(app.exception)
         self.assertNotIn("कर्तुम्", [item.value for item in app.markdown])
+
+    def test_app_shows_the_required_upasarga_on_its_own_card(self) -> None:
+        from streamlit.testing.v1 import AppTest
+        from streamlit.testing.v1.element_tree import Element
+
+        app = AppTest.from_file("../app.py").run(timeout=60)
+        index = next(
+            i
+            for i, root in enumerate(load_dhatupatha())
+            if root.base_index == "02.0041"
+        )
+        app.selectbox[0].select_index(index)
+        app.selectbox(key="pratyaya_choice").select("तुमुन्")
+        app.button[0].click().run()
+        self.assertFalse(app.exception)
+        self.assertIn("अध्येतुम्", [item.value for item in app.markdown])
+        html = "".join(
+            item.value for item in app.get("html") if isinstance(item, Element)
+        )
+        self.assertIn('aria-label="अधि element"', html)
+        self.assertIn(">उपसर्ग</a>", html)

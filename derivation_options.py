@@ -1,11 +1,30 @@
-"""Shared rule selection for the interactive derivation and audits."""
+"""Shared inputs and rule selection for interactive derivations and audits."""
 
+from dataclasses import replace
+
+from dhatupatha import Dhatu
+from step import DerivationState, Designation
 from sutra import Sutra
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
 from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
 from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
+
+
+def verbal_derivation_state(entry: Dhatu) -> DerivationState:
+    prefix = entry.required_upasarga
+    if prefix is None:
+        return DerivationState.from_forms(entry)
+
+    # The lexical prefix is in क्रियायोग with the root (1.4.59), and 1.4.80
+    # places it before the root. Keep it as its own element throughout sandhi.
+    state = DerivationState.from_forms(prefix, entry)
+    bearer = state.groups[0].ref
+    designations = [Designation(bearer, "उपसर्ग", "1.4.59")]
+    if prefix == "आङ्":
+        designations.append(Designation(bearer, "उपदेश", "0.0.0"))
+    return replace(state, designations=(*state.designations, *designations))
 
 
 def tumun_rules() -> tuple[Sutra, ...]:

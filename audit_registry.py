@@ -7,11 +7,15 @@ from pathlib import Path
 from unicodedata import normalize
 
 from audit import derive_dhatu
-from derivation_options import tumun_rules
-from dhatupatha import Dhatu, load_dhatupatha
+from derivation_options import tumun_rules, verbal_derivation_state
+from dhatupatha import (
+    REQUIRED_UPASARGA_SOURCE,
+    REQUIRED_UPASARGAS,
+    Dhatu,
+    load_dhatupatha,
+)
 from render import render_varnas
 from resolver import StopReason, derive
-from step import DerivationState
 
 REFERENCE_PATH = Path(__file__).with_name("data") / "tumun-reference.json"
 SOURCE_COMMIT = "1ad4bfdf66bf73763e4be689d37382e46288bfe4"
@@ -81,10 +85,14 @@ def tumun_references() -> dict[str, tuple[str, ...]]:
 
 def tumun_reference_notes() -> dict[str, str]:
     data = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))
-    return {
+    notes = {
         index: override["note"] + " Source: " + override["source_url"]
         for index, override in data.get("overrides", {}).items()
     }
+    for index, prefix in REQUIRED_UPASARGAS.items():
+        prefix_note = f"Derive with the Dhātupāṭha prefix {prefix}. Source: {REQUIRED_UPASARGA_SOURCE}"
+        notes[index] = " ".join(filter(None, (notes.get(index), prefix_note)))
+    return notes
 
 
 def _dhatu_form(entry: Dhatu) -> DerivedForm:
@@ -93,7 +101,7 @@ def _dhatu_form(entry: Dhatu) -> DerivedForm:
 
 
 def _tumun_form(entry: Dhatu) -> DerivedForm:
-    result = derive(DerivationState.from_forms(entry), tumun_rules())
+    result = derive(verbal_derivation_state(entry), tumun_rules())
     return DerivedForm(
         render_varnas(result.state.visible_varnas()),
         tuple(s.sutra for s in result.steps),

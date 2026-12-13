@@ -14,7 +14,7 @@ from step import DerivationState, ElementRef, RuleExplanation
 from sutra import SupportingSutra
 from sutra_catalogue import filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
-from derivation_options import tumun_rules
+from derivation_options import tumun_rules, verbal_derivation_state
 
 
 @cache
@@ -64,7 +64,8 @@ def show_rule_explanation(detail: RuleExplanation) -> None:
 
 def show_result(root: Dhatu, result: DerivationResult) -> None:
     st.subheader(f"Derivation: {root.aupadeshika}")
-    st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}")
+    prefix = f" · उपसर्ग {root.required_upasarga}" if root.required_upasarga else ""
+    st.caption(f"Dhātupāṭha {root.base_index} · {root.artha}{prefix}")
 
     st.caption("Combined visible form")
     st.write(visible_text(result.state))
@@ -89,6 +90,7 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
         '<span class="sv-tag sv-tag--affix">प्रत्यय · विभक्ति · तद्धित</span>'
         '<span class="sv-tag sv-tag--marker">इत्</span>'
         '<span class="sv-tag sv-tag--source">उपदेश</span>'
+        '<span class="sv-tag sv-tag--other">उपसर्ग</span>'
         "<span>Tags belong to the element or sound beside them.</span></div>"
     )
     if not result.steps:
@@ -218,7 +220,7 @@ def show_derivation() -> None:
             st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
             rules = tumun_rules()
         show_result(
-            selected_root, derive(DerivationState.from_forms(selected_root), rules)
+            selected_root, derive(verbal_derivation_state(selected_root), rules)
         )
     else:
         st.info(
@@ -340,7 +342,7 @@ def main() -> None:
     page.run()
     with st.expander("About the source"):
         st.write(
-            "Current coverage: sūtras 1.1.1–3, 1.1.5, 1.1.46–47, 1.1.65, 1.2.1, 1.2.27, 1.3.1–1.3.9, "
+            "Current coverage: sūtras 1.1.1–3, 1.1.5, 1.1.46–47, 1.1.65, 1.2.1, 1.2.27, 1.3.1–1.3.9, 1.4.59, "
             "2.4.35, 2.4.52–54, 3.1.1–6, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.4, 6.1.9, 6.1.45, 6.1.58, 6.1.64–65, 6.1.73, "
             "6.1.75, 6.1.77–78, 6.3.111–112, 6.4.48, 6.4.77, 6.4.89, 6.4.92, 7.1.58, 7.1.61–62, 7.2.10, 7.2.35, 7.2.115–116, 7.3.36, 7.3.84, 7.3.86, 8.2.1, 8.2.18, 8.2.29–32, 8.2.36, 8.2.39–40, 8.2.78, 8.3.13, 8.3.24, "
             "7.4.59–60, 7.4.62, 7.4.79, 8.2.37, 8.4.1–2, 8.4.40–41, 8.4.53, 8.4.55, 8.4.58, and the इर्-इत् vārttika. "

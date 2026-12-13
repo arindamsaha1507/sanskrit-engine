@@ -28,6 +28,7 @@ from sutras.adhyaya_01.pada_03.sutra_008 import Lashakvataddhite
 from sutras.adhyaya_01.pada_03.sutra_009 import TasyaLopah
 from sutras.adhyaya_01.pada_03.varttika_ir_it import IrItSanjnaVachya
 from sutras.adhyaya_01.pada_04.sutra_002 import VipratishedheParamKaryam
+from sutras.adhyaya_01.pada_04.sutra_059 import UpasargahKriyayoge
 from sutras.adhyaya_02.pada_04.sutra_035 import Ardhadhatuke
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
@@ -125,6 +126,7 @@ SUTRAS: dict[str, Sutra] = {
         Lashakvataddhite(),
         TasyaLopah(),
         VipratishedheParamKaryam(),
+        UpasargahKriyayoge(),
         Ardhadhatuke(),
         AsterBhuh(),
         BruvoVachih(),

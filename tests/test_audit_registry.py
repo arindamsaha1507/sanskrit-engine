@@ -57,6 +57,25 @@ class AuditRegistryTest(TestCase):
                 row = run_audit("tumun", [entry]).rows[0]
                 self.assertEqual((row.actual, row.status), (form, "Matching"))
 
+    def test_required_upasargas_are_part_of_the_tumun_derivation(self) -> None:
+        for index, prefix, form in (
+            ("02.0012", "आङ्", "आशासितुम्"),
+            ("02.0041", "अधि", "अध्येतुम्"),
+            ("02.0042", "अधि", "अध्येतुम्"),
+            ("02.0070", None, "शासितुम्"),
+        ):
+            with self.subTest(index=index):
+                entry = find_dhatus(index)[0]
+                self.assertEqual(entry.required_upasarga, prefix)
+                (row,) = run_audit("tumun", [entry]).rows
+                self.assertEqual((row.actual, row.status), (form, "Matching"))
+                if prefix == "अधि":
+                    self.assertLess(
+                        row.rules.index("7.3.84"), row.rules.index("6.1.77")
+                    )
+                if prefix is not None:
+                    self.assertIn(prefix, row.reference_note)
+
     def test_alternatives_missing_references_unresolved_and_errors(self) -> None:
         root = find_dhatus("08.0010")[0]
         definition = AuditDefinition(

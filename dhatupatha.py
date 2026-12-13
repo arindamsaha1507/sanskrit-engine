@@ -45,6 +45,16 @@ CITATION_ONLY = {
     "01.1166": ("ऋति", ((2, "इ"),)),
 }
 
+# The Dhātupāṭha specifies these prefixes for these particular senses.
+REQUIRED_UPASARGA_SOURCE = (
+    "https://sanskritdocuments.org/doc_z_misc_major_works/dhatupathaindex.pdf#page=5"
+)
+REQUIRED_UPASARGAS = {
+    "02.0012": "आङ्",  # आङः शासुँ इच्छायाम्
+    "02.0041": "अधि",  # इङ् अध्ययने, नित्यमधिपूर्वः
+    "02.0042": "अधि",  # इक् स्मरणे, अयमप्यधिपूर्वः
+}
+
 
 @dataclass(frozen=True, slots=True)
 class Dhatu:
@@ -65,6 +75,10 @@ class Dhatu:
     pronunciation_only: tuple[tuple[int, str], ...] = ()
     citation_only: tuple[tuple[int, str], ...] = ()
     antarganas: tuple[str, ...] = ()
+
+    @property
+    def required_upasarga(self) -> str | None:
+        return REQUIRED_UPASARGAS.get(self.base_index)
 
 
 @cache
