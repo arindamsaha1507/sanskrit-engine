@@ -34,6 +34,9 @@ class AdechaTest(TestCase):
                     self.assertNotIn("6.1.50", applied)
                 else:
                     self.assertLess(applied.index("6.1.50"), applied.index("3.3.10"))
+                    (detail,) = result.steps[applied.index("6.1.50")].rule_explanations
+                    self.assertIn("3.3.56 एरच्", detail.reason)
+                    self.assertIn("घञ् (3.3.18 भावे) and युक्", detail.reason)
 
     def test_minaadi_substitution_with_lyap_and_shit(self):
         lyap = Pratyaya("ल्यप्", "7.1.37", vibhakti=False, taddhita=False, dhatoh=True)

@@ -6,6 +6,7 @@ from typing import ClassVar
 from dhatupatha import Dhatu, find_dhatus
 from step import DerivationState, Designation, ElementRef, Step, VarnaGroup
 from sutra import Sutra
+from sutras.adhyaya_02.pada_04.sutra_035 import Ardhadhatuke
 from sutras.adhyaya_03.pada_04._dhatu_affixes import sarvadhatuka_kind
 
 
@@ -118,7 +119,11 @@ class DhatuAdesha(Sutra):
     ) -> str:
         base = next(group for group in after.groups if group.ref == targets[0])
         assert base.dhatu_adesha is not None and base.dhatupatha_entry is not None
-        return f"In the आर्धधातुक context, replace {base.dhatupatha_entry.dhatu} with the उपदेश {base.dhatu_adesha.aupadeshika}."
+        substitution = f"Replace {base.dhatupatha_entry.dhatu} with the उपदेश {base.dhatu_adesha.aupadeshika}."
+        attached = {link.base for link in before.attachments}
+        if self.purpose_infinitive and attached.isdisjoint(targets):
+            return f"तुमुन् is intended (आर्धधातुकविवक्षा). {substitution} Then attach तुमुन्."
+        return f"The attached प्रत्यय is आर्धधातुक. {substitution}"
 
     def record(
         self,
@@ -127,5 +132,14 @@ class DhatuAdesha(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> Step:
         return replace(
-            super().record(before, after, targets), supporting_sutras=("2.4.35",)
+            super().record(before, after, targets),
+            supporting_sutras=("2.4.35",),
+            rule_explanations=(
+                Ardhadhatuke().detail(
+                    "In the Nyāsa’s example भव्यम्, अस् first becomes भू under 2.4.52. "
+                    "The vowel-final substitute licenses यत् under 3.1.97 अचो यत्. "
+                    "Choosing from consonant-final अस् first would select ण्यत् under "
+                    "3.1.124 ऋहलोर्ण्यत् and give भाव्यम् in this derivation."
+                ),
+            ),
         )

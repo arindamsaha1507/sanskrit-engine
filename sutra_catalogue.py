@@ -28,6 +28,7 @@ class SlideReference:
 _PRECEDENCE = "1To5O0clajUWFXLtSjEA86BDKJHjMuVCc"
 _GRADE = "1UAibFa9vyXsfCHQspiCK4tmpdZbELRAb"
 _ATIDESHA = "1nG4akh3rLv5hd55ePQvgFLg1Hh_McbV9"
+_ARDHADHATUKA = "11lcR4kyT0vXxCmQKkaGZrSz8PY0McagK"
 
 TEACHING_SLIDES = {
     "1.1.5": (SlideReference(21, 7, _GRADE, "गुणवृद्धिप्रतिषेध"),),
@@ -39,6 +40,12 @@ TEACHING_SLIDES = {
     "1.2.1": (SlideReference(33, 10, _ATIDESHA, "कुटादि अतिदेश with तव्य"),),
     "1.2.2": (SlideReference(33, 12, _ATIDESHA, "ङित् treatment after विज्"),),
     "1.4.2": (SlideReference(12, 13, _PRECEDENCE, "विप्रतिषेध"),),
+    "2.4.35": (
+        SlideReference(11, 8, _ARDHADHATUKA, "आर्धधातुकविवक्षा and suffix selection"),
+    ),
+    "2.4.52": (SlideReference(11, 12, _ARDHADHATUKA, "अस् → भू"),),
+    "2.4.53": (SlideReference(11, 13, _ARDHADHATUKA, "ब्रू → वच्"),),
+    "2.4.54": (SlideReference(11, 14, _ARDHADHATUKA, "चक्षिङ् → ख्याञ्"),),
     "6.1.77": (SlideReference(12, 6, _PRECEDENCE, "यण् as a competing operation"),),
     "6.4.77": (
         SlideReference(21, 9, _GRADE, "इयङ् and उवङ्"),
