@@ -5,7 +5,7 @@ import io
 
 import streamlit as st
 
-from audit_registry import AUDITS, REFERENCE_PATH, AuditResult, run_audit
+from audit_registry import AUDITS, AuditResult, run_audit
 from dhatupatha import DATA_PATH
 
 
@@ -31,7 +31,11 @@ def show_audits() -> None:
     st.write(definition.description)
     st.link_button("View reference source", definition.source_url)
     result_key = f"audit_result_{audit_id}"
-    paths = (DATA_PATH, REFERENCE_PATH) if audit_id == "tumun" else (DATA_PATH,)
+    paths = (
+        (DATA_PATH, definition.reference_path)
+        if definition.reference_path
+        else (DATA_PATH,)
+    )
     revision = tuple(
         (info.st_mtime_ns, info.st_size) for info in (p.stat() for p in paths)
     )

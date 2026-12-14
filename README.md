@@ -16,7 +16,7 @@ Search the dhātu list by its displayed index, form, or meaning, select an entry
 and choose **Run derivation**. The result shows the combined visible form, the
 uncollapsed prakriyā with rule text, explanations, successive states, and
 any recorded blocks or unresolved conflicts. The **Audit** page in the sidebar
-offers dhātu-preparation and तुमुन्
+offers dhātu-preparation, तुमुन् and तव्य
 comparisons against reference forms. Select an audit and choose **Run audit**.
 
 **Filter dhātus** narrows the selector by गण, अन्तर्गण, पद, इडागम, and कर्म.
@@ -237,6 +237,18 @@ Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
 
 Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
 
+### तव्य stems (3.1.95–96)
+
+Choose **भावे / कर्मणि** and **तव्य** to derive a कृत्य stem, such as
+कर्तव्य, भवितव्य or चोरयितव्य. 3.1.96 introduces तव्य after the prepared
+dhātu, including any required सनादि affix. 3.1.95 assigns कृत्य-संज्ञा and
+1.2.46 assigns प्रातिपदिक-संज्ञा to the combined form. The app displays
+the stem before nominal endings.
+
+See [3.1.95](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.95.htm),
+[3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)
+and [3.4.70](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.4.70.htm).
+
 ## Audit workspace
 
 Open **Audit** from the sidebar (direct URL: `/audit`). Each audit runs only
@@ -253,12 +265,16 @@ reports roots without a reference separately. The source is bundled locally;
 running the audit does not require network access. Further इट् exceptions
 and later operations currently account for many mismatches.
 
+The **तव्य stems** audit uses the तव्य column from the same pinned source.
+It compares uninflected stems and includes source notes for reviewed entries.
+The [reference data notes](data/README.md#तव्य-audit-reference) document the
+differences from the raw export.
+
 To add an audit, register an `AuditDefinition` in `audit_registry.AUDITS` with
 its title, explanation, source URL, reference loader, and derivation function.
-The page, filters and export automatically use that registration. Shared तुमुन्
-rule selection lives in `derivation_options.py`, so the app and audit use the
-same derivation pipeline. The existing `python -m audit` dhātu snapshot command
-remains available.
+The page, filters and export automatically use that registration. The app and
+audit share the तुमुन् and तव्य rule selections in `derivation_options.py`.
+The existing `python -m audit` dhātu snapshot command remains available.
 
 ### त्रिपादी consonant changes (8.2.30–31, 8.2.39–40, 8.4.55)
 

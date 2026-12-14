@@ -7,7 +7,7 @@ from pathlib import Path
 from unicodedata import normalize
 
 from audit import derive_dhatu
-from derivation_options import tumun_rules, verbal_derivation_state
+from derivation_options import tavya_rules, tumun_rules, verbal_derivation_state
 from dhatupatha import (
     REQUIRED_UPASARGA_SOURCE,
     REQUIRED_UPASARGAS,
@@ -16,8 +16,10 @@ from dhatupatha import (
 )
 from render import render_varnas
 from resolver import StopReason, derive
+from sutra import Sutra
 
 REFERENCE_PATH = Path(__file__).with_name("data") / "tumun-reference.json"
+TAVYA_REFERENCE_PATH = REFERENCE_PATH.with_name("tavya-reference.json")
 SOURCE_COMMIT = "1ad4bfdf66bf73763e4be689d37382e46288bfe4"
 
 
@@ -36,6 +38,7 @@ class AuditDefinition:
     references: Callable[[], dict[str, tuple[str, ...]]]
     derive: Callable[[Dhatu], DerivedForm]
     reference_notes: Callable[[], dict[str, str]] = lambda: {}
+    reference_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -78,13 +81,13 @@ class AuditResult:
         return sum(bool(row.expected) and row.status != "Excluded" for row in self.rows)
 
 
-def tumun_references() -> dict[str, tuple[str, ...]]:
-    data = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))
+def reference_forms(path: Path) -> dict[str, tuple[str, ...]]:
+    data = json.loads(path.read_text(encoding="utf-8"))
     return {index: tuple(forms) for index, forms in data["forms"].items()}
 
 
-def tumun_reference_notes() -> dict[str, str]:
-    data = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))
+def reference_notes(path: Path) -> dict[str, str]:
+    data = json.loads(path.read_text(encoding="utf-8"))
     notes = {
         index: override["note"] + " Source: " + override["source_url"]
         for index, override in data.get("overrides", {}).items()
@@ -95,13 +98,21 @@ def tumun_reference_notes() -> dict[str, str]:
     return notes
 
 
+def tumun_references() -> dict[str, tuple[str, ...]]:
+    return reference_forms(REFERENCE_PATH)
+
+
+def tumun_reference_notes() -> dict[str, str]:
+    return reference_notes(REFERENCE_PATH)
+
+
 def _dhatu_form(entry: Dhatu) -> DerivedForm:
     actual, steps, stopped = derive_dhatu(entry)
     return DerivedForm(actual, tuple(s.sutra for s in steps), stopped.value)
 
 
-def _tumun_form(entry: Dhatu) -> DerivedForm:
-    result = derive(verbal_derivation_state(entry), tumun_rules())
+def _verbal_form(entry: Dhatu, rules: tuple[Sutra, ...]) -> DerivedForm:
+    result = derive(verbal_derivation_state(entry), rules)
     return DerivedForm(
         render_varnas(result.state.visible_varnas()),
         tuple(s.sutra for s in result.steps),
@@ -122,8 +133,18 @@ AUDITS = {
         "Compare purpose-infinitive derivations with reference तुमुन् forms. Listed alternatives are accepted. Further इट् exceptions and later rules remain to be implemented.",
         "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
         tumun_references,
-        _tumun_form,
+        lambda entry: _verbal_form(entry, tumun_rules()),
         tumun_reference_notes,
+        REFERENCE_PATH,
+    ),
+    "tavya": AuditDefinition(
+        "तव्य stems",
+        "Compare derived तव्य stems with the published reference stems. Listed alternatives are accepted.",
+        "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
+        lambda: reference_forms(TAVYA_REFERENCE_PATH),
+        lambda entry: _verbal_form(entry, tavya_rules()),
+        lambda: reference_notes(TAVYA_REFERENCE_PATH),
+        TAVYA_REFERENCE_PATH,
     ),
 }
 

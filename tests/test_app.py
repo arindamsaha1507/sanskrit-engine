@@ -76,7 +76,9 @@ class AppTestCase(TestCase):
         app.switch_page("app_pages/audit.py").run()
         self.assertFalse(app.exception)
         self.assertFalse(app.tabs)
-        self.assertEqual(app.selectbox[0].options, ["Dhātu preparation", "तुमुन् forms"])
+        self.assertEqual(
+            app.selectbox[0].options, ["Dhātu preparation", "तुमुन् forms", "तव्य stems"]
+        )
         self.assertFalse(app.metric)
 
     def test_requires_a_selection(self) -> None:

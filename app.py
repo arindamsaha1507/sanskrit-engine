@@ -24,7 +24,7 @@ from step import DerivationState, ElementRef, RuleExplanation, Step
 from sutra import SupportingSutra
 from sutra_catalogue import TEACHING_SLIDES, filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
-from derivation_options import tumun_rules, verbal_derivation_state
+from derivation_options import tavya_rules, tumun_rules, verbal_derivation_state
 
 
 @cache
@@ -411,19 +411,19 @@ def show_derivation() -> None:
             st.info("This entry is a गणसूत्र. Choose a धातु to run a derivation.")
         artha = st.selectbox(
             "अर्थ · Artha",
-            ("भविष्यति",),
+            ("भविष्यति", "भावे / कर्मणि"),
             key="artha_choice",
-            help="Choose भविष्यति for the purpose infinitive.",
+            help="Choose भविष्यति for तुमुन् or भावे / कर्मणि for तव्य.",
         )
         pratyaya = st.selectbox(
             "प्रत्यय · Pratyaya",
-            ("तुमुन्",),
+            ("तुमुन्", "तव्य"),
             index=None,
             placeholder="Choose a pratyaya (optional)",
             key="pratyaya_choice",
             help=(
                 "तुमुन् expresses the future action intended as the purpose of "
-                "another action: in order to … (3.3.10). "
+                "another action (3.3.10). तव्य expresses what is to be done (3.1.96). "
                 "Leave empty to prepare the dhātu with any required सनादि affix."
             ),
         )
@@ -455,12 +455,19 @@ def show_derivation() -> None:
     selected_root = st.session_state.get("derivation_root")
     if selected_root is not None:
         rules = None
-        if st.session_state.get("derivation_pratyaya") == "तुमुन्":
+        selected_affix = st.session_state.get("derivation_pratyaya")
+        if selected_affix == "तुमुन्":
             if st.session_state.get("derivation_artha") != "भविष्यति":
                 st.warning("Choose भविष्यति with तुमुन्.")
                 return
             st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
             rules = tumun_rules()
+        elif selected_affix == "तव्य":
+            if st.session_state.get("derivation_artha") != "भावे / कर्मणि":
+                st.warning("Choose भावे / कर्मणि with तव्य.")
+                return
+            st.caption("भावे / कर्मणि · तव्य · कृत्य (3.1.95–96)")
+            rules = tavya_rules()
         show_result(
             selected_root, derive(verbal_derivation_state(selected_root), rules)
         )
@@ -588,7 +595,7 @@ def main() -> None:
     with st.expander("About the source"):
         st.write(
             "Current coverage: sūtras 1.1.1–3, 1.1.5–6, 1.1.46–47, 1.1.65, 1.2.1–2, 1.2.27, 1.3.1–1.3.9, 1.4.59, "
-            "2.4.35, 2.4.52–54, 3.1.1–6, 3.1.25, 3.1.32, 3.3.10, 3.4.113–114, 6.1.4, 6.1.6, 6.1.9, 6.1.16, 6.1.45, 6.1.50, 6.1.58, 6.1.64–65, 6.1.73, "
+            "2.4.35, 2.4.52–54, 3.1.1–6, 3.1.25, 3.1.32, 3.1.95–96, 3.3.10, 3.4.113–114, 6.1.4, 6.1.6, 6.1.9, 6.1.16, 6.1.45, 6.1.50, 6.1.58, 6.1.64–65, 6.1.73, "
             "6.1.75, 6.1.77–78, 6.3.111–112, 6.4.48, 6.4.77, 6.4.89, 6.4.92, 6.4.112, 7.1.58, 7.1.60–62, 7.1.101, 7.2.10, 7.2.35, 7.2.37, 7.2.114–116, 7.3.36, 7.3.84, 7.3.86, 8.2.1, 8.2.18, 8.2.29–32, 8.2.34, 8.2.36, 8.2.39–40, 8.2.78, 8.3.13, 8.3.24, "
             "7.4.53, 7.4.59–60, 7.4.62, 7.4.79, 8.2.37, 8.4.1–2, 8.4.40–41, 8.4.53, 8.4.55, 8.4.58, and vārttikas including इर्-इत् and व्यचेः कुटादित्वमनसि. "
             "This is not yet a complete word-derivation engine."

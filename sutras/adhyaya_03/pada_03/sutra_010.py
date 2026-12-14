@@ -5,9 +5,7 @@ from dataclasses import replace
 from pratyaya import Pratyaya
 from step import DerivationState, Designation, ElementRef, Step
 from sutra import Sutra
-from sutras.adhyaya_03.pada_01.sutra_005 import GuptijkidbhyahSan
-from sutras.adhyaya_03.pada_01.sutra_006 import ManbadhadanShanbhyoDirghashcha
-from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
+from sutras.adhyaya_03.pada_01._krt_attachment import krt_attachment_targets
 
 
 class TumunnvulauKriyayamKriyarthayam(Sutra):
@@ -35,26 +33,7 @@ class TumunnvulauKriyayamKriyarthayam(Sutra):
     def find_targets(
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:
-        if (
-            not self.purpose_infinitive
-            or SatyapadibhyahNic().find_targets(state)
-            or GuptijkidbhyahSan().find_targets(state)
-            or ManbadhadanShanbhyoDirghashcha().introduction_targets(state)
-        ):
-            return ()
-        # Attach to the prepared outer dhātu, not the original root inside a
-        # सनाद्यन्त community, nor a base that already has an attached affix.
-        components = {ref for group in state.groups for ref in group.components}
-        used = {link.base for link in state.attachments}
-        roots = {fact.bearer for fact in state.designations if fact.name == "धातु"}
-        refs = tuple(
-            group.ref
-            for group in state.groups
-            if group.ref in roots
-            and group.ref not in components | used
-            and state.visible_varnas(group)
-        )
-        return (refs,) if refs else ()
+        return krt_attachment_targets(state) if self.purpose_infinitive else ()
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]

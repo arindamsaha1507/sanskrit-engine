@@ -175,6 +175,7 @@ and CSV export. Audits run independently and preserve their own results.
 - Do retain hidden sounds as explanatory evidence.
 - Do preserve readable Sanskrit when system fonts are unavailable.
 - Present dropdowns in the order धातु → अर्थ → प्रत्यय. Currently अर्थ
-  offers भविष्यति and प्रत्यय offers तुमुन् for the purpose-infinitive context
-  under 3.3.10. An empty प्रत्यय selection keeps dhātu-only preparation.
+  offers भविष्यति with तुमुन् for the purpose infinitive under 3.3.10 and
+  भावे / कर्मणि with तव्य for the कृत्य stem under 3.1.95–96. An empty प्रत्यय
+  selection keeps dhātu-only preparation.
 - Don't infer new grammatical designations from an element's appearance.

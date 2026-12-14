@@ -9,6 +9,7 @@ from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
 from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
+from sutras.adhyaya_03.pada_01.sutra_096 import Tavyattavyaniyarah
 from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
 from sutras.adhyaya_06.pada_01.sutra_050 import MinatiminotidingamLyapiCha
 from sutras.adhyaya_06.pada_04.sutra_112 import DaridraArdhadhatukaLopa
@@ -29,12 +30,12 @@ def verbal_derivation_state(entry: Dhatu) -> DerivationState:
     return replace(state, designations=(*state.designations, *designations))
 
 
-def tumun_rules() -> tuple[Sutra, ...]:
+def _ardhadhatuka_rules(affix: str) -> tuple[Sutra, ...]:
     return (
         *(
             rule
             for key, rule in SUTRAS.items()
-            if key not in {"2.4.52", "2.4.53", "2.4.54", "3.3.10", "6.1.50"}
+            if key not in {"2.4.52", "2.4.53", "2.4.54", "3.1.96", "3.3.10", "6.1.50"}
         ),
         *(
             rule
@@ -42,10 +43,20 @@ def tumun_rules() -> tuple[Sutra, ...]:
             if not isinstance(rule, DaridraArdhadhatukaLopa)
         ),
         *SOURCE_RULES.values(),
-        AsterBhuh(purpose_infinitive=True),
-        BruvoVachih(purpose_infinitive=True),
-        ChakshingahKhyan(purpose_infinitive=True),
-        MinatiminotidingamLyapiCha(purpose_infinitive=True),
-        DaridraArdhadhatukaLopa(purpose_infinitive=True),
+        AsterBhuh(intended_affix=affix),
+        BruvoVachih(intended_affix=affix),
+        ChakshingahKhyan(intended_affix=affix),
+        MinatiminotidingamLyapiCha(anticipate_ech=True),
+        DaridraArdhadhatukaLopa(intended_affix=affix),
+    )
+
+
+def tumun_rules() -> tuple[Sutra, ...]:
+    return (
+        *_ardhadhatuka_rules("तुमुन्"),
         TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True),
     )
+
+
+def tavya_rules() -> tuple[Sutra, ...]:
+    return (*_ardhadhatuka_rules("तव्य"), Tavyattavyaniyarah(tavya=True))

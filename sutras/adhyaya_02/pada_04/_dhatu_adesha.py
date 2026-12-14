@@ -14,8 +14,8 @@ class DhatuAdesha(Sutra):
     source_index: ClassVar[str]
     substitute_index: ClassVar[str]
 
-    def __init__(self, *, purpose_infinitive: bool = False) -> None:
-        self.purpose_infinitive = purpose_infinitive
+    def __init__(self, *, intended_affix: str | None = None) -> None:
+        self.intended_affix = intended_affix
 
     def find_targets(
         self, state: DerivationState
@@ -49,7 +49,7 @@ class DhatuAdesha(Sutra):
             and base.ref in prepared
             and (
                 base.ref in ardhadhatuka
-                or (self.purpose_infinitive and base.ref not in attached)
+                or (self.intended_affix and base.ref not in attached)
             )
         )
         return (refs,) if refs else ()
@@ -121,8 +121,8 @@ class DhatuAdesha(Sutra):
         assert base.dhatu_adesha is not None and base.dhatupatha_entry is not None
         substitution = f"Replace {base.dhatupatha_entry.dhatu} with the उपदेश {base.dhatu_adesha.aupadeshika}."
         attached = {link.base for link in before.attachments}
-        if self.purpose_infinitive and attached.isdisjoint(targets):
-            return f"तुमुन् is intended (आर्धधातुकविवक्षा). {substitution} Then attach तुमुन्."
+        if self.intended_affix and attached.isdisjoint(targets):
+            return f"{self.intended_affix} is intended (आर्धधातुकविवक्षा). {substitution} Then attach {self.intended_affix}."
         return f"The attached प्रत्यय is आर्धधातुक. {substitution}"
 
     def record(

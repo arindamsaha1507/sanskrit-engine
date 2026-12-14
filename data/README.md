@@ -184,3 +184,19 @@ the forms of कुट्. 1.2.1 makes तुमुन् ङिद्वत् 
 Vidyut's numeric कुटादि range excludes 06.0174, giving the upstream
 **फोलितुम्**. [Kṛdantarūpamālā entry](https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2)
 · [Vidyut's कुटादि lookup](https://github.com/ambuda-org/vidyut/blob/main/vidyut-prakriya/src/dhatupatha.rs#L237-L247)
+
+## तव्य audit reference
+
+`tavya-reference.json` uses the same pinned Vidyut export as the तुमुन् audit.
+The first comma-delimited field of each semicolon-separated तव्य alternative
+contains the प्रातिपदिक. The following fields give gendered inflections.
+Regenerate the bundled snapshot with
+`python -m scripts.import_tavya_reference`.
+
+The raw export supplies 2,229 stems by base index. The audit records five
+reviewed differences in `tavya-reference-overrides.json`. It uses ष्वक्कितव्य
+and फुलितव्य for the same reasons as the corresponding तुमुन् forms above.
+For चक्षिङ्, it accepts ख्यातव्य and क्शातव्य, corresponding to the prefixed
+examples in the [Kāśikā on 2.4.54](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/2/2.4.54.htm).
+The site treats 01.0922 and 01.0923 as cross-references, so their audit rows
+retain the derivation and show the source note with no reference stem.

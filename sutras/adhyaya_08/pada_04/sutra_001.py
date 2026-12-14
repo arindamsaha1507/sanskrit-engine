@@ -12,7 +12,7 @@ from sutras.adhyaya_08.pada_04.varttika_r_varna_natva import RVarnaNatva
 
 
 def pada_members(state: DerivationState) -> tuple[frozenset[ElementRef], ...]:
-    """Read explicit padas and the single pada formed by the app's तुमुन् path."""
+    """Read explicit padas and the domains of the app's derived तुमुन् and तव्य forms."""
     groups = {g.ref: g for g in state.groups}
     explicit = {f.bearer for f in state.designations if f.name == "पद"}
     domains = [frozenset(g.members) for g in state.groups if g.ref in explicit]
@@ -21,7 +21,7 @@ def pada_members(state: DerivationState) -> tuple[frozenset[ElementRef], ...]:
         if affix.pratyaya is None or (
             affix.pratyaya.aupadeshika,
             affix.pratyaya.introduced_by,
-        ) != ("तुमुन्", "3.3.10"):
+        ) not in {("तुमुन्", "3.3.10"), ("तव्य", "3.1.96")}:
             continue
         names = {f.name for f in state.designations_for(affix.ref)}
         if "प्रत्यय" in names and "उपदेश" not in names and state.visible_varnas(affix):
@@ -59,7 +59,7 @@ class RashabhyamNoNahSamanapade(ConsonantSubstitution):
         for index, nasal in enumerate(visible):
             if nasal.sound != "न्" or nasal.ref in ends:
                 continue
-            # The only implicit pada ends in तुम्. Explicit final न् is
+            # A final न् in an explicit pada is
             # excluded under 8.4.37. Neither rule may cross a marked boundary.
             for start in range(index - 1, -1, -1):
                 trigger = visible[start]
