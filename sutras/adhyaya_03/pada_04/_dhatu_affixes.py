@@ -27,11 +27,8 @@ TING = frozenset(
 )
 
 
-def prescribed_from_dhatu(affix: Pratyaya) -> bool:
-    if affix.dhatoh is not None:
-        return affix.dhatoh
-    # The explicit धातोः heading at 3.1.91. Earlier rules must supply
-    # their own context; e.g. 3.1.5 सन् is not covered merely by following a root.
+def in_dhatoh_heading(affix: Pratyaya) -> bool:
+    """Check whether the prescribing rule falls under the 3.1.91 heading."""
     try:
         chapter, pada, number = map(int, affix.introduced_by.split("."))
     except ValueError:
@@ -39,12 +36,22 @@ def prescribed_from_dhatu(affix: Pratyaya) -> bool:
     return (3, 1, 91) <= (chapter, pada, number) <= (3, 4, 117)
 
 
+def prescribed_from_dhatu(affix: Pratyaya) -> bool:
+    if affix.dhatoh is not None:
+        return affix.dhatoh
+    return in_dhatoh_heading(affix)
+
+
+def is_ting(affix: Pratyaya) -> bool:
+    return affix.introduced_by == "3.4.78" and affix.aupadeshika in TING
+
+
 def sarvadhatuka_kind(state: DerivationState, group: VarnaGroup) -> bool | None:
     """True for तिङ्/शित्, False for the remainder, None pending श् marking."""
     affix = group.pratyaya
     if affix is None or not prescribed_from_dhatu(affix):
         return None
-    if affix.introduced_by == "3.4.78" and affix.aupadeshika in TING:
+    if is_ting(affix):
         return True
     varnas = {v.ref: v for v in state.varnas}
     marked = {f.bearer for f in state.designations if f.name == "इत्"}

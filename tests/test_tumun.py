@@ -1,8 +1,10 @@
-"""Purpose-infinitive selection and तुमुन् introduction."""
+"""Purpose-infinitive selection and the classification of its derived form."""
 
+from dataclasses import replace
 from unittest import TestCase
 
 from dhatupatha import find_dhatus, load_dhatupatha
+from pratyaya import Pratyaya
 from render import render_varnas
 from resolver import StopReason, derive
 from step import DerivationState
@@ -39,6 +41,22 @@ class TumunTest(TestCase):
         )
         self.assertEqual(render_varnas(result.state.visible_varnas(affix)), "तुम्")
         self.assertEqual(render_varnas(result.state.visible_varnas()), "कर्तुम्")
+        krt = next(s for s in result.steps if s.sutra == "3.1.93")
+        stem_step = next(s for s in result.steps if s.sutra == "1.2.46")
+        self.assertLess(result.steps.index(krt), result.steps.index(stem_step))
+        self.assertEqual(krt.targets, (affix.ref,))
+        stem_fact = next(f for f in result.state.designations if f.sutra == "1.2.46")
+        self.assertEqual(stem_fact.name, "प्रातिपदिक")
+        stem = next(g for g in result.state.groups if g.ref == stem_fact.bearer)
+        self.assertEqual(stem.components, stem_step.targets)
+        self.assertEqual(render_varnas(result.state.visible_varnas(stem)), "कर्तुम्")
+        avyaya = next(s for s in result.steps if s.sutra == "1.1.39")
+        self.assertEqual(avyaya.targets, (stem.ref,))
+        self.assertIn("म् in तुमुन्", avyaya.reason)
+        self.assertIn("अव्यय", [f.name for f in result.state.designations_for(stem.ref)])
+        self.assertNotIn(
+            "अव्यय", [f.name for f in result.state.designations_for(affix.ref)]
+        )
         self.assertIn(
             "आर्धधातुक", [f.name for f in result.state.designations_for(affix.ref)]
         )
@@ -56,6 +74,28 @@ class TumunTest(TestCase):
             "इत्", [f.name for f in result.state.designations_for(affix.members[-1])]
         )
         self.assertEqual(derive(result.state, tumun_rules()).steps, ())
+
+    def test_avyaya_reads_the_taught_ending_of_the_attached_krt(self) -> None:
+        ids = ("1.3.3", "1.3.9", "3.1.1", "3.1.93", "1.2.46", "1.1.39")
+        rules = tuple(SUTRAS[rule_id] for rule_id in ids)
+        state = DerivationState.from_forms("दृश्")
+        base = state.groups[0]
+        ech = derive(state.attach_pratyaya(base, Pratyaya("असे", "3.4.9")), rules)
+        self.assertIn("1.1.39", [step.sutra for step in ech.steps])
+
+        ac = derive(state.attach_pratyaya(base, Pratyaya("अच्", "3.1.134")), rules)
+        self.assertNotIn("1.1.39", [step.sutra for step in ac.steps])
+        affix_ref = ac.state.attachments[0].affix
+        affix = next(group for group in ac.state.groups if group.ref == affix_ref)
+        final = ac.state.visible_varnas(affix)[-1]
+        changed = replace(
+            ac.state,
+            varnas=tuple(
+                replace(v, sound="ए") if v.ref == final.ref else v
+                for v in ac.state.varnas
+            ),
+        )
+        self.assertEqual(SUTRAS["1.1.39"].apply(changed), ())
 
     def test_churadi_tumun_attaches_to_the_sanadyanta_community(self) -> None:
         result = derive(
@@ -83,6 +123,9 @@ class TumunTest(TestCase):
         )
         self.assertIs(result.stop_reason, StopReason.SETTLED)
         self.assertEqual(sum(g.original_form == "तुमुन्" for g in result.state.groups), 2)
+        self.assertEqual(
+            sum(fact.sutra == "1.1.39" for fact in result.state.designations), 2
+        )
         ids = [v.ref.id for v in result.state.varnas] + [
             g.ref.id for g in result.state.groups
         ]
@@ -110,6 +153,9 @@ class TumunTest(TestCase):
         )
         self.assertIn("Introduced by 3.3.10", html)
         self.assertIn("तुमुन्", html)
+        self.assertIn('href="?sutra=3.1.93"', html)
+        self.assertIn('href="?sutra=1.2.46"', html)
+        self.assertIn('href="?sutra=1.1.39"', html)
         app.run()
         self.assertIn("कर्तुम्", [item.value for item in app.markdown])
         app.selectbox(key="pratyaya_choice").select(None)

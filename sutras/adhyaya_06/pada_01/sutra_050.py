@@ -12,11 +12,18 @@ ROOTS = frozenset({"09.0004", "05.0004", "04.0029"})
 
 
 class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
-    """Give मीञ्, डुमिञ् and दीङ् final आ in a ल्यप् or अशित् एच् context."""
+    """Give मीञ्, डुमिञ् and दीङ् final आ in a ल्यप् or अशित् एच् context.
+
+    The inherited उपदेशे places the change before suffix selection. The final
+    vowel of the changed root determines which suffix rules can apply. The
+    Nyāsa illustrates this with उपदायः, formed using घञ् and युक्.
+    """
 
     chapter, quarter, number = 6, 1, 50
     text = "मीनातिमिनोतिदीङां ल्यपि च"
-    source_url = "https://ashtadhyayi.com/sutraani/lsk637"
+    source_url = (
+        "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.50.htm"
+    )
 
     def __init__(self, *, purpose_infinitive: bool = False) -> None:
         self.purpose_infinitive = purpose_infinitive
@@ -105,5 +112,14 @@ class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
                 for rule in (AchoNniti(), Sarvadhatukardhadhatukayoh())
                 for refs in rule.find_targets(before)
                 if set(targets).intersection(refs)
+            ),
+            rule_explanations=(
+                self.detail(
+                    "Inherited उपदेशे places आ before suffix selection. In उपदायः, "
+                    "दीङ् becomes दा first. The इवर्ण condition for 3.3.56 एरच् then drops out, "
+                    "and the Nyāsa derives the noun with घञ् (3.3.18 भावे) and युक् "
+                    "(7.3.33 आतो युक् चिण्कृतोः). With तुमुन् already fixed, the engine can "
+                    "also reach दातुम् after attachment if 6.1.50 still precedes गुण."
+                ),
             ),
         )

@@ -12,8 +12,9 @@ from step import DerivationState
 
 
 class SatvaPratishedhaTest(TestCase):
-    def test_trace_displays_the_prohibition_once_with_its_source(self):
+    def test_trace_displays_the_prohibition_in_each_affected_round(self):
         from streamlit.testing.v1 import AppTest
+        from tests.test_app import resolution_panels
 
         app = AppTest.from_string(
             "from app import show_result\n"
@@ -25,13 +26,21 @@ class SatvaPratishedhaTest(TestCase):
             "show_result(root, derive(DerivationState.from_forms(root), tumun_rules()))\n"
         ).run()
         self.assertFalse(app.exception)
-        text = "\n".join(item.value for item in app.markdown)
-        self.assertEqual(text.count("varttika.satva-pratishedha blocked 6.1.64"), 1)
-        self.assertIn("Nyāsa", text)
-        self.assertIn(
-            "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm",
-            text,
-        )
+        panels = [
+            panel
+            for panel in resolution_panels(app)
+            if "⊣ Blocked by" in panel and "सत्वप्रतिषेधो वक्तव्यः" in panel
+        ]
+        self.assertGreater(len(panels), 1)
+        for text in panels:
+            self.assertEqual(
+                text.split("<details>")[0].count('href="?sutra=6.1.64"'), 1
+            )
+            self.assertIn("Nyāsa", text)
+            self.assertIn(
+                "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm",
+                text,
+            )
 
     def test_exception_is_explained_and_normal_satva_still_applies(self):
         for index, blocked in (("01.0114", True), ("01.0018", False)):

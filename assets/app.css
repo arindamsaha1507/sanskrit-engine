@@ -30,6 +30,19 @@ h3 {
   background: var(--sv-paper);
   padding: 1.25rem;
 }
+.st-key-derivation-controls {
+  background: var(--sv-paper);
+}
+@media (max-width: 640px) {
+  .st-key-derivation-controls [data-testid="stHorizontalBlock"] {
+    flex-direction: column;
+  }
+  .st-key-derivation-controls [data-testid="stColumn"] {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+}
 [data-testid="stCaptionContainer"] {
   max-width: 75ch;
 }
@@ -122,6 +135,17 @@ a.sv-tag--root {
 a.sv-tag--affix {
   background: #e6e6f6;
   color: #4c4380;
+}
+.sv-tag--atidesha,
+a.sv-tag--atidesha {
+  background: #efedf8;
+  color: #4c4380;
+  border: 1px solid #c5bddc;
+  flex-wrap: wrap;
+}
+.sv-atidesha-source {
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 .sv-tag--marker,
 a.sv-tag--marker {
@@ -237,6 +261,103 @@ a.sv-tag:focus-visible {
   border-right: 1px solid var(--sv-accent);
   border-bottom: 1px solid var(--sv-accent);
   transform: rotate(45deg);
+}
+
+.sv-resolution {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sv-line);
+  border-radius: 12px;
+  background: var(--sv-paper);
+  color: var(--sv-ink);
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+}
+.sv-resolution h4 {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.sv-resolution .sv-resolution-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sv-resolution-list > li {
+  padding: 0.5rem 0;
+  margin: 0;
+}
+.sv-resolution-list > li + li {
+  border-top: 1px solid var(--sv-line);
+}
+.sv-resolution-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.55rem;
+  line-height: 1.5;
+}
+.sv-resolution a {
+  color: var(--sv-accent);
+  text-underline-offset: 0.15em;
+}
+.sv-resolution-status {
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: #eeece4;
+  color: #4c514b;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.sv-resolution-status--applied {
+  background: #deede3;
+  color: #24513a;
+}
+.sv-resolution-status--deferred {
+  background: #f9e7cd;
+  color: #794816;
+}
+.sv-resolution-status--blocked {
+  background: #f5e1de;
+  color: #803a34;
+}
+.sv-resolution-status--either {
+  background: #dcebf2;
+  color: #28536b;
+}
+.sv-resolution p {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.sv-resolution-intent {
+  color: var(--sv-muted);
+}
+.sv-resolution details {
+  border-top: 1px solid var(--sv-line);
+  padding-top: 0.45rem;
+}
+.sv-resolution summary {
+  color: var(--sv-accent);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.sv-resolution :is(a, summary):focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  [class*="st-key-sutra-link-"] [data-testid="stHorizontalBlock"] {
+    flex-direction: column;
+  }
+  [class*="st-key-sutra-link-"] [data-testid="stColumn"] {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 /* A derived dhātu encloses its grammatical components, without repeating them. */

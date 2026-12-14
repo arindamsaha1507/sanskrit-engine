@@ -26,6 +26,12 @@ class DhatuAdeshaTest(TestCase):
                 self.assertNotIn(rule, [step.sutra for step in derive(initial).steps])
                 result = derive(initial, tumun_rules())
                 self.assertIs(result.stop_reason, StopReason.SETTLED)
+                step = next(s for s in result.steps if s.sutra == rule)
+                self.assertIn("आर्धधातुकविवक्षा", step.reason)
+                self.assertIn("Then attach तुमुन्", step.reason)
+                (detail,) = step.rule_explanations
+                self.assertEqual(detail.sutra, "2.4.35")
+                self.assertIn("3.1.97 अचो यत्", detail.reason)
                 base = result.state.groups[0]
                 self.assertEqual(base.dhatupatha_entry, entry)
                 self.assertEqual(base.dhatu_adesha, find_dhatus(substitute)[0])

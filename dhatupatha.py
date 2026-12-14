@@ -7,6 +7,18 @@ from pathlib import Path
 from unicodedata import normalize
 
 DATA_PATH = Path(__file__).with_name("data") / "dhatupatha.json"
+GANA_NAMES = {
+    1: "भ्वादि",
+    2: "अदादि",
+    3: "जुहोत्यादि",
+    4: "दिवादि",
+    5: "स्वादि",
+    6: "तुदादि",
+    7: "रुधादि",
+    8: "तनादि",
+    9: "क्र्यादि",
+    10: "चुरादि",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +87,7 @@ class Dhatu:
     pronunciation_only: tuple[tuple[int, str], ...] = ()
     citation_only: tuple[tuple[int, str], ...] = ()
     antarganas: tuple[str, ...] = ()
+    source_collections: tuple[str, ...] = ()
 
     @property
     def required_upasarga(self) -> str | None:
@@ -139,6 +152,16 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
                 for name in row.get("antarganas", "").split(",")
                 if name.strip()
             ),
+            source_collections=tuple(
+                name
+                for name, present in (
+                    ("सिद्धान्तकौमुदी", bool(row.get("sk_sutra"))),
+                    ("लघुकौमुदी", bool(row.get("lsk_sutra"))),
+                    ("पाठभेदाः", row.get("sk", "").endswith("P")),
+                    ("कौमुदीबहिस्थाः", "sk" in row and not row["sk"]),
+                )
+                if present
+            ),
             pada=row["pada"],
             settva=row["settva"],
             karma=row["karma"],
@@ -156,7 +179,7 @@ def load_dhatupatha(path: Path = DATA_PATH) -> tuple[Dhatu, ...]:
                 if row["baseindex"] in CITATION_ONLY
                 else ()
             ),
-            tags=tuple(tag for tag in row["tags"].split(",") if tag),
+            tags=tuple(tag.strip() for tag in row["tags"].split(",") if tag.strip()),
             upasargas=tuple(
                 UpasargaSense(item["name"], item["artha_hindi"])
                 for item in row["upasargas"]

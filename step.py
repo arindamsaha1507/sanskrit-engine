@@ -84,6 +84,8 @@ class VarnaGroup:
     pratipadika: Pratipadika | None = None
     components: tuple[ElementRef, ...] = ()
     dhatu_adesha: Dhatu | None = None
+    # Final retained sound of a taught affix at the close of उपदेश.
+    upadesha_final: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +124,7 @@ class DerivationState:
     groups: tuple[VarnaGroup, ...] = ()
     designations: tuple[Designation, ...] = ()
     attachments: tuple[Attachment, ...] = ()
+    tripadi_started: bool = False
 
     @classmethod
     def from_forms(
@@ -242,6 +245,7 @@ class DerivationState:
 class RuleExplanation:
     sutra: str
     reason: str
+    summary: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

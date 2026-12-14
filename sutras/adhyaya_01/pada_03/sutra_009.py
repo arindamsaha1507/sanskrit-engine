@@ -40,7 +40,7 @@ class TasyaLopah(Sutra):
         if targets not in self.find_targets(state):
             return None
         marked = set(targets)
-        return replace(
+        prepared = replace(
             state,
             designations=tuple(
                 fact for fact in state.designations if fact.name != "उपदेश"
@@ -52,6 +52,21 @@ class TasyaLopah(Sutra):
             varnas=tuple(
                 replace(varna, lupta=True) if varna.ref in marked else varna
                 for varna in state.varnas
+            ),
+        )
+        taught_affixes = {
+            group.ref for group in state.groups if group.pratyaya is not None
+        }.intersection(f.bearer for f in state.designations if f.name == "उपदेश")
+        if not taught_affixes:
+            return prepared
+        return replace(
+            prepared,
+            groups=tuple(
+                replace(group, upadesha_final=visible[-1].sound)
+                if group.ref in taught_affixes
+                and (visible := prepared.visible_varnas(group))
+                else group
+                for group in prepared.groups
             ),
         )
 

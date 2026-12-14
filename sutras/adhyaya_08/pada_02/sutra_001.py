@@ -20,15 +20,29 @@ class PurvatraAsiddham(Sutra):
 
     This paribhāṣā never changes a derivation by itself. It tells the resolver
     which candidates must wait, and tells a rule which later effects it cannot see.
+    Once the first त्रिपादी operation takes effect, the resolver continues in that
+    section using the results of the completed सपादसप्ताध्यायी.
     """
 
     chapter, quarter, number = 8, 2, 1
     text = "पूर्वत्रासिद्धम्"
+    source_url = (
+        "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/8/8.2.1.htm"
+    )
 
     @staticmethod
     def in_tripadi(sutra_id: str) -> bool:
         position = _position(sutra_id)
         return position is not None and position >= (8, 2, 1)
+
+    @classmethod
+    def has_started(cls, state: DerivationState) -> bool:
+        """Also recognize recorded effects in states made before the phase flag."""
+        return (
+            state.tripadi_started
+            or any(v.sound_history for v in state.varnas)
+            or any(cls.in_tripadi(fact.sutra) for fact in state.designations)
+        )
 
     @classmethod
     def is_asiddha_for(cls, sutra_id: str, effect_sutra: str) -> bool:

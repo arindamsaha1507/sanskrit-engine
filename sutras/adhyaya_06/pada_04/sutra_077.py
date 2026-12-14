@@ -32,7 +32,9 @@ class AchiShnudhatubhruvam(Sutra):
 
     chapter, quarter, number = 6, 4, 77
     text = "अचि श्नुधातुभ्रुवां य्वोरियङुवङौ"
-    source_url = "https://ashtadhyayi-lite.github.io/sutra/6.4.77.html"
+    source_url = (
+        "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.4.77.htm"
+    )
 
     def find_targets(
         self, state: DerivationState
@@ -108,7 +110,7 @@ class AchiShnudhatubhruvam(Sutra):
                     "6.1.77",
                     refs,
                     self.detail(
-                        "इयङ् or उवङ् takes precedence over यण् at this junction."
+                        "The Nyāsa describes 6.4.77 as a यणादेशापवाद. At this junction, the narrower इयङ् or उवङ् rule displaces 6.1.77.",
                     ),
                 )
                 for refs in IkoYanAchi().find_targets(before)

@@ -2,22 +2,10 @@
 
 from html import escape
 
-from dhatupatha import original_dhatu_reference
+from dhatupatha import GANA_NAMES, original_dhatu_reference
 from render import render_varnas, varna_text
 from step import DerivationState, Designation, ElementRef, VarnaGroup
-
-GANA_NAMES = {
-    1: "भ्वादि",
-    2: "अदादि",
-    3: "जुहोत्यादि",
-    4: "दिवादि",
-    5: "स्वादि",
-    6: "तुदादि",
-    7: "रुधादि",
-    8: "तनादि",
-    9: "क्र्यादि",
-    10: "चुरादि",
-}
+from sutras import VARTTIKAS
 
 TAG_STYLES = {
     "धातु": "root",
@@ -28,8 +16,7 @@ TAG_STYLES = {
     "सनादि": "affix",
     "सार्वधातुक": "affix",
     "आर्धधातुक": "affix",
-    "ङिद्वत्": "affix",
-    "कुटादिवत्": "affix",
+    "ङित्": "affix",
     "विभक्ति": "affix",
     "तद्धित": "affix",
     "कृत्": "affix",
@@ -39,27 +26,49 @@ TAG_STYLES = {
     "निर्देशार्थ": "source",
 }
 
+ATIDESHA_LABELS = {"ङिद्वत्": "ङित्", "कुटादिवत्": "कुटादिवत् धातु"}
+
 
 def designation_tag(fact: Designation, previous: DerivationState | None) -> str:
-    style = TAG_STYLES.get(fact.name, "other")
+    treatment = ATIDESHA_LABELS.get(fact.name)
+    style = "atidesha" if treatment else TAG_STYLES.get(fact.name, "other")
     is_new = previous is not None and fact not in previous.designations
-    label = escape(fact.name)
-    if is_new:
-        label += '<span class="sv-new">new</span>'
     origin = "Input designation" if fact.sutra == "0.0.0" else fact.sutra
-    attrs = (
-        f'class="sv-tag sv-tag--{style}" '
-        f'title="{escape(origin, quote=True)}" '
-        f'aria-label="{escape(fact.name + ": " + origin, quote=True)}'
-        f'{"; newly assigned" if is_new else ""}"'
-    )
+    href = None
     if (
         len(fact.sutra.split(".")) == 3
         and all(part.isdigit() for part in fact.sutra.split("."))
         and fact.sutra != "0.0.0"
     ):
+        href = f"?sutra={fact.sutra}"
+    label = escape(fact.name)
+    description = f"{fact.name}: {origin}"
+    if treatment:
+        varttika = VARTTIKAS.get(fact.sutra)
+        if varttika:
+            href = varttika.source_url
+            origin = varttika.text
+        reference = "वार्त्तिक" if varttika else origin
+        label = (
+            f'<span lang="sa">{escape(treatment)}</span>'
+            f'<span class="sv-atidesha-source">अतिदेश · {escape(reference)}</span>'
+        )
+        description = (
+            f"The base is treated as कुटादि before this affix under {origin}"
+            if fact.name == "कुटादिवत्"
+            else f"Treated as {treatment} under {origin}"
+        )
+    if is_new:
+        label += '<span class="sv-new">new</span>'
+        description += "; newly assigned"
+    attrs = (
+        f'class="sv-tag sv-tag--{style}" '
+        f'title="{escape(origin, quote=True)}" '
+        f'aria-label="{escape(description, quote=True)}"'
+    )
+    if href:
         return (
-            f'<a {attrs} href="?sutra={escape(fact.sutra, quote=True)}" '
+            f'<a {attrs} href="{escape(href, quote=True)}" '
             f'target="_blank" rel="noopener noreferrer">{label}</a>'
         )
     return f"<span {attrs}>{label}</span>"
@@ -123,9 +132,8 @@ def state_cards(
             )
         )
         current = render_varnas(state.visible_varnas(group))
-        tags = "".join(
-            designation_tag(f, previous) for f in state.designations_for(group.ref)
-        )
+        group_facts = state.designations_for(group.ref)
+        tags = "".join(designation_tag(f, previous) for f in group_facts)
         notes = []
         children = [
             g for g in state.groups if g not in top_groups and set(g.members) <= members
@@ -160,6 +168,8 @@ def state_cards(
                 if group.pratipadika.dhatvartha
                 else "Prātipadika"
             )
+        elif group.components and any(fact.name == "प्रातिपदिक" for fact in group_facts):
+            context = "Derived prātipadika"
         elif group.components:
             context = "Derived dhātu · base + सनादि"
         elif group.ref in abhyasas:
