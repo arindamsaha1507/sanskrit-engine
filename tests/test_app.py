@@ -86,6 +86,55 @@ class AppTestCase(TestCase):
         self.assertFalse(app.exception)
         self.assertIn("Choose a dhātu", app.warning[0].value)
 
+    def test_dhatu_filters_combine_and_clear_without_losing_the_result(self) -> None:
+        app = AppTest.from_file("../app.py").run()
+        roots = load_dhatupatha()
+        app.multiselect(key="dhatu_filter_gana").set_value(["तनादि", "चुरादि"])
+        app.multiselect(key="dhatu_filter_pada").select("उभयपदम्").run()
+        picker = app.selectbox(key="dhatu_choice")
+        expected = [r.base_index for r in roots if r.gana in {8, 10} and r.pada == "U"]
+        self.assertEqual(
+            [option.split(" · ")[0] for option in picker.options], expected
+        )
+        picker.select_index(expected.index("08.0010"))
+        app.selectbox(key="pratyaya_choice").select("तुमुन्")
+        app.button(key="run_derivation").click().run()
+        self.assertFalse(app.exception)
+        self.assertIn("कर्तुम्", [item.value for item in app.markdown])
+
+        app.multiselect(key="dhatu_filter_gana").set_value(["तनादि"]).run()
+        self.assertEqual(app.selectbox(key="dhatu_choice").value.base_index, "08.0010")
+
+        app.multiselect(key="dhatu_filter_antargana").select("कुटादिः").run()
+        self.assertEqual(app.selectbox(key="dhatu_choice").options, [])
+        self.assertTrue(app.button(key="run_derivation").proto.disabled)
+        self.assertIn(
+            "No entries match these filters.", [item.value for item in app.info]
+        )
+        self.assertIn("कर्तुम्", [item.value for item in app.markdown])
+
+        app.button(key="clear_dhatu_filters").click().run()
+        self.assertEqual(len(app.selectbox(key="dhatu_choice").options), len(roots))
+        self.assertEqual(app.multiselect(key="dhatu_filter_gana").value, [])
+
+    def test_advanced_dhatu_filters_can_exclude_a_sound_class(self) -> None:
+        app = AppTest.from_file("../app.py").run()
+        app.multiselect(key="dhatu_filter_anubandha").select("ड्वित्").run()
+        picker = app.selectbox(key="dhatu_choice")
+        self.assertTrue(
+            any(option.startswith("01.1151 · ") for option in picker.options)
+        )
+        self.assertTrue(
+            any(option.startswith("03.0006 · ") for option in picker.options)
+        )
+
+        app.multiselect(key="dhatu_filter_final").select("अजन्तः")
+        app.multiselect(key="dhatu_filter_exclude").select("final").run()
+        self.assertFalse(app.exception)
+        options = app.selectbox(key="dhatu_choice").options
+        self.assertTrue(any(option.startswith("01.1151 · ") for option in options))
+        self.assertFalse(any(option.startswith("03.0006 · ") for option in options))
+
     def test_new_selection_replaces_result_and_shows_blocks(self) -> None:
         app = AppTest.from_file("../app.py").run()
         app.selectbox[0].select_index(1)
@@ -138,6 +187,12 @@ class AppTestCase(TestCase):
         self.assertIn("नुम् and तुक् both seek the position after उ", panel)
         self.assertIn("Lecture 12, slide 13 · विप्रतिषेध", panel)
         self.assertTrue(any("8.2.1 · पूर्वत्रासिद्धम्" in panel for panel in panels))
+        self.assertTrue(
+            any(
+                "सपादसप्ताध्यायी complete → त्रिपादी begins" in line.value
+                for line in app.markdown
+            )
+        )
 
     def test_unresolved_conflict_is_exposed(self) -> None:
         root = load_dhatupatha()[0]

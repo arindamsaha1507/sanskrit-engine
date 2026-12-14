@@ -14,6 +14,7 @@ class SahivahorOdAvarnasya(Sutra):
 
     chapter, quarter, number = 6, 3, 112
     text = "सहिवहोरोदवर्णस्य"
+    depends_on_tripadi = True
     source_url = (
         "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.3.112.htm"
     )
@@ -66,7 +67,10 @@ class SahivahorOdAvarnasya(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> str:
-        return "The अ or आ of सह् or वह् immediately preceded the elided consonant. Substitute ओ under the अपवाद to 6.3.111."
+        return (
+            "Substitute ओ for the अ or आ of सह् or वह् before the elided consonant. "
+            "The required त्रिपादी लोप is आश्रयसिद्ध for this अपवाद to 6.3.111."
+        )
 
     def record(
         self,
@@ -75,5 +79,6 @@ class SahivahorOdAvarnasya(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> Step:
         return replace(
-            super().record(before, after, targets), supporting_sutras=("6.3.111",)
+            super().record(before, after, targets),
+            supporting_sutras=("6.3.111", "8.2.1"),
         )

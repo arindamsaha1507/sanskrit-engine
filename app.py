@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 from cards import state_cards
+from dhatu_filters import ADVANCED_FILTERS, BASIC_FILTERS, filter_dhatus, filter_options
 from dhatupatha import Dhatu, load_dhatupatha
 from render import render_varnas, varna_text
 from resolver import (
@@ -270,6 +271,8 @@ def resolution_panel(round_: ResolutionRound) -> str:
 
 
 def show_applied_step(number: int, step: Step) -> None:
+    if step.after.tripadi_started and not step.before.tripadi_started:
+        st.markdown("सपादसप्ताध्यायी complete → त्रिपादी begins · " + rule_label("8.2.1"))
     st.markdown(f"**{rule_label(step.sutra, f'{number}. ')}**")
     st.caption(f"Target: {application_target(step)}")
     st.write(step.reason)
@@ -338,21 +341,74 @@ def show_result(root: Dhatu, result: DerivationResult) -> None:
         st.html(state_cards(step.after, previous=step.before, targets=step.targets))
 
 
+def clear_dhatu_filters() -> None:
+    for key in (*BASIC_FILTERS, *ADVANCED_FILTERS, "exclude"):
+        st.session_state.pop(f"dhatu_filter_{key}", None)
+
+
+def show_dhatu_filters(roots: tuple[Dhatu, ...]) -> tuple[Dhatu, ...]:
+    options = filter_options(roots)
+    selected: dict[str, list[str]] = {}
+    excluded: list[str] = []
+    labels = BASIC_FILTERS | ADVANCED_FILTERS
+    for title, facets in (
+        ("Filter dhātus", BASIC_FILTERS),
+        ("Advanced dhātu filters", ADVANCED_FILTERS),
+    ):
+        with st.expander(title):
+            fields = tuple(facets.items())
+            for offset in range(0, len(fields), 3):
+                row = fields[offset : offset + 3]
+                for column, (key, label) in zip(st.columns(len(row)), row):
+                    selected[key] = column.multiselect(
+                        label,
+                        options[key],
+                        placeholder="Any",
+                        key=f"dhatu_filter_{key}",
+                    )
+            if facets is ADVANCED_FILTERS:
+                excluded = st.multiselect(
+                    "Exclude selected values in",
+                    tuple(labels),
+                    format_func=labels.__getitem__,
+                    placeholder="Choose filters to invert",
+                    help="For each selected filter, exclude entries matching its chosen values.",
+                    key="dhatu_filter_exclude",
+                )
+    matching = filter_dhatus(roots, selected, excluded)
+    if any(selected.values()) or excluded:
+        st.caption(f"{len(matching):,} of {len(roots):,} entries match")
+        st.button(
+            "Clear filters", key="clear_dhatu_filters", on_click=clear_dhatu_filters
+        )
+    return matching
+
+
 def show_derivation() -> None:
     st.write("Choose a dhātu, artha, and pratyaya to follow the prakriyā.")
     roots = load_dhatupatha()
-    with st.form("derivation"):
+    with st.container(key="derivation-controls", border=True):
+        matching = show_dhatu_filters(roots)
+        if st.session_state.get("dhatu_choice") not in matching:
+            st.session_state.pop("dhatu_choice", None)
         root = st.selectbox(
             "Choose a dhātu",
-            roots,
+            matching,
             index=None,
+            key="dhatu_choice",
             placeholder="Search by form, index, or meaning",
             format_func=lambda entry: (
                 f"{entry.base_index} · {entry.aupadeshika} · "
                 f"{entry.artha} · {entry.meaning_english}"
             ),
             help="Search the list by typing part of a displayed entry.",
+            disabled=not matching,
         )
+        if not matching:
+            st.info("No entries match these filters.")
+        is_ganasutra = root is not None and "ganasutra" in root.tags
+        if is_ganasutra:
+            st.info("This entry is a गणसूत्र. Choose a धातु to run a derivation.")
         artha = st.selectbox(
             "अर्थ · Artha",
             ("भविष्यति",),
@@ -371,7 +427,12 @@ def show_derivation() -> None:
                 "Leave empty to prepare the dhātu with any required सनादि affix."
             ),
         )
-        submitted = st.form_submit_button("Run derivation", type="primary")
+        submitted = st.button(
+            "Run derivation",
+            type="primary",
+            key="run_derivation",
+            disabled=not matching or is_ganasutra,
+        )
 
     if submitted:
         if root is None:

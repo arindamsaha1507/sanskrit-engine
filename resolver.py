@@ -91,6 +91,12 @@ def _is_upadesha_rule(step: Step) -> bool:
 def _propose(
     state: DerivationState, rules: tuple[Sutra, ...]
 ) -> tuple[tuple[Step, ...], tuple[Deferral, ...]]:
+    if PurvatraAsiddham.has_started(state):
+        rules = tuple(
+            rule
+            for rule in rules
+            if rule.depends_on_tripadi or PurvatraAsiddham.in_tripadi(rule.sutra_id)
+        )
     steps = tuple(step for rule in rules for step in rule.propose(state))
     deferrals: list[Deferral] = []
 
@@ -375,6 +381,7 @@ def _outcome_key(
         return new_groups[ref] if ref in new_groups else ref
 
     return (
+        state.tripadi_started,
         state.varnas,
         tuple(group for group in state.groups if group.ref in original_refs),
         frozenset(new_groups.values()),

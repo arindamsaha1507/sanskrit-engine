@@ -19,6 +19,12 @@ any recorded blocks or unresolved conflicts. The **Audit** page in the sidebar
 offers dhātu-preparation and तुमुन्
 comparisons against reference forms. Select an audit and choose **Run audit**.
 
+**Filter dhātus** narrows the selector by गण, अन्तर्गण, पद, इडागम, and कर्म.
+**Advanced dhātu filters** include sound shape, उपदेश, इत् markers, and source
+collections. Choose several values to match any of them within one filter.
+Entries must satisfy every active filter. **Exclude selected values in** inverts
+the chosen filters. Filtering uses the local Dhātupāṭha snapshot.
+
 Derivation elements appear as cards with coloured saṃjñā tags. Whole-element
 designations stay on the card; sound-specific designations appear beside the
 affected varṇa. A vertical chain shows each state once, joined by its applied
@@ -192,6 +198,8 @@ whole णिच्-ending community after its existing preparation steps. It rec
 प्रत्यय, कृत् (3.1.93), and आर्धधातुक, and undergoes final न् इत्-lopa.
 1.2.46 assigns प्रातिपदिक to the base plus तुमुन्, with separate cards for
 the base and affix inside that group.
+1.1.39 assigns अव्यय to the whole कृदन्त because the retained affix तुम् ends
+in म्.
 The second उ is separately omitted as उच्चारणार्थ, following Nyāsa, leaving
 तुम्. कृ produces कर्तुम् with the currently installed rules.
 
@@ -270,8 +278,10 @@ remains available.
 A bare root's final sound is not automatically पदान्त. The engine currently
 requires a group-level पद designation for that branch; automatic पद-संज्ञा
 rules remain separate work. Internal taught clusters such as उज्झ् and पिच्च्
-are preserved. Under 8.2.1, blocked earlier proposals do not delay त्रिपादी;
-active त्रिपादी rules run in order. Sound-substitution history lets these
+are preserved. Under 8.2.1, blocked earlier proposals do not delay त्रिपादी.
+The first state-changing त्रिपादी step closes the सपादसप्ताध्यायी phase.
+6.3.112 remains eligible as an आश्रयसिद्ध exception when its required लोप is recorded.
+Active त्रिपादी rules run in order. Sound-substitution history lets these
 8.2 rules read the forms before later changes, so a palatal created by 8.4.40
 cannot feed 8.2.30.
 

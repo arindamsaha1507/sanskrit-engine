@@ -75,6 +75,10 @@ class _Rewrite(Sutra):
         return f"Replace the target with {self.new_sound}."
 
 
+class _TripadiRewrite(_Rewrite):
+    chapter, quarter, number = 8, 2, 78
+
+
 class ResolverTest(TestCase):
     def test_derivation_cases(self) -> None:
         for case in load_cases():
@@ -209,4 +213,19 @@ class ResolverTest(TestCase):
         (conflict,) = result.rounds[0].conflicts
         self.assertEqual(
             {step.sutra for step in conflict.applications}, {"test.a", "test.b"}
+        )
+
+    def test_tripadi_change_cannot_reactivate_an_earlier_rule(self) -> None:
+        initial = DerivationState.from_forms("इअ")
+        earlier = _Rewrite("6.1.77", 1, 0, "उ")
+        later = _TripadiRewrite("8.2.78", 0, 1, "अ")
+        rules = (earlier, later)
+        result = derive(initial, rules)
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual([step.sutra for step in result.steps], ["8.2.78"])
+        self.assertTrue(result.state.tripadi_started)
+        self.assertTrue(earlier.propose(result.state))
+        self.assertEqual(derive(result.state, rules).steps, ())
+        self.assertEqual(
+            derive(replace(result.state, tripadi_started=False), rules).steps, ()
         )

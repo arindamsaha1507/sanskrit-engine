@@ -15,6 +15,8 @@ class Sutra(ABC):
     anitya: ClassVar[bool | None] = None
     source_url: ClassVar[str | None] = None
     introduces_pratyaya: ClassVar[bool] = False
+    # A documented आश्रयसिद्ध rule can read the specific त्रिपादी effect it requires.
+    depends_on_tripadi: ClassVar[bool] = False
 
     def detail(self, reason: str) -> RuleExplanation:
         return RuleExplanation(self.sutra_id, reason)
@@ -29,10 +31,15 @@ class Sutra(ABC):
         for targets in self.find_targets(state):
             after = self.transform(state, targets)
             if after is not None:
-                if (self.chapter, self.quarter, self.number) >= (8, 2, 1):
+                if after != state and (self.chapter, self.quarter, self.number) >= (
+                    8,
+                    2,
+                    1,
+                ):
                     previous = {v.ref: v for v in state.varnas}
                     after = replace(
                         after,
+                        tripadi_started=True,
                         varnas=tuple(
                             replace(
                                 v,

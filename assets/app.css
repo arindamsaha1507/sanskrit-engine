@@ -30,6 +30,19 @@ h3 {
   background: var(--sv-paper);
   padding: 1.25rem;
 }
+.st-key-derivation-controls {
+  background: var(--sv-paper);
+}
+@media (max-width: 640px) {
+  .st-key-derivation-controls [data-testid="stHorizontalBlock"] {
+    flex-direction: column;
+  }
+  .st-key-derivation-controls [data-testid="stColumn"] {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+}
 [data-testid="stCaptionContainer"] {
   max-width: 75ch;
 }

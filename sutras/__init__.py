@@ -11,6 +11,7 @@ from sutras.adhyaya_01.pada_02.sutra_001 import GangkutadibhyoNninNgit
 from sutras.adhyaya_01.pada_02.sutra_002 import VijaIt
 from sutras.adhyaya_01.pada_01.sutra_008 import MukhanasikavachanoNunasikah
 from sutras.adhyaya_01.pada_01.sutra_009 import TulyasyaprayatnamSavarnam
+from sutras.adhyaya_01.pada_01.sutra_039 import Krinmejantah
 from sutras.adhyaya_01.pada_01.sutra_046 import AdyantauTakitau
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
 from sutras.adhyaya_01.pada_01.sutra_050 import SthaneNtaratamah
@@ -128,6 +129,7 @@ SUTRAS: dict[str, Sutra] = {
         VijaIt(),
         MukhanasikavachanoNunasikah(),
         TulyasyaprayatnamSavarnam(),
+        Krinmejantah(),
         AdyantauTakitau(),
         MidachoNtyatParah(),
         SthaneNtaratamah(),

@@ -2,23 +2,10 @@
 
 from html import escape
 
-from dhatupatha import original_dhatu_reference
+from dhatupatha import GANA_NAMES, original_dhatu_reference
 from render import render_varnas, varna_text
 from step import DerivationState, Designation, ElementRef, VarnaGroup
 from sutras import VARTTIKAS
-
-GANA_NAMES = {
-    1: "भ्वादि",
-    2: "अदादि",
-    3: "जुहोत्यादि",
-    4: "दिवादि",
-    5: "स्वादि",
-    6: "तुदादि",
-    7: "रुधादि",
-    8: "तनादि",
-    9: "क्र्यादि",
-    10: "चुरादि",
-}
 
 TAG_STYLES = {
     "धातु": "root",
