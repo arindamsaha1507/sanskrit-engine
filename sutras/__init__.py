@@ -74,6 +74,7 @@ from sutras.adhyaya_06.pada_04.sutra_112 import (
     DaridraArdhadhatukaLopa,
     ShnabhyastayorAtah,
 )
+from sutras.adhyaya_06.pada_01.sutra_185 import TitSvaritam
 from sutras.adhyaya_06.pada_01.varttika_satva_pratishedha import SatvaPratishedha
 from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
 from sutras.adhyaya_07.pada_01.sutra_060 import MasjinashorJhali
@@ -176,6 +177,7 @@ SUTRAS: dict[str, Sutra] = {
         Sanyangoh(),
         AdechaUpadesheShiti(),
         MinatiminotidingamLyapiCha(),
+        TitSvaritam(),
         SrijidrishorJhalyamAkiti(),
         DhatvaderShahSah(),
         NoNah(),

@@ -124,7 +124,7 @@ class DaridraArdhadhatukaLopa(FinalAaLopa):
             link.base
             for link in state.attachments
             if (affix := groups[link.affix].pratyaya) is not None
-            and affix.aupadeshika in {"तुमुन्", "तव्य"}
+            and affix.aupadeshika in {"तुमुन्", "तव्य", "तव्यत्"}
             and any(
                 fact.name == "आर्धधातुक" for fact in state.designations_for(link.affix)
             )

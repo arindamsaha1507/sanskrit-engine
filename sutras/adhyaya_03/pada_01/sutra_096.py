@@ -1,15 +1,20 @@
 """3.1.96 तव्यत्तव्यानीयरः."""
 
 from dataclasses import replace
+from typing import Literal
 
 from pratyaya import Pratyaya
 from step import DerivationState, ElementRef, Step
 from sutra import Sutra
 from sutras.adhyaya_03.pada_01._krt_attachment import krt_attachment_targets
+from sutras.adhyaya_06.pada_01.sutra_185 import TitSvaritam
+
+
+TavyaAffix = Literal["तव्य", "तव्यत्"]
 
 
 class Tavyattavyaniyarah(Sutra):
-    """Introduce the selected तव्य affix after a dhātu in भाव or कर्म usage."""
+    """Introduce the selected तव्य or तव्यत् affix after a dhātu in भाव or कर्म usage."""
 
     chapter, quarter, number = 3, 1, 96
     text = "तव्यत्तव्यानीयरः"
@@ -18,25 +23,29 @@ class Tavyattavyaniyarah(Sutra):
     )
     introduces_pratyaya = True
 
-    def __init__(self, *, tavya: bool = False) -> None:
-        self.tavya = tavya
+    def __init__(self, *, affix: TavyaAffix | None = None) -> None:
+        self.affix = affix
 
     def find_targets(
         self, state: DerivationState
     ) -> tuple[tuple[ElementRef, ...], ...]:
-        return krt_attachment_targets(state) if self.tavya else ()
+        return krt_attachment_targets(state) if self.affix is not None else ()
 
     def transform(
         self, state: DerivationState, targets: tuple[ElementRef, ...]
     ) -> DerivationState | None:
-        if targets not in self.find_targets(state):
+        if self.affix is None or targets not in self.find_targets(state):
             return None
         for target in targets:
             base = next(group for group in state.groups if group.ref == target)
             state = state.attach_pratyaya(
                 base,
                 Pratyaya(
-                    "तव्य", self.sutra_id, vibhakti=False, taddhita=False, dhatoh=True
+                    self.affix,
+                    self.sutra_id,
+                    vibhakti=False,
+                    taddhita=False,
+                    dhatoh=True,
                 ),
             )
         return state
@@ -47,7 +56,7 @@ class Tavyattavyaniyarah(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> str:
-        return "Introduce the selected तव्य affix after the prepared धातु."
+        return f"Introduce the selected {self.affix} affix after the prepared धातु."
 
     def record(
         self,
@@ -55,7 +64,18 @@ class Tavyattavyaniyarah(Sutra):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> Step:
-        return replace(
+        step = replace(
             super().record(before, after, targets),
             supporting_sutras=("3.1.2", "3.1.91", "3.1.95", "3.4.70"),
         )
+        if self.affix == "तव्यत्":
+            return replace(
+                step,
+                supporting_sutras=(*step.supporting_sutras, "6.1.185"),
+                rule_explanations=(
+                    TitSvaritam().detail(
+                        "The final त् of तव्यत् licenses स्वरित even after 1.3.9 removes it from the visible stem."
+                    ),
+                ),
+            )
+        return step

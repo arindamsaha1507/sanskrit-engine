@@ -413,17 +413,17 @@ def show_derivation() -> None:
             "अर्थ · Artha",
             ("भविष्यति", "भावे / कर्मणि"),
             key="artha_choice",
-            help="Choose भविष्यति for तुमुन् or भावे / कर्मणि for तव्य.",
+            help="Choose भविष्यति for तुमुन् or भावे / कर्मणि for तव्य and तव्यत्.",
         )
         pratyaya = st.selectbox(
             "प्रत्यय · Pratyaya",
-            ("तुमुन्", "तव्य"),
+            ("तुमुन्", "तव्य", "तव्यत्"),
             index=None,
             placeholder="Choose a pratyaya (optional)",
             key="pratyaya_choice",
             help=(
                 "तुमुन् expresses the future action intended as the purpose of "
-                "another action (3.3.10). तव्य expresses what is to be done (3.1.96). "
+                "another action (3.3.10). तव्य and तव्यत् express what is to be done (3.1.96). "
                 "Leave empty to prepare the dhātu with any required सनादि affix."
             ),
         )
@@ -462,12 +462,12 @@ def show_derivation() -> None:
                 return
             st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
             rules = tumun_rules()
-        elif selected_affix == "तव्य":
+        elif selected_affix == "तव्य" or selected_affix == "तव्यत्":
             if st.session_state.get("derivation_artha") != "भावे / कर्मणि":
-                st.warning("Choose भावे / कर्मणि with तव्य.")
+                st.warning(f"Choose भावे / कर्मणि with {selected_affix}.")
                 return
-            st.caption("भावे / कर्मणि · तव्य · कृत्य (3.1.95–96)")
-            rules = tavya_rules()
+            st.caption(f"भावे / कर्मणि · {selected_affix} · कृत्य (3.1.95–96)")
+            rules = tavya_rules(selected_affix)
         show_result(
             selected_root, derive(verbal_derivation_state(selected_root), rules)
         )

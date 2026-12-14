@@ -200,3 +200,8 @@ For चक्षिङ्, it accepts ख्यातव्य and क्शा�
 examples in the [Kāśikā on 2.4.54](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/2/2.4.54.htm).
 The site treats 01.0922 and 01.0923 as cross-references, so their audit rows
 retain the derivation and show the source note with no reference stem.
+
+The pinned export supplies a तव्य column with unaccented stems. The तव्यत्
+audit uses those spellings for the shared भावे / कर्मणि forms. It also checks
+that 1.3.3 marks the final त् of तव्यत् and 1.3.9 removes it. Verification of
+accent placement requires accented तव्यत् reference forms.

@@ -1,6 +1,7 @@
 """तव्य selection, कृत्य designation and stem audits."""
 
 from unittest import TestCase
+from unittest.mock import patch
 
 from audit_registry import run_audit
 from derivation_options import tavya_rules, verbal_derivation_state
@@ -35,6 +36,17 @@ class TavyaTest(TestCase):
         self.assertLess(sad.rules.index("3.1.32"), sad.rules.index("3.1.96"))
         self.assertEqual(sad.expected, ("आसत्तव्य", "आसादयितव्य"))
 
+    def test_tavyat_audit_checks_the_marker_as_well_as_the_spelling(self) -> None:
+        entry = find_dhatus("01.0001")[0]
+        (row,) = run_audit("tavyat", [entry]).rows
+        self.assertEqual((row.status, row.actual), ("Matching", "भवितव्य"))
+        self.assertIn("1.3.3", row.rules)
+
+        with patch("audit_registry.tavya_rules", return_value=tavya_rules()):
+            (incorrect_affix,) = run_audit("tavyat", [entry]).rows
+        self.assertEqual(incorrect_affix.status, "Error")
+        self.assertIn("3.1.96 did not introduce तव्यत्", incorrect_affix.error)
+
     def test_importer_compares_only_stems_and_accepts_alternatives(self) -> None:
         source = {
             "a": {"तव्य": "कर्तव्य,कर्तव्यः,कर्तव्या,कर्तव्यम्;कार्य/कर्तव्य,,, "},
@@ -57,3 +69,9 @@ class TavyaTest(TestCase):
         app.button(key="run_derivation").click().run()
         self.assertFalse(app.exception)
         self.assertIn("कर्तव्य", [item.value for item in app.markdown])
+
+        app.selectbox(key="pratyaya_choice").select("तव्यत्")
+        app.button(key="run_derivation").click().run()
+        self.assertFalse(app.exception)
+        self.assertIn("कर्तव्य", [item.value for item in app.markdown])
+        self.assertTrue(any("तव्यत् · कृत्य" in item.value for item in app.caption))

@@ -15,7 +15,7 @@ from dhatupatha import (
     load_dhatupatha,
 )
 from render import render_varnas
-from resolver import StopReason, derive
+from resolver import DerivationResult, StopReason, derive
 from sutra import Sutra
 
 REFERENCE_PATH = Path(__file__).with_name("data") / "tumun-reference.json"
@@ -112,7 +112,44 @@ def _dhatu_form(entry: Dhatu) -> DerivedForm:
 
 
 def _verbal_form(entry: Dhatu, rules: tuple[Sutra, ...]) -> DerivedForm:
-    result = derive(verbal_derivation_state(entry), rules)
+    return _render_derivation(derive(verbal_derivation_state(entry), rules))
+
+
+def _tavyat_form(entry: Dhatu) -> DerivedForm:
+    result = derive(verbal_derivation_state(entry), tavya_rules("तव्यत्"))
+    if result.stop_reason is StopReason.SETTLED:
+        affix = next(
+            (
+                group
+                for group in result.state.groups
+                if group.pratyaya is not None
+                and group.pratyaya.aupadeshika == "तव्यत्"
+                and group.pratyaya.introduced_by == "3.1.96"
+            ),
+            None,
+        )
+        if affix is None:
+            raise ValueError("3.1.96 did not introduce तव्यत्.")
+        marker = affix.members[-1]
+        if not (
+            any(
+                v.ref == marker and v.sound == "त्" and v.lupta
+                for v in result.state.varnas
+            )
+            and any(
+                f.name == "इत्" and f.sutra == "1.3.3"
+                for f in result.state.designations_for(marker)
+            )
+            and any(
+                step.sutra == "1.3.9" and marker in step.targets
+                for step in result.steps
+            )
+        ):
+            raise ValueError("The final त् did not receive इत्-संज्ञा and undergo लोप.")
+    return _render_derivation(result)
+
+
+def _render_derivation(result: DerivationResult) -> DerivedForm:
     return DerivedForm(
         render_varnas(result.state.visible_varnas()),
         tuple(s.sutra for s in result.steps),
@@ -143,6 +180,15 @@ AUDITS = {
         "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
         lambda: reference_forms(TAVYA_REFERENCE_PATH),
         lambda entry: _verbal_form(entry, tavya_rules()),
+        lambda: reference_notes(TAVYA_REFERENCE_PATH),
+        TAVYA_REFERENCE_PATH,
+    ),
+    "tavyat": AuditDefinition(
+        "तव्यत् stems",
+        "Check the final त् marker and compare the resulting unaccented stems with the published तव्य references. The export has a shared spelling baseline and supplies no separate तव्यत् accents.",
+        "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
+        lambda: reference_forms(TAVYA_REFERENCE_PATH),
+        _tavyat_form,
         lambda: reference_notes(TAVYA_REFERENCE_PATH),
         TAVYA_REFERENCE_PATH,
     ),
