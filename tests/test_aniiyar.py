@@ -54,6 +54,14 @@ class AniiyarTest(TestCase):
         self.assertIn("8.4.2", row.rules)
         self.assertIn("सत्व-प्रतिषेध", row.reference_note)
 
+    def test_chakshing_uses_the_sourced_khya_stem(self) -> None:
+        (row,) = run_audit("aniiyar", find_dhatus("02.0007")).rows
+        self.assertEqual(
+            (row.status, row.actual, row.expected), ("Matching", "ख्यानीय", ("ख्यानीय",))
+        )
+        self.assertIn("2.4.54", row.rules)
+        self.assertIn("Sahajabodha", row.reference_note)
+
     def test_vowel_merge_respects_lopa_and_does_not_create_an_it_context(self) -> None:
         entries = [find_dhatus(index)[0] for index in ("01.1125", "01.0923")]
         gup, jna = run_audit("aniiyar", entries).rows

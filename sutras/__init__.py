@@ -89,6 +89,8 @@ from sutras.adhyaya_07.pada_01.sutra_058 import IditoNumDhatoh
 from sutras.adhyaya_07.pada_01.sutra_060 import MasjinashorJhali
 from sutras.adhyaya_07.pada_01.sutra_061 import RadhijabhorAchi
 from sutras.adhyaya_07.pada_01.sutra_062 import NetyAlitiRadheh
+from sutras.adhyaya_07.pada_01.sutra_063 import RabherAshablitoh
+from sutras.adhyaya_07.pada_01.sutra_064 import LabheshCha
 from sutras.adhyaya_07.pada_01.sutra_101 import UpadhayashCha
 from sutras.adhyaya_07.pada_02.sutra_010 import EkachaUpadesheAnudattat
 from sutras.adhyaya_07.pada_02.sutra_035 import ArdhadhatukasyaIdValadeh
@@ -210,6 +212,8 @@ SUTRAS: dict[str, Sutra] = {
         MasjinashorJhali(),
         RadhijabhorAchi(),
         NetyAlitiRadheh(),
+        RabherAshablitoh(),
+        LabheshCha(),
         UpadhayashCha(),
         EkachaUpadesheAnudattat(),
         ArdhadhatukasyaIdValadeh(),

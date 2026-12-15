@@ -1167,7 +1167,7 @@
     "02.0004": ["दोहनीय"],
     "02.0005": ["देहनीय"],
     "02.0006": ["लेहनीय"],
-    "02.0007": ["चक्षणीय"],
+    "02.0007": ["ख्यानीय"],
     "02.0008": ["ईरणीय"],
     "02.0009": ["ईडनीय"],
     "02.0010": ["ईशनीय"],
@@ -2241,6 +2241,12 @@
       "forms": ["ष्वक्कणीय"],
       "note": "The सत्व-प्रतिषेध vārttika on 6.1.64 retains initial ष् in ष्वक्क्. The Nyāsa illustrates this with ष्वक्कते. In the अनीयर् stem, the retained ष् triggers णत्व under 8.4.2.",
       "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+    },
+    "02.0007": {
+      "upstream_forms": ["चक्षणीय"],
+      "forms": ["ख्यानीय"],
+      "note": "Under 2.4.54, चक्षिङ् takes the ख्याञ् substitute before अनीयर्. Aṣṭādhyāyī Sahajabodha explicitly derives ख्यानीयम् from this substitution. The corresponding stem is ख्यानीय.",
+      "source_url": "https://vishvasa.github.io/sanskrit/vyAkaraNam/pANinIyam/dhAtu-prakriyA/articles/dIxita-puShpA/3_kRdanta-prakaraNa/024_anIyar_pratyaya/"
     }
   }
 }

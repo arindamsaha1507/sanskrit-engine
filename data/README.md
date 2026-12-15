@@ -217,3 +217,8 @@ upstream **स्वक्कनीय** and sets the expected stem to **ष्�
 सत्व-प्रतिषेध vārttika retains initial ष्, as in the तुमुन् and तव्य audits.
 In this stem, the retained ष् triggers णत्व under 8.4.2.
 [Nyāsa on 6.1.64](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm)
+
+For **02.0007 चक्षिङ्**, the override retains the upstream **चक्षणीय** and
+sets the expected stem to **ख्यानीय**. Aṣṭādhyāyī Sahajabodha derives
+ख्यानीयम् via the ख्याञ् substitution of 2.4.54 before अनीयर्.
+[Aṣṭādhyāyī Sahajabodha on अनीयर्](https://vishvasa.github.io/sanskrit/vyAkaraNam/pANinIyam/dhAtu-prakriyA/articles/dIxita-puShpA/3_kRdanta-prakaraNa/024_anIyar_pratyaya/)
