@@ -270,6 +270,7 @@ def _propose(
             "धातु substitution first · recheck stem and इट्",
         )
     # Settle पुक्, इट् and अतो लोपः before choosing the vowels eligible for substitution.
+    # Decide णिलोप only after any pending इट् is in place.
     # A prohibited इट् proposal must not defer गुण on an अनिट् root.
     active, existing_blocks, _ = _resolve_blocks(kept)
     prerequisites = {
@@ -285,6 +286,7 @@ def _propose(
             "6.1.58",
             "6.1.77",
             "6.1.78",
+            "6.4.51",
             "6.4.77",
             "6.4.89",
             "6.4.92",

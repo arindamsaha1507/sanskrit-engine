@@ -26,6 +26,7 @@ class UpadhayamCha(Sutra):
     def _matches(self, state: DerivationState) -> dict[ElementRef, tuple[Varna, Varna]]:
         roots = {fact.bearer for fact in state.designations if fact.name == "धातु"}
         matches: dict[ElementRef, tuple[Varna, Varna]] = {}
+        seen_vowels: set[ElementRef] = set()
         for group in state.groups:
             if group.ref not in roots or group.elision is not None:
                 continue
@@ -36,10 +37,14 @@ class UpadhayamCha(Sutra):
             ik, last = visible[-3], visible[-1]
             if (
                 ik.sound in _IK
+                and ik.ref not in seen_vowels
                 and upadha.sound in {"र्", "व्"}
                 and last.sound.endswith("्")
             ):
+                # After lopa, the root and its सनाद्यन्त group may expose the
+                # same occurrence. Lengthen it through a single application.
                 matches[group.ref] = (ik, upadha)
+                seen_vowels.add(ik.ref)
         return matches
 
     def find_targets(

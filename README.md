@@ -252,7 +252,10 @@ form. The app displays the unaccented stem before nominal endings. For तव्
 for its accent function. For अनीयर्, final र् is इत्. The trace documents
 [6.1.217 उपोत्तमं रिति](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.217.htm).
 The unaccented output includes forms such as करणीय and दानीय. 6.1.101
-merges अ or आ with the initial अ of this affix.
+merges अ or आ with the initial अ of this affix. In चुरादि forms such as
+चोरणीय, 6.4.51 removes the retained इ of णिच् before अनीयर्. A following
+इट् preserves णिच् in forms such as चोरयितुम्.
+[Kāśikā and Nyāsa on 6.4.51](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.4.51.htm)
 
 See [3.1.95](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.95.htm),
 [3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)

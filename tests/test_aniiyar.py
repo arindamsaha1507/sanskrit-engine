@@ -5,6 +5,7 @@ from unittest import TestCase
 from audit_registry import run_audit
 from derivation_options import krtya_rules, verbal_derivation_state
 from dhatupatha import find_dhatus, load_dhatupatha
+from pratyaya import Pratyaya
 from render import render_varnas
 from resolver import StopReason, derive
 from sutras.adhyaya_01.pada_02.sutra_001 import affix_it_sounds
@@ -53,6 +54,47 @@ class AniiyarTest(TestCase):
         self.assertEqual((jna.status, jna.actual), ("Matching", "ज्ञानीय"))
         self.assertIn("6.1.101", jna.rules)
         self.assertNotIn("7.2.35", jna.rules)
+
+    def test_ner_aniti_blocks_grade_at_the_churadi_junction(self) -> None:
+        entry = find_dhatus("10.0001")[0]
+        initial = verbal_derivation_state(entry)
+        result = derive(initial, krtya_rules("अनीयर्"))
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "चोरणीय")
+        lopa = next(step for step in result.steps if step.sutra == "6.4.51")
+        nic = next(
+            group for group in result.state.groups if group.original_form == "णिच्"
+        )
+        self.assertEqual(result.state.visible_varnas(nic), ())
+        self.assertIn("7.3.84", {block.sutra for block in lopa.blocked_applications})
+        self.assertEqual(derive(result.state, krtya_rules("अनीयर्")).steps, ())
+
+        for audit, expected in (("tumun", "चोरयितुम्"), ("tavya", "चोरयितव्य")):
+            with self.subTest(audit=audit):
+                (row,) = run_audit(audit, (entry,)).rows
+                self.assertEqual((row.status, row.actual), ("Matching", expected))
+                self.assertIn("7.2.35", row.rules)
+                self.assertNotIn("6.4.51", row.rules)
+
+    def test_ner_aniti_does_not_expose_a_new_upadha_for_grade(self) -> None:
+        entries = [find_dhatus(index)[0] for index in ("10.0408", "10.0023")]
+        krp, urj = run_audit("aniiyar", entries).rows
+        self.assertEqual((krp.status, krp.actual), ("Matching", "कृपणीय"))
+        self.assertIn("6.4.51", krp.rules)
+        self.assertNotIn("7.3.86", krp.rules)
+        self.assertEqual((urj.status, urj.actual), ("Matching", "ऊर्जनीय"))
+        self.assertEqual(urj.rules.count("8.2.78"), 1)
+
+    def test_ner_aniti_applies_to_attached_ning(self) -> None:
+        initial = verbal_derivation_state(find_dhatus("01.0511")[0])
+        initial = initial.attach_pratyaya(
+            initial.groups[0],
+            Pratyaya("णिङ्", "3.1.30", vibhakti=False, taddhita=False, dhatoh=True),
+        )
+        result = derive(initial, krtya_rules("अनीयर्"))
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "कामनीय")
+        self.assertIn("6.4.51", [step.sutra for step in result.steps])
 
     def test_app_offers_aniiyar_under_krtya(self) -> None:
         from streamlit.testing.v1 import AppTest

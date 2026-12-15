@@ -71,6 +71,7 @@ from sutras.adhyaya_06.pada_01.sutra_078 import EchoYavayavah
 from sutras.adhyaya_06.pada_03.sutra_111 import DhralopePurvasyaDirghonah
 from sutras.adhyaya_06.pada_03.sutra_112 import SahivahorOdAvarnasya
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
+from sutras.adhyaya_06.pada_04.sutra_051 import NerAniti
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
 from sutras.adhyaya_06.pada_04.sutra_089 import UdupadhayaGohah
 from sutras.adhyaya_06.pada_04.sutra_092 import MitamHrasvah
@@ -196,6 +197,7 @@ SUTRAS: dict[str, Sutra] = {
         DhralopePurvasyaDirghonah(),
         SahivahorOdAvarnasya(),
         AtoLopah(),
+        NerAniti(),
         AchiShnudhatubhruvam(),
         UdupadhayaGohah(),
         MitamHrasvah(),
