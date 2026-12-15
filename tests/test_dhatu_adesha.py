@@ -9,6 +9,7 @@ from dhatupatha import find_dhatus
 from pratyaya import Pratyaya
 from resolver import StopReason, derive
 from step import DerivationState
+from sutras.adhyaya_02.pada_04.sutra_056 import AjerVyaghanApoh
 
 
 class DhatuAdeshaTest(TestCase):
@@ -92,6 +93,39 @@ class DhatuAdeshaTest(TestCase):
             )
         )
         self.assertFalse(derive(result.state, tumun_rules()).steps)
+
+    def test_aj_uses_vi_and_matches_the_listed_alternatives(self):
+        entries = find_dhatus("01.0262")
+        for audit, form, introduction in (
+            ("aniiyar", "वयनीय", "3.1.96"),
+            ("tumun", "वेतुम्", "3.3.10"),
+            ("tavya", "वेतव्य", "3.1.96"),
+            ("tavyat", "वेतव्य", "3.1.96"),
+        ):
+            with self.subTest(audit=audit):
+                (row,) = run_audit(audit, entries).rows
+                self.assertEqual((row.actual, row.status), (form, "Matching"))
+                self.assertLess(
+                    row.rules.index("2.4.56"), row.rules.index(introduction)
+                )
+                self.assertNotIn("7.2.35", row.rules)
+
+    def test_aj_substitution_excludes_ghan_ap_and_kyap(self):
+        initial = DerivationState.from_forms(find_dhatus("01.0262")[0])
+        prepared = derive(initial).state
+        self.assertEqual(prepared.visible_varnas()[0].sound, "अ")
+        for name, source in (("घञ्", "3.3.18"), ("अप्", "3.3.57"), ("क्यप्", "3.3.99")):
+            with self.subTest(affix=name):
+                self.assertFalse(AjerVyaghanApoh(intended_affix=name).apply(prepared))
+                starting = prepared.attach_pratyaya(
+                    prepared.groups[0], Pratyaya(name, source)
+                )
+                self.assertNotIn(
+                    "2.4.56", [step.sutra for step in derive(starting).steps]
+                )
+        affix = Pratyaya("अनीयर्", "3.1.96")
+        attached = prepared.attach_pratyaya(prepared.groups[0], affix)
+        self.assertIn("2.4.56", [step.sutra for step in derive(attached).steps])
 
     def test_other_as_entries_keep_their_lexical_forms(self):
         for index in ("01.1029", "04.0106"):

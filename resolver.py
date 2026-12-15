@@ -215,6 +215,7 @@ def _propose(
             "6.1.77",
             "6.1.78",
             "6.4.77",
+            "6.4.82",
             "6.4.89",
             "6.4.92",
             "7.1.60",
@@ -244,15 +245,17 @@ def _propose(
         tuk_deferred,
         "6.1.16 · establish the vowel before तुक्",
     )
-    # Use the substitute धातु for stem operations and the affix's इट् decision.
-    if any(step.sutra in {"2.4.52", "2.4.53", "2.4.54"} for step in kept):
+    # Use the substitute धातु for affix classification, stem operations and इट्.
+    if any(step.sutra in {"2.4.52", "2.4.53", "2.4.54", "2.4.56"} for step in kept):
         stem_rules = {
             "3.1.32",
+            "3.1.93",
             "3.4.114",
             "6.1.77",
             "6.1.78",
             "6.4.48",
             "6.4.77",
+            "6.4.82",
             "6.4.92",
             "7.1.101",
             "7.2.35",
@@ -288,6 +291,7 @@ def _propose(
             "6.1.78",
             "6.4.51",
             "6.4.77",
+            "6.4.82",
             "6.4.89",
             "6.4.92",
             "7.1.60",
@@ -318,7 +322,7 @@ def _propose(
         step.sutra in {"6.1.50", "7.2.114", "7.2.115", "7.2.116", "7.3.84", "7.3.86"}
         for step in active
     ):
-        junction_rules = {"6.1.77", "6.1.78", "6.4.77"}
+        junction_rules = {"6.1.77", "6.1.78", "6.4.77", "6.4.82"}
         kept = hold(
             kept,
             tuple(step for step in kept if step.sutra in junction_rules),

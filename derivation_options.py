@@ -9,6 +9,7 @@ from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
 from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
+from sutras.adhyaya_02.pada_04.sutra_056 import AjerVyaghanApoh
 from sutras.adhyaya_03.pada_01.sutra_096 import (
     KrtyaAffix,
     TavyaAffix,
@@ -44,7 +45,16 @@ def _ardhadhatuka_rules(affix: str) -> tuple[Sutra, ...]:
         *(
             rule
             for key, rule in SUTRAS.items()
-            if key not in {"2.4.52", "2.4.53", "2.4.54", "3.1.96", "3.3.10", "6.1.50"}
+            if key
+            not in {
+                "2.4.52",
+                "2.4.53",
+                "2.4.54",
+                "2.4.56",
+                "3.1.96",
+                "3.3.10",
+                "6.1.50",
+            }
         ),
         *(
             rule
@@ -55,6 +65,7 @@ def _ardhadhatuka_rules(affix: str) -> tuple[Sutra, ...]:
         AsterBhuh(intended_affix=affix),
         BruvoVachih(intended_affix=affix),
         ChakshingahKhyan(intended_affix=affix),
+        AjerVyaghanApoh(intended_affix=affix),
         MinatiminotidingamLyapiCha(anticipate_ech=affix != "केलिमर्"),
         DaridraArdhadhatukaLopa(intended_affix=affix),
     )

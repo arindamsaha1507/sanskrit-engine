@@ -3,7 +3,7 @@
 from unittest import TestCase
 
 from audit_registry import run_audit
-from derivation_options import tumun_rules
+from derivation_options import krtya_rules, tumun_rules
 from dhatupatha import find_dhatus
 from pratipadika import Pratipadika
 from pratyaya import Pratyaya
@@ -35,6 +35,24 @@ class IyangUvangTest(TestCase):
                         for b in round_.blocks
                     )
                 )
+
+    def test_didhi_and_vevi_take_yan_before_aniiyar(self):
+        for index, expected in (("02.0071", "दीध्यनीय"), ("02.0072", "वेव्यनीय")):
+            with self.subTest(index=index):
+                entry = find_dhatus(index)[0]
+                (row,) = run_audit("aniiyar", [entry]).rows
+                self.assertEqual((row.actual, row.status), (expected, "Matching"))
+                result = derive(DerivationState.from_forms(entry), krtya_rules("अनीयर्"))
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertEqual(result.steps[-1].sutra, "6.4.82")
+                blocks = {
+                    (decision.blocker.sutra, decision.candidate.sutra)
+                    for round_ in result.rounds
+                    for decision in round_.blocks
+                }
+                self.assertIn(("1.1.6", "7.3.84"), blocks)
+                self.assertIn(("6.4.82", "6.4.77"), blocks)
+                self.assertNotIn("7.4.53", row.rules)
 
     def test_didhi_final_lopa_is_limited_to_ya_and_i_vowels(self):
         initial = DerivationState.from_forms(find_dhatus("02.0071")[0])

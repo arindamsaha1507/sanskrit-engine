@@ -38,6 +38,7 @@ from sutras.adhyaya_02.pada_04.sutra_035 import Ardhadhatuke
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
 from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
+from sutras.adhyaya_02.pada_04.sutra_056 import AjerVyaghanApoh
 from sutras.adhyaya_03.pada_01.sutra_001 import Pratyayah
 from sutras.adhyaya_03.pada_01.sutra_002 import Parashcha
 from sutras.adhyaya_03.pada_01.sutra_003 import Adyudattashcha
@@ -73,6 +74,7 @@ from sutras.adhyaya_06.pada_03.sutra_112 import SahivahorOdAvarnasya
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
 from sutras.adhyaya_06.pada_04.sutra_051 import NerAniti
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
+from sutras.adhyaya_06.pada_04.sutra_082 import ErAnekachoAsamyogapurvasya
 from sutras.adhyaya_06.pada_04.sutra_089 import UdupadhayaGohah
 from sutras.adhyaya_06.pada_04.sutra_092 import MitamHrasvah
 from sutras.adhyaya_06.pada_04.sutra_112 import (
@@ -164,6 +166,7 @@ SUTRAS: dict[str, Sutra] = {
         AsterBhuh(),
         BruvoVachih(),
         ChakshingahKhyan(),
+        AjerVyaghanApoh(),
         Pratyayah(),
         Parashcha(),
         Adyudattashcha(),
@@ -199,6 +202,7 @@ SUTRAS: dict[str, Sutra] = {
         AtoLopah(),
         NerAniti(),
         AchiShnudhatubhruvam(),
+        ErAnekachoAsamyogapurvasya(),
         UdupadhayaGohah(),
         MitamHrasvah(),
         ShnabhyastayorAtah(),

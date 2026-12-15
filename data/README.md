@@ -209,6 +209,11 @@ accent placement requires accented तव्यत् reference forms.
 ## अनीयर् audit reference
 
 `aniiyar-reference.json` extracts the 2,229 अनीयर् stem entries from the
-same pinned Vidyut export. It keeps all published spelling alternatives and
-uses the upstream values as supplied. Regenerate it with
+same pinned Vidyut export. Regenerate it with
 `python -m scripts.import_aniiyar_reference`.
+
+For **01.0114 ष्वक्कँ**, `aniiyar-reference-overrides.json` records the
+upstream **स्वक्कनीय** and sets the expected stem to **ष्वक्कणीय**. The
+सत्व-प्रतिषेध vārttika retains initial ष्, as in the तुमुन् and तव्य audits.
+In this stem, the retained ष् triggers णत्व under 8.4.2.
+[Nyāsa on 6.1.64](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm)

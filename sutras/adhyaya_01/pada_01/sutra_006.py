@@ -16,7 +16,9 @@ class DidhiVevitam(Sutra):
 
     chapter, quarter, number = 1, 1, 6
     text = "दीधीवेवीटाम्"
-    source_url = "https://ashtadhyayi-lite.github.io/sutra/1.1.6.html"
+    source_url = (
+        "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/1/1.1.6.htm"
+    )
 
     def _blocks(self, state: DerivationState) -> tuple[BlockedApplication, ...]:
         protected = didhi_vevi_it_refs(state)

@@ -270,6 +270,18 @@ The app supports both vārttikas on 3.1.96.
   **पचेलिम** and **भिदेलिम**. Initial क् and final र् are इत् markers.
   The app follows the Kāśikā in offering कर्मकर्तरि.
 
+For अज् (01.0262), 2.4.56 supplies वी before eligible आर्धधातुक affixes.
+This gives **वयनीय**, **वेतुम्**, and **वेतव्य**. Before a वलादि affix, the
+Kāśikā also permits retaining अज्, giving **अजितुम्** or **अजितव्य**. The
+engine selects the वी branch and the audits accept the listed alternatives.
+[Kāśikā on 2.4.56](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/2/2.4.56.htm)
+
+For दीधीङ् and वेवीङ्, 1.1.6 blocks गुण and वृद्धि. Before अनीयर्,
+6.4.82 replaces final ई with य्, giving **दीध्यनीय** and **वेव्यनीय**.
+Before the इ of इट्, 7.4.53 elides final ई, giving **दीधितुम्** and
+**वेवितुम्**.
+[Commentary on 1.1.6](https://sanskritvidya.com/panini/1/1/6)
+
 ## Audit workspace
 
 Open **Audit** from the sidebar (direct URL: `/audit`). Each audit runs only

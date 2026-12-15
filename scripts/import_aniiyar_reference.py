@@ -3,4 +3,4 @@
 from .import_tumun_reference import import_reference
 
 if __name__ == "__main__":
-    import_reference("aniiyar", "अनीयर्", use_overrides=False)
+    import_reference("aniiyar", "अनीयर्")

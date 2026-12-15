@@ -118,7 +118,7 @@
     "01.0111": ["तीकनीय"],
     "01.0112": ["रङ्घणीय"],
     "01.0113": ["लङ्घनीय"],
-    "01.0114": ["स्वक्कनीय"],
+    "01.0114": ["ष्वक्कणीय"],
     "01.0115": ["अङ्घनीय"],
     "01.0116": ["वङ्घनीय"],
     "01.0117": ["मङ्घनीय"],
@@ -2235,5 +2235,12 @@
     "10.0491": ["रोठनीय"],
     "10.0492": ["धेकनीय"]
   },
-  "overrides": {}
+  "overrides": {
+    "01.0114": {
+      "upstream_forms": ["स्वक्कनीय"],
+      "forms": ["ष्वक्कणीय"],
+      "note": "The सत्व-प्रतिषेध vārttika on 6.1.64 retains initial ष् in ष्वक्क्. The Nyāsa illustrates this with ष्वक्कते. In the अनीयर् stem, the retained ष् triggers णत्व under 8.4.2.",
+      "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+    }
+  }
 }
