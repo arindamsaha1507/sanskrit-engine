@@ -35,7 +35,7 @@ class AppTestCase(TestCase):
     def test_select_and_derive_root(self) -> None:
         app = AppTest.from_file("../app.py").run()
         self.assertFalse(app.exception)
-        app.selectbox[0].select_index(1)
+        app.selectbox[0].select_index(1).run()
         app.button[0].click().run()
 
         self.assertFalse(app.exception)
@@ -84,10 +84,9 @@ class AppTestCase(TestCase):
 
     def test_requires_a_selection(self) -> None:
         app = AppTest.from_file("../app.py").run()
-        app.button[0].click().run()
-
-        self.assertFalse(app.exception)
-        self.assertIn("Choose a dhātu", app.warning[0].value)
+        self.assertTrue(app.selectbox(key="pratyaya_choice").proto.disabled)
+        self.assertTrue(app.selectbox(key="artha_choice").proto.disabled)
+        self.assertTrue(app.button(key="run_derivation").proto.disabled)
 
     def test_dhatu_filters_combine_and_clear_without_losing_the_result(self) -> None:
         app = AppTest.from_file("../app.py").run()
@@ -99,7 +98,7 @@ class AppTestCase(TestCase):
         self.assertEqual(
             [option.split(" · ")[0] for option in picker.options], expected
         )
-        picker.select_index(expected.index("08.0010"))
+        picker.select_index(expected.index("08.0010")).run()
         app.selectbox(key="pratyaya_choice").select("तुमुन्")
         app.button(key="run_derivation").click().run()
         self.assertFalse(app.exception)
@@ -140,7 +139,7 @@ class AppTestCase(TestCase):
 
     def test_new_selection_replaces_result_and_shows_blocks(self) -> None:
         app = AppTest.from_file("../app.py").run()
-        app.selectbox[0].select_index(1)
+        app.selectbox[0].select_index(1).run()
         app.button[0].click().run()
 
         index = next(
@@ -148,7 +147,7 @@ class AppTestCase(TestCase):
             for i, root in enumerate(load_dhatupatha())
             if root.base_index == "01.1143"
         )
-        app.selectbox[0].select_index(index)
+        app.selectbox[0].select_index(index).run()
         app.button[0].click().run()
 
         self.assertFalse(app.exception)
@@ -171,7 +170,7 @@ class AppTestCase(TestCase):
             for i, root in enumerate(load_dhatupatha())
             if root.base_index == "01.0243"
         )
-        app.selectbox[0].select_index(index)
+        app.selectbox[0].select_index(index).run()
         app.button[0].click().run()
 
         self.assertFalse(app.exception)
@@ -211,7 +210,7 @@ class AppTestCase(TestCase):
         )
         with patch("resolver.derive", return_value=result):
             app = AppTest.from_file("../app.py").run()
-            app.selectbox[0].select_index(0)
+            app.selectbox[0].select_index(0).run()
             app.button[0].click().run()
 
         self.assertFalse(app.exception)
@@ -228,7 +227,7 @@ class AppTestCase(TestCase):
             for i, root in enumerate(load_dhatupatha())
             if root.base_index == "06.0093"
         )
-        app.selectbox[0].select_index(index)
+        app.selectbox[0].select_index(index).run()
         app.selectbox(key="pratyaya_choice").select("तुमुन्")
         app.button[0].click().run()
         self.assertFalse(app.exception)
@@ -280,9 +279,9 @@ class SutraPageTestCase(TestCase):
         self.assertEqual(app.dataframe[-1].value.iloc[0]["Number"], "1.3.2")
         app.text_input[0].set_value("उपदेशेऽजनुनासिक").run()
         self.assertEqual(len(app.dataframe[-1].value), 1)
-        app.selectbox[3].select(8).run()
+        next(box for box in app.selectbox if box.label == "Adhyāya").select(8).run()
         self.assertTrue(any("No sutras match" in item.value for item in app.info))
-        app.selectbox[3].select(None)
+        next(box for box in app.selectbox if box.label == "Adhyāya").select(None)
         app.text_input[0].set_value("")
         app.checkbox[0].check().run()
         from sutras import SUTRAS

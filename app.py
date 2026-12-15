@@ -24,6 +24,13 @@ from step import DerivationState, ElementRef, RuleExplanation, Step
 from sutra import SupportingSutra
 from sutra_catalogue import TEACHING_SLIDES, filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
+from derivation_meanings import (
+    ARTHA_CATEGORIES,
+    ARTHA_DETAILS,
+    ARTHA_SOURCE,
+    available_arthas,
+    available_pratyayas,
+)
 from derivation_options import (
     kartari_tavyat_rules,
     kelimar_rules,
@@ -31,7 +38,6 @@ from derivation_options import (
     tumun_rules,
     verbal_derivation_state,
 )
-from sutras.adhyaya_03.pada_01.varttikas_096 import VAS_NIVASE
 
 
 @cache
@@ -392,7 +398,7 @@ def show_dhatu_filters(roots: tuple[Dhatu, ...]) -> tuple[Dhatu, ...]:
 
 
 def show_derivation() -> None:
-    st.write("Choose a dhātu, artha, and pratyaya to follow the prakriyā.")
+    st.write("Choose a dhātu, then a pratyaya and its intended use.")
     roots = load_dhatupatha()
     with st.container(key="derivation-controls", border=True):
         matching = show_dhatu_filters(roots)
@@ -416,39 +422,71 @@ def show_derivation() -> None:
         is_ganasutra = root is not None and "ganasutra" in root.tags
         if is_ganasutra:
             st.info("This entry is a गणसूत्र. Choose a धातु to run a derivation.")
-        artha = st.selectbox(
-            "अर्थ · Artha",
-            ("भविष्यति", "भावे / कर्मणि", "कर्तरि", "कर्मकर्तरि"),
-            key="artha_choice",
-            help="Choose कर्तरि for वस् निवासे with तव्यत्, or कर्मकर्तरि with केलिमर्.",
-        )
+        affixes = available_pratyayas(root)
         pratyaya = st.selectbox(
-            "प्रत्यय · Pratyaya",
-            ("तुमुन्", "तव्य", "तव्यत्", "केलिमर्"),
+            "प्रत्यय · Affix",
+            affixes,
             index=None,
-            placeholder="Choose a pratyaya (optional)",
+            placeholder="Leave empty to prepare the dhātu"
+            if affixes
+            else "Choose a dhātu first",
             key="pratyaya_choice",
-            help=(
-                "तुमुन् expresses the future action intended as the purpose of "
-                "another action (3.3.10). तव्य and तव्यत् express what is to be done (3.1.96). "
-                "Leave empty to prepare the dhātu with any required सनादि affix."
-            ),
+            disabled=not affixes,
         )
+        arthas = available_arthas(root, pratyaya) if root and pratyaya else {}
+        categories = tuple(arthas)
+        if st.session_state.get("artha_choice") not in categories:
+            st.session_state.pop("artha_choice", None)
+        category = st.selectbox(
+            "अर्थ · Main category",
+            categories,
+            index=0 if len(categories) == 1 else None,
+            placeholder="Choose a pratyaya first",
+            format_func=lambda key: f"{key} · {ARTHA_CATEGORIES[key]}",
+            disabled=not categories,
+            key="artha_choice",
+        )
+        details = arthas[category] if category is not None else ()
+        if st.session_state.get("artha_detail") not in details:
+            st.session_state.pop("artha_detail", None)
+        detail = st.selectbox(
+            "विशेषः · Specific use",
+            details,
+            index=0 if len(details) == 1 else None,
+            placeholder="Choose a specific use"
+            if details
+            else "Choose a pratyaya first",
+            format_func=lambda key: ARTHA_DETAILS[key].label,
+            disabled=not details,
+            key="artha_detail",
+        )
+        if detail:
+            st.caption(ARTHA_DETAILS[detail].explanation)
+        if pratyaya == "केलिमर्":
+            st.caption(
+                "Reference examples are पचेलिम and भिदेलिम. Other roots give unverified forms."
+            )
+
         submitted = st.button(
             "Run derivation",
             type="primary",
             key="run_derivation",
-            disabled=not matching or is_ganasutra,
+            disabled=not affixes or bool(pratyaya and not detail),
         )
+        with st.expander("All 12 artha categories"):
+            st.markdown(
+                "\n".join(
+                    f"- **{name}** · {meaning}"
+                    for name, meaning in ARTHA_CATEGORIES.items()
+                )
+            )
+            st.markdown(f"[Kṛdantaprakaraṇam course index]({ARTHA_SOURCE})")
 
-    if submitted:
-        if root is None:
-            st.warning("Choose a dhātu before running the derivation.")
-        else:
-            st.session_state["derivation_root"] = root
-            st.session_state["derivation_artha"] = artha
-            st.session_state["derivation_pratyaya"] = pratyaya
-            st.session_state.pop("derivation_tumun", None)
+    if submitted and root is not None:
+        st.session_state["derivation_root"] = root
+        st.session_state["derivation_artha"] = detail
+        st.session_state["derivation_pratyaya"] = pratyaya
+        st.session_state.pop("derivation_tumun", None)
 
     # Keep the chosen input, not a frozen result from an older rule registry.
     # Migrate sessions opened before this change without losing their selection.
@@ -464,29 +502,31 @@ def show_derivation() -> None:
         rules = None
         selected_affix = st.session_state.get("derivation_pratyaya")
         selected_artha = st.session_state.get("derivation_artha")
-        if selected_affix == "तुमुन्":
-            if selected_artha != "भविष्यति":
-                st.warning("Choose भविष्यति with तुमुन्.")
+        if selected_affix:
+            context = available_arthas(selected_root, selected_affix)
+            # The earlier selector combined these two uses with the same rule set.
+            if selected_artha == "भावे / कर्मणि":
+                selected_artha = "भावे"
+            category = next(
+                (
+                    name
+                    for name, choices in context.items()
+                    if selected_artha in choices
+                ),
+                None,
+            )
+            if category is None or selected_artha is None:
                 return
-            st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
+            st.caption(
+                f"{category} · {selected_affix} · {ARTHA_DETAILS[selected_artha].label}"
+            )
+        if selected_affix == "तुमुन्":
             rules = tumun_rules()
         elif selected_affix == "तव्यत्" and selected_artha == "कर्तरि":
-            if selected_root.base_index != VAS_NIVASE:
-                st.warning("Choose वस् निवासे (01.1160) for कर्तरि तव्यत्.")
-                return
-            st.caption("कर्तरि · तव्यत् · वसेस्तव्यत् कर्तरि णिच्च")
             rules = kartari_tavyat_rules()
         elif selected_affix == "तव्य" or selected_affix == "तव्यत्":
-            if selected_artha != "भावे / कर्मणि":
-                st.warning(f"Choose भावे / कर्मणि with {selected_affix}.")
-                return
-            st.caption(f"भावे / कर्मणि · {selected_affix} · कृत्य (3.1.95–96)")
             rules = tavya_rules(selected_affix)
         elif selected_affix == "केलिमर्":
-            if selected_artha not in {"भावे / कर्मणि", "कर्मकर्तरि"}:
-                st.warning("Choose भावे / कर्मणि or कर्मकर्तरि with केलिमर्.")
-                return
-            st.caption(f"{selected_artha} · केलिमर् · केलिमर उपसङ्ख्यानम्")
             rules = kelimar_rules()
         show_result(
             selected_root, derive(verbal_derivation_state(selected_root), rules)

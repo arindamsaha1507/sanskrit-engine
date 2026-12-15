@@ -60,9 +60,20 @@ class TavyaVarttikasTest(TestCase):
                 for i, entry in enumerate(load_dhatupatha())
                 if entry.base_index == index
             )
-            app.selectbox(key="dhatu_choice").select_index(choice)
-            app.selectbox(key="artha_choice").select(artha)
-            app.selectbox(key="pratyaya_choice").select(affix)
+            app.selectbox(key="dhatu_choice").select_index(choice).run()
+            app.selectbox(key="pratyaya_choice").select(affix).run()
+            app.selectbox(key="artha_detail").select(artha).run()
             app.button(key="run_derivation").click().run()
             self.assertFalse(app.exception)
             self.assertIn(expected, [item.value for item in app.markdown])
+
+        dwelling = next(
+            i
+            for i, entry in enumerate(load_dhatupatha())
+            if entry.base_index == "01.1160"
+        )
+        app.selectbox(key="dhatu_choice").select_index(dwelling).run()
+        details = app.selectbox(key="artha_detail")
+        self.assertEqual(details.value, "भावे")
+        self.assertEqual(len(details.options), 1)
+        self.assertFalse(app.exception)

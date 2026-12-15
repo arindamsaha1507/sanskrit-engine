@@ -63,9 +63,11 @@ class TavyaTest(TestCase):
             for i, entry in enumerate(load_dhatupatha())
             if entry.base_index == "08.0010"
         )
-        app.selectbox(key="dhatu_choice").select_index(index)
-        app.selectbox(key="artha_choice").select("भावे / कर्मणि")
-        app.selectbox(key="pratyaya_choice").select("तव्य")
+        app.selectbox(key="dhatu_choice").select_index(index).run()
+        app.selectbox(key="pratyaya_choice").select("तव्य").run()
+        self.assertEqual(app.selectbox(key="artha_choice").value, "कृत्याः")
+        self.assertTrue(app.button(key="run_derivation").proto.disabled)
+        app.selectbox(key="artha_detail").select("कर्मणि").run()
         app.button(key="run_derivation").click().run()
         self.assertFalse(app.exception)
         self.assertIn("कर्तव्य", [item.value for item in app.markdown])
@@ -74,4 +76,6 @@ class TavyaTest(TestCase):
         app.button(key="run_derivation").click().run()
         self.assertFalse(app.exception)
         self.assertIn("कर्तव्य", [item.value for item in app.markdown])
-        self.assertTrue(any("तव्यत् · कृत्य" in item.value for item in app.caption))
+        self.assertTrue(
+            any("कृत्याः · तव्यत् · कर्मणि" in item.value for item in app.caption)
+        )
