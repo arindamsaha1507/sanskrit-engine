@@ -20,6 +20,7 @@ class ArdhadhatukasyaIdValadeh(Sutra):
     def matches(self, state: DerivationState) -> dict[ElementRef, VarnaGroup]:
         groups = {g.ref: g for g in state.groups}
         augmented = {f.bearer for f in state.designations if f.name == "इट्"}
+        merged = {f.bearer for f in state.designations if f.name == "एकादेश"}
         visible = state.visible_varnas()
         matches = {}
         for link in state.attachments:
@@ -29,6 +30,8 @@ class ArdhadhatukasyaIdValadeh(Sutra):
                 not {"प्रत्यय", "आर्धधातुक"} <= names
                 or "उपदेश" in names
                 or augmented.intersection(affix.members)
+                # A merged first vowel still determines whether the affix is वलादि.
+                or (affix.members and affix.members[0] in merged)
             ):
                 continue
             left, right = state.visible_varnas(base), state.visible_varnas(affix)

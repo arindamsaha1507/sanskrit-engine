@@ -64,13 +64,13 @@ ARTHA_DETAILS = {
 def available_pratyayas(root: Dhatu | None) -> tuple[str, ...]:
     if root is None or "ganasutra" in root.tags:
         return ()
-    return ("तुमुन्", "तव्य", "तव्यत्", "केलिमर्")
+    return ("तुमुन्", "तव्य", "तव्यत्", "अनीयर्", "केलिमर्")
 
 
 def available_arthas(root: Dhatu, affix: str) -> dict[str, tuple[str, ...]]:
     if affix == "तुमुन्":
         return {FUTURE: ("भविष्यति",)}
-    if affix not in {"तव्य", "तव्यत्", "केलिमर्"}:
+    if affix not in {"तव्य", "तव्यत्", "अनीयर्", "केलिमर्"}:
         return {}
     details: tuple[str, ...] = ("भावे",) if root.karma == "A" else ("भावे", "कर्मणि")
     if affix == "तव्यत्" and root.base_index == VAS_NIVASE:

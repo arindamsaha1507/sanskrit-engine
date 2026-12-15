@@ -78,7 +78,13 @@ class AppTestCase(TestCase):
         self.assertFalse(app.tabs)
         self.assertEqual(
             app.selectbox[0].options,
-            ["Dhātu preparation", "तुमुन् forms", "तव्य stems", "तव्यत् stems"],
+            [
+                "Dhātu preparation",
+                "तुमुन् forms",
+                "तव्य stems",
+                "तव्यत् stems",
+                "अनीयर् stems",
+            ],
         )
         self.assertFalse(app.metric)
 

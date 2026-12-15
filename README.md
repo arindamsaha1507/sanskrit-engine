@@ -18,7 +18,7 @@ Select a dhātu by index, form, or meaning. Then choose a प्रत्यय,
 empty for dhātu preparation. Choose **Run derivation** to see the derived form,
 successive states, rule explanations, and any blocks or unresolved conflicts.
 
-The **Audit** page offers dhātu-preparation, तुमुन्, तव्य and तव्यत् audits.
+The **Audit** page offers dhātu-preparation, तुमुन्, तव्य, तव्यत् and अनीयर् audits.
 Select an audit and choose **Run audit**.
 
 **Filter dhātus** narrows the selector by गण, अन्तर्गण, पद, इडागम, and कर्म.
@@ -239,9 +239,9 @@ Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
 
 Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
 
-### तव्य and तव्यत् stems (3.1.95–96)
+### तव्य, तव्यत् and अनीयर् stems (3.1.95–96)
 
-Choose **तव्य** or **तव्यत्**, then use **कृत्याः** and select **भावे**
+Choose **तव्य**, **तव्यत्** or **अनीयर्**, then use **कृत्याः** and select **भावे**
 (the action itself) or **कर्मणि** (the object) where available. Examples
 include कर्तव्य, भवितव्य and चोरयितव्य. 3.1.96 introduces the
 selected affix after the prepared dhātu, including any required सनादि affix.
@@ -249,7 +249,10 @@ selected affix after the prepared dhātu, including any required सनादि
 form. The app displays the unaccented stem before nominal endings. For तव्यत्,
 1.3.3 marks final त् as इत् and 1.3.9 elides it. The trace links to
 [6.1.185 तित्स्वरितम्](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.185.htm)
-for its accent function.
+for its accent function. For अनीयर्, final र् is इत्. The trace documents
+[6.1.217 उपोत्तमं रिति](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.217.htm).
+The unaccented output includes forms such as करणीय and दानीय. 6.1.101
+merges अ or आ with the initial अ of this affix.
 
 See [3.1.95](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.95.htm),
 [3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)
@@ -283,7 +286,8 @@ and later operations currently account for many mismatches.
 The **तव्य stems** audit uses the तव्य column from the same pinned source.
 It compares uninflected stems and includes source notes for reviewed entries.
 The **तव्यत् stems** audit uses the same unaccented forms and additionally
-checks that final त् receives इत्-संज्ञा and undergoes लोप.
+checks that final त् receives इत्-संज्ञा and undergoes लोप. The **अनीयर् stems**
+audit compares unaccented stems against the अनीयर् column of the pinned export.
 The [reference data notes](data/README.md#तव्य-audit-reference) document the
 differences from the raw export.
 

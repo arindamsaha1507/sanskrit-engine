@@ -10,6 +10,7 @@ from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
 from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
 from sutras.adhyaya_03.pada_01.sutra_096 import (
+    KrtyaAffix,
     TavyaAffix,
     TavyaHeadingAffix,
     Tavyattavyaniyarah,
@@ -66,8 +67,12 @@ def tumun_rules() -> tuple[Sutra, ...]:
     )
 
 
-def tavya_rules(affix: TavyaAffix = "तव्य") -> tuple[Sutra, ...]:
+def krtya_rules(affix: KrtyaAffix) -> tuple[Sutra, ...]:
     return (*_ardhadhatuka_rules(affix), Tavyattavyaniyarah(affix=affix))
+
+
+def tavya_rules(affix: TavyaAffix = "तव्य") -> tuple[Sutra, ...]:
+    return krtya_rules(affix)
 
 
 def kartari_tavyat_rules() -> tuple[Sutra, ...]:

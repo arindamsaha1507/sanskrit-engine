@@ -8,9 +8,11 @@ from step import DerivationState, ElementRef, Step
 from sutra import Sutra
 from sutras.adhyaya_03.pada_01._krt_attachment import krt_attachment_targets
 from sutras.adhyaya_06.pada_01.sutra_185 import TitSvaritam
+from sutras.adhyaya_06.pada_01.sutra_217 import UpottamamRiti
 
 
 TavyaAffix = Literal["तव्य", "तव्यत्"]
+KrtyaAffix = TavyaAffix | Literal["अनीयर्"]
 
 
 class TavyaHeadingAffix(Sutra):
@@ -23,7 +25,7 @@ class TavyaHeadingAffix(Sutra):
     )
     introduces_pratyaya = True
 
-    def __init__(self, *, affix: TavyaAffix | Literal["केलिमर्"] | None = None) -> None:
+    def __init__(self, *, affix: KrtyaAffix | Literal["केलिमर्"] | None = None) -> None:
         self.affix = affix
 
     def find_targets(
@@ -79,6 +81,16 @@ class TavyaHeadingAffix(Sutra):
                     ),
                 ),
             )
+        if self.affix == "अनीयर्":
+            return replace(
+                step,
+                supporting_sutras=(*step.supporting_sutras, "6.1.217"),
+                rule_explanations=(
+                    UpottamamRiti().detail(
+                        "The final र् is इत् and licenses penultimate उदात्त after 1.3.9 elides it."
+                    ),
+                ),
+            )
         return step
 
     def supporting_rules(self) -> tuple[str, ...]:
@@ -86,7 +98,7 @@ class TavyaHeadingAffix(Sutra):
 
 
 class Tavyattavyaniyarah(TavyaHeadingAffix):
-    """Introduce तव्य or तव्यत् after a dhātu in भाव or कर्म usage."""
+    """Introduce तव्य, तव्यत् or अनीयर् after a dhātu in भाव or कर्म usage."""
 
-    def __init__(self, *, affix: TavyaAffix | None = None) -> None:
+    def __init__(self, *, affix: KrtyaAffix | None = None) -> None:
         super().__init__(affix=affix)

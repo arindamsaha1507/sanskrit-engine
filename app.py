@@ -34,7 +34,7 @@ from derivation_meanings import (
 from derivation_options import (
     kartari_tavyat_rules,
     kelimar_rules,
-    tavya_rules,
+    krtya_rules,
     tumun_rules,
     verbal_derivation_state,
 )
@@ -524,8 +524,8 @@ def show_derivation() -> None:
             rules = tumun_rules()
         elif selected_affix == "तव्यत्" and selected_artha == "कर्तरि":
             rules = kartari_tavyat_rules()
-        elif selected_affix == "तव्य" or selected_affix == "तव्यत्":
-            rules = tavya_rules(selected_affix)
+        elif selected_affix in ("तव्य", "तव्यत्", "अनीयर्"):
+            rules = krtya_rules(selected_affix)
         elif selected_affix == "केलिमर्":
             rules = kelimar_rules()
         show_result(
@@ -656,7 +656,7 @@ def main() -> None:
         st.write(
             "Current coverage: sūtras 1.1.1–3, 1.1.5–6, 1.1.46–47, 1.1.65, 1.2.1–2, 1.2.27, 1.3.1–1.3.9, 1.4.59, "
             "2.4.35, 2.4.52–54, 3.1.1–6, 3.1.25, 3.1.32, 3.1.95–96, 3.3.10, 3.4.113–114, 6.1.4, 6.1.6, 6.1.9, 6.1.16, 6.1.45, 6.1.50, 6.1.58, 6.1.64–65, 6.1.73, "
-            "6.1.75, 6.1.77–78, 6.3.111–112, 6.4.48, 6.4.77, 6.4.89, 6.4.92, 6.4.112, 7.1.58, 7.1.60–62, 7.1.101, 7.2.10, 7.2.35, 7.2.37, 7.2.114–116, 7.3.36, 7.3.84, 7.3.86, 8.2.1, 8.2.18, 8.2.29–32, 8.2.34, 8.2.36, 8.2.39–40, 8.2.78, 8.3.13, 8.3.24, "
+            "6.1.75, 6.1.77–78, 6.1.101, 6.3.111–112, 6.4.48, 6.4.77, 6.4.89, 6.4.92, 6.4.112, 7.1.58, 7.1.60–62, 7.1.101, 7.2.10, 7.2.35, 7.2.37, 7.2.114–116, 7.3.36, 7.3.84, 7.3.86, 8.2.1, 8.2.18, 8.2.29–32, 8.2.34, 8.2.36, 8.2.39–40, 8.2.78, 8.3.13, 8.3.24, "
             "7.4.53, 7.4.59–60, 7.4.62, 7.4.79, 8.2.37, 8.4.1–2, 8.4.40–41, 8.4.53, 8.4.55, 8.4.58, and vārttikas including इर्-इत् and व्यचेः कुटादित्वमनसि. "
             "This is not yet a complete word-derivation engine."
         )

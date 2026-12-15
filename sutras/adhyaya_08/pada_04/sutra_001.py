@@ -25,6 +25,7 @@ def pada_members(state: DerivationState) -> tuple[frozenset[ElementRef], ...]:
             ("तुमुन्", "3.3.10"),
             ("तव्य", "3.1.96"),
             ("तव्यत्", "3.1.96"),
+            ("अनीयर्", "3.1.96"),
             ("केलिमर्", "3.1.96"),
         }:
             continue

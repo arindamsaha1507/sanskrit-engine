@@ -7,7 +7,12 @@ from pathlib import Path
 from unicodedata import normalize
 
 from audit import derive_dhatu
-from derivation_options import tavya_rules, tumun_rules, verbal_derivation_state
+from derivation_options import (
+    krtya_rules,
+    tavya_rules,
+    tumun_rules,
+    verbal_derivation_state,
+)
 from dhatupatha import (
     REQUIRED_UPASARGA_SOURCE,
     REQUIRED_UPASARGAS,
@@ -20,6 +25,7 @@ from sutra import Sutra
 
 REFERENCE_PATH = Path(__file__).with_name("data") / "tumun-reference.json"
 TAVYA_REFERENCE_PATH = REFERENCE_PATH.with_name("tavya-reference.json")
+ANIIYAR_REFERENCE_PATH = REFERENCE_PATH.with_name("aniiyar-reference.json")
 SOURCE_COMMIT = "1ad4bfdf66bf73763e4be689d37382e46288bfe4"
 
 
@@ -191,6 +197,15 @@ AUDITS = {
         _tavyat_form,
         lambda: reference_notes(TAVYA_REFERENCE_PATH),
         TAVYA_REFERENCE_PATH,
+    ),
+    "aniiyar": AuditDefinition(
+        "अनीयर् stems",
+        "Compare derived unaccented stems with the pinned अनीयर् export. Listed alternatives are accepted.",
+        "https://ashtadhyayi.com/dhatu/01.0023?tab=krut",
+        lambda: reference_forms(ANIIYAR_REFERENCE_PATH),
+        lambda entry: _verbal_form(entry, krtya_rules("अनीयर्")),
+        lambda: reference_notes(ANIIYAR_REFERENCE_PATH),
+        ANIIYAR_REFERENCE_PATH,
     ),
 }
 

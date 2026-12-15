@@ -205,3 +205,10 @@ The pinned export supplies a तव्य column with unaccented stems. The त�
 audit uses those spellings for the shared भावे / कर्मणि forms. It also checks
 that 1.3.3 marks the final त् of तव्यत् and 1.3.9 removes it. Verification of
 accent placement requires accented तव्यत् reference forms.
+
+## अनीयर् audit reference
+
+`aniiyar-reference.json` extracts the 2,229 अनीयर् stem entries from the
+same pinned Vidyut export. It keeps all published spelling alternatives and
+uses the upstream values as supplied. Regenerate it with
+`python -m scripts.import_aniiyar_reference`.

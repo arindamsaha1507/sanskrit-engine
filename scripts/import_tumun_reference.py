@@ -24,13 +24,15 @@ def extract(source: dict, pratyaya: str = "तुमुन्") -> dict[str, lis
     }
 
 
-def import_reference(name: str, pratyaya: str) -> None:
+def import_reference(name: str, pratyaya: str, *, use_overrides: bool = True) -> None:
     with urlopen(URL) as response:
         forms = extract(json.load(response), pratyaya)
     data_dir = Path(__file__).resolve().parents[1] / "data"
-    overrides = json.loads(
-        (data_dir / f"{name}-reference-overrides.json").read_text(encoding="utf-8")
-    )
+    overrides = {}
+    if use_overrides:
+        overrides = json.loads(
+            (data_dir / f"{name}-reference-overrides.json").read_text(encoding="utf-8")
+        )
     for index, override in overrides.items():
         if forms.get(index) != override["upstream_forms"]:
             raise ValueError(
