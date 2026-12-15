@@ -32,7 +32,7 @@ class VyacehKutaditvamAnasi(Sutra):
                 continue
             names = {fact.name for fact in state.designations_for(link.affix)}
             try:
-                source = tuple(map(int, affix.introduced_by.split(".")))
+                source = tuple(map(int, affix.scope_sutra.split(".")))
             except ValueError:
                 source = ()
             is_krt = "कृत्" in names or (3, 1, 93) <= source < (3, 4, 77)

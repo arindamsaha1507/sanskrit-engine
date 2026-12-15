@@ -252,6 +252,15 @@ See [3.1.95](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/
 [3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)
 and [3.4.70](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.4.70.htm).
 
+The app supports both vārttikas on 3.1.96.
+[Kāśikā and Nyāsa on 3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)
+
+- **वस् निवासे (01.1160) → कर्तरि → तव्यत्** gives **वास्तव्य**. The
+  vārttika treats तव्यत् as णित्, triggering उपधावृद्धि under 7.2.116.
+- **भावे / कर्मणि** or **कर्मकर्तरि → केलिमर्** gives stems such as
+  **पचेलिम** and **भिदेलिम**. Initial क् and final र् are इत् markers.
+  The app follows the Kāśikā in offering कर्मकर्तरि.
+
 ## Audit workspace
 
 Open **Audit** from the sidebar (direct URL: `/audit`). Each audit runs only

@@ -9,7 +9,15 @@ from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
 from sutras.adhyaya_02.pada_04.sutra_052 import AsterBhuh
 from sutras.adhyaya_02.pada_04.sutra_053 import BruvoVachih
 from sutras.adhyaya_02.pada_04.sutra_054 import ChakshingahKhyan
-from sutras.adhyaya_03.pada_01.sutra_096 import TavyaAffix, Tavyattavyaniyarah
+from sutras.adhyaya_03.pada_01.sutra_096 import (
+    TavyaAffix,
+    TavyaHeadingAffix,
+    Tavyattavyaniyarah,
+)
+from sutras.adhyaya_03.pada_01.varttikas_096 import (
+    KelimaraUpasankhyanam,
+    VasestavyatKartariNichCha,
+)
 from sutras.adhyaya_03.pada_03.sutra_010 import TumunnvulauKriyayamKriyarthayam
 from sutras.adhyaya_06.pada_01.sutra_050 import MinatiminotidingamLyapiCha
 from sutras.adhyaya_06.pada_04.sutra_112 import DaridraArdhadhatukaLopa
@@ -40,13 +48,13 @@ def _ardhadhatuka_rules(affix: str) -> tuple[Sutra, ...]:
         *(
             rule
             for rule in VARTTIKAS.values()
-            if not isinstance(rule, DaridraArdhadhatukaLopa)
+            if not isinstance(rule, (DaridraArdhadhatukaLopa, TavyaHeadingAffix))
         ),
         *SOURCE_RULES.values(),
         AsterBhuh(intended_affix=affix),
         BruvoVachih(intended_affix=affix),
         ChakshingahKhyan(intended_affix=affix),
-        MinatiminotidingamLyapiCha(anticipate_ech=True),
+        MinatiminotidingamLyapiCha(anticipate_ech=affix != "केलिमर्"),
         DaridraArdhadhatukaLopa(intended_affix=affix),
     )
 
@@ -60,3 +68,11 @@ def tumun_rules() -> tuple[Sutra, ...]:
 
 def tavya_rules(affix: TavyaAffix = "तव्य") -> tuple[Sutra, ...]:
     return (*_ardhadhatuka_rules(affix), Tavyattavyaniyarah(affix=affix))
+
+
+def kartari_tavyat_rules() -> tuple[Sutra, ...]:
+    return (*_ardhadhatuka_rules("तव्यत्"), VasestavyatKartariNichCha(kartari=True))
+
+
+def kelimar_rules() -> tuple[Sutra, ...]:
+    return (*_ardhadhatuka_rules("केलिमर्"), KelimaraUpasankhyanam(kelimar=True))

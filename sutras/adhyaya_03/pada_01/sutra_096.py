@@ -13,8 +13,8 @@ from sutras.adhyaya_06.pada_01.sutra_185 import TitSvaritam
 TavyaAffix = Literal["तव्य", "तव्यत्"]
 
 
-class Tavyattavyaniyarah(Sutra):
-    """Introduce the selected तव्य or तव्यत् affix after a dhātu in भाव or कर्म usage."""
+class TavyaHeadingAffix(Sutra):
+    """Attach a कृत्य affix under 3.1.96 and its vārttikas."""
 
     chapter, quarter, number = 3, 1, 96
     text = "तव्यत्तव्यानीयरः"
@@ -23,7 +23,7 @@ class Tavyattavyaniyarah(Sutra):
     )
     introduces_pratyaya = True
 
-    def __init__(self, *, affix: TavyaAffix | None = None) -> None:
+    def __init__(self, *, affix: TavyaAffix | Literal["केलिमर्"] | None = None) -> None:
         self.affix = affix
 
     def find_targets(
@@ -46,6 +46,7 @@ class Tavyattavyaniyarah(Sutra):
                     vibhakti=False,
                     taddhita=False,
                     dhatoh=True,
+                    under_sutra="3.1.96" if self.sutra_id != "3.1.96" else None,
                 ),
             )
         return state
@@ -66,7 +67,7 @@ class Tavyattavyaniyarah(Sutra):
     ) -> Step:
         step = replace(
             super().record(before, after, targets),
-            supporting_sutras=("3.1.2", "3.1.91", "3.1.95", "3.4.70"),
+            supporting_sutras=self.supporting_rules(),
         )
         if self.affix == "तव्यत्":
             return replace(
@@ -79,3 +80,13 @@ class Tavyattavyaniyarah(Sutra):
                 ),
             )
         return step
+
+    def supporting_rules(self) -> tuple[str, ...]:
+        return ("3.1.2", "3.1.91", "3.1.95", "3.4.70")
+
+
+class Tavyattavyaniyarah(TavyaHeadingAffix):
+    """Introduce तव्य or तव्यत् after a dhātu in भाव or कर्म usage."""
+
+    def __init__(self, *, affix: TavyaAffix | None = None) -> None:
+        super().__init__(affix=affix)

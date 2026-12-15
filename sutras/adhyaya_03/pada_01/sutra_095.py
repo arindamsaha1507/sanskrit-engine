@@ -23,7 +23,7 @@ class Krityah(Sutra):
             if group.pratyaya is None:
                 continue
             try:
-                source = tuple(map(int, group.pratyaya.introduced_by.split(".")))
+                source = tuple(map(int, group.pratyaya.scope_sutra.split(".")))
             except ValueError:
                 continue
             names = {fact.name for fact in state.designations_for(group.ref)}

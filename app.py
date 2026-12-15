@@ -24,7 +24,14 @@ from step import DerivationState, ElementRef, RuleExplanation, Step
 from sutra import SupportingSutra
 from sutra_catalogue import TEACHING_SLIDES, filter_sutras, load_sutras
 from sutras import SOURCE_RULES, SUTRAS, VARTTIKAS
-from derivation_options import tavya_rules, tumun_rules, verbal_derivation_state
+from derivation_options import (
+    kartari_tavyat_rules,
+    kelimar_rules,
+    tavya_rules,
+    tumun_rules,
+    verbal_derivation_state,
+)
+from sutras.adhyaya_03.pada_01.varttikas_096 import VAS_NIVASE
 
 
 @cache
@@ -411,13 +418,13 @@ def show_derivation() -> None:
             st.info("This entry is a गणसूत्र. Choose a धातु to run a derivation.")
         artha = st.selectbox(
             "अर्थ · Artha",
-            ("भविष्यति", "भावे / कर्मणि"),
+            ("भविष्यति", "भावे / कर्मणि", "कर्तरि", "कर्मकर्तरि"),
             key="artha_choice",
-            help="Choose भविष्यति for तुमुन् or भावे / कर्मणि for तव्य and तव्यत्.",
+            help="Choose कर्तरि for वस् निवासे with तव्यत्, or कर्मकर्तरि with केलिमर्.",
         )
         pratyaya = st.selectbox(
             "प्रत्यय · Pratyaya",
-            ("तुमुन्", "तव्य", "तव्यत्"),
+            ("तुमुन्", "तव्य", "तव्यत्", "केलिमर्"),
             index=None,
             placeholder="Choose a pratyaya (optional)",
             key="pratyaya_choice",
@@ -456,18 +463,31 @@ def show_derivation() -> None:
     if selected_root is not None:
         rules = None
         selected_affix = st.session_state.get("derivation_pratyaya")
+        selected_artha = st.session_state.get("derivation_artha")
         if selected_affix == "तुमुन्":
-            if st.session_state.get("derivation_artha") != "भविष्यति":
+            if selected_artha != "भविष्यति":
                 st.warning("Choose भविष्यति with तुमुन्.")
                 return
             st.caption("भविष्यति · तुमुन् · purpose infinitive (3.3.10)")
             rules = tumun_rules()
+        elif selected_affix == "तव्यत्" and selected_artha == "कर्तरि":
+            if selected_root.base_index != VAS_NIVASE:
+                st.warning("Choose वस् निवासे (01.1160) for कर्तरि तव्यत्.")
+                return
+            st.caption("कर्तरि · तव्यत् · वसेस्तव्यत् कर्तरि णिच्च")
+            rules = kartari_tavyat_rules()
         elif selected_affix == "तव्य" or selected_affix == "तव्यत्":
-            if st.session_state.get("derivation_artha") != "भावे / कर्मणि":
+            if selected_artha != "भावे / कर्मणि":
                 st.warning(f"Choose भावे / कर्मणि with {selected_affix}.")
                 return
             st.caption(f"भावे / कर्मणि · {selected_affix} · कृत्य (3.1.95–96)")
             rules = tavya_rules(selected_affix)
+        elif selected_affix == "केलिमर्":
+            if selected_artha not in {"भावे / कर्मणि", "कर्मकर्तरि"}:
+                st.warning("Choose भावे / कर्मणि or कर्मकर्तरि with केलिमर्.")
+                return
+            st.caption(f"{selected_artha} · केलिमर् · केलिमर उपसङ्ख्यानम्")
+            rules = kelimar_rules()
         show_result(
             selected_root, derive(verbal_derivation_state(selected_root), rules)
         )
