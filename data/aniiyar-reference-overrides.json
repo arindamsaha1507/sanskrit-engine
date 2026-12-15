@@ -10,5 +10,11 @@
     "forms": ["ख्यानीय"],
     "note": "Under 2.4.54, चक्षिङ् takes the ख्याञ् substitute before अनीयर्. Aṣṭādhyāyī Sahajabodha explicitly derives ख्यानीयम् from this substitution. The corresponding stem is ख्यानीय.",
     "source_url": "https://vishvasa.github.io/sanskrit/vyAkaraNam/pANinIyam/dhAtu-prakriyA/articles/dIxita-puShpA/3_kRdanta-prakaraNa/024_anIyar_pratyaya/"
+  },
+  "06.0174": {
+    "upstream_forms": ["फोलनीय"],
+    "forms": ["फुलनीय"],
+    "note": "The Kṛdantarūpamālā (entry 1091) treats फुल् as a कुटादि variant of स्फुल्. Under 1.2.1, अनीयर् is ङिद्वत्, so 1.1.5 blocks the guṇa prescribed by 7.3.86. Vidyut's numeric कुटादि range excludes 06.0174.",
+    "source_url": "https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2"
   }
 }

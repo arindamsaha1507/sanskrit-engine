@@ -161,6 +161,16 @@ preserves them. A changed upstream value requires review rather than a silent
 replacement. Audit results and CSV exports include a Reference note column.
 An empty list of replacement forms removes a reference that the site suppresses.
 
+The shared कृदन्त importer requires a reviewed entry for **01.0114 ष्वक्कँ**,
+**02.0007 चक्षिङ्**, and **06.0174 फुल्** whenever the upstream column supplies
+forms for them. When adding a प्रत्यय, record its raw `upstream_forms`, the
+accepted `forms`, a `note`, and a `source_url` in its
+`<name>-reference-overrides.json`. The accepted forms may agree with the
+export if the review confirms them. If a review is missing or the upstream
+forms change, the import stops before writing the snapshot. These reviews
+check the effects of सत्व-प्रतिषेध, the substitutions for चक्षिङ्, and
+कुटादि membership in the context of the particular प्रत्यय.
+
 For **01.0114 ष्वक्कँ**, the local reference is **ष्वक्कितुम्**, replacing
 Vidyut's **स्वक्कितुम्**. The सत्व-प्रतिषेध vārttika associated with 6.1.64
 retains initial ष्; the Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते.
@@ -222,3 +232,9 @@ For **02.0007 चक्षिङ्**, the override retains the upstream **च�
 sets the expected stem to **ख्यानीय**. Aṣṭādhyāyī Sahajabodha derives
 ख्यानीयम् via the ख्याञ् substitution of 2.4.54 before अनीयर्.
 [Aṣṭādhyāyī Sahajabodha on अनीयर्](https://vishvasa.github.io/sanskrit/vyAkaraNam/pANinIyam/dhAtu-prakriyA/articles/dIxita-puShpA/3_kRdanta-prakaraNa/024_anIyar_pratyaya/)
+
+For **06.0174 फुलँ सञ्चलने**, the override records the upstream **फोलनीय** and
+sets the expected stem to **फुलनीय**. As in the तुमुन् and तव्य audits, फुल्
+is treated as a कुटादि variant of स्फुल्. Under 1.2.1, अनीयर् is ङिद्वत्, so
+1.1.5 blocks the guṇa prescribed by 7.3.86.
+[Kṛdantarūpamālā entry](https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2)
