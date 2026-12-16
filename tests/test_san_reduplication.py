@@ -124,7 +124,7 @@ class SanReduplicationTest(TestCase):
             for i, root in enumerate(load_dhatupatha())
             if root.base_index == "01.1125"
         )
-        app.selectbox[0].select_index(index)
+        app.selectbox[0].select_index(index).run()
         app.button[0].click().run()
         self.assertFalse(app.exception)
         self.assertIn("जुगुप्स", [item.value for item in app.markdown])

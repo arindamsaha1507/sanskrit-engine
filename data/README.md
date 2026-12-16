@@ -161,6 +161,16 @@ preserves them. A changed upstream value requires review rather than a silent
 replacement. Audit results and CSV exports include a Reference note column.
 An empty list of replacement forms removes a reference that the site suppresses.
 
+The shared कृदन्त importer requires a reviewed entry for **01.0114 ष्वक्कँ**,
+**02.0007 चक्षिङ्**, and **06.0174 फुल्** whenever the upstream column supplies
+forms for them. When adding a प्रत्यय, record its raw `upstream_forms`, the
+accepted `forms`, a `note`, and a `source_url` in its
+`<name>-reference-overrides.json`. The accepted forms may agree with the
+export if the review confirms them. If a review is missing or the upstream
+forms change, the import stops before writing the snapshot. These reviews
+check the effects of सत्व-प्रतिषेध, the substitutions for चक्षिङ्, and
+कुटादि membership in the context of the particular प्रत्यय.
+
 For **01.0114 ष्वक्कँ**, the local reference is **ष्वक्कितुम्**, replacing
 Vidyut's **स्वक्कितुम्**. The सत्व-प्रतिषेध vārttika associated with 6.1.64
 retains initial ष्; the Nyāsa explicitly discusses ष्वक्क् and gives ष्वक्कते.
@@ -184,3 +194,47 @@ the forms of कुट्. 1.2.1 makes तुमुन् ङिद्वत् 
 Vidyut's numeric कुटादि range excludes 06.0174, giving the upstream
 **फोलितुम्**. [Kṛdantarūpamālā entry](https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2)
 · [Vidyut's कुटादि lookup](https://github.com/ambuda-org/vidyut/blob/main/vidyut-prakriya/src/dhatupatha.rs#L237-L247)
+
+## तव्य audit reference
+
+`tavya-reference.json` uses the same pinned Vidyut export as the तुमुन् audit.
+The first comma-delimited field of each semicolon-separated तव्य alternative
+contains the प्रातिपदिक. The following fields give gendered inflections.
+Regenerate the bundled snapshot with
+`python -m scripts.import_tavya_reference`.
+
+The raw export supplies 2,229 stems by base index. The audit records five
+reviewed differences in `tavya-reference-overrides.json`. It uses ष्वक्कितव्य
+and फुलितव्य for the same reasons as the corresponding तुमुन् forms above.
+For चक्षिङ्, it accepts ख्यातव्य and क्शातव्य, corresponding to the prefixed
+examples in the [Kāśikā on 2.4.54](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/2/2.4.54.htm).
+The site treats 01.0922 and 01.0923 as cross-references, so their audit rows
+retain the derivation and show the source note with no reference stem.
+
+The pinned export supplies a तव्य column with unaccented stems. The तव्यत्
+audit uses those spellings for the shared भावे / कर्मणि forms. It also checks
+that 1.3.3 marks the final त् of तव्यत् and 1.3.9 removes it. Verification of
+accent placement requires accented तव्यत् reference forms.
+
+## अनीयर् audit reference
+
+`aniiyar-reference.json` extracts the 2,229 अनीयर् stem entries from the
+same pinned Vidyut export. Regenerate it with
+`python -m scripts.import_aniiyar_reference`.
+
+For **01.0114 ष्वक्कँ**, `aniiyar-reference-overrides.json` records the
+upstream **स्वक्कनीय** and sets the expected stem to **ष्वक्कणीय**. The
+सत्व-प्रतिषेध vārttika retains initial ष्, as in the तुमुन् and तव्य audits.
+In this stem, the retained ष् triggers णत्व under 8.4.2.
+[Nyāsa on 6.1.64](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm)
+
+For **02.0007 चक्षिङ्**, the override retains the upstream **चक्षणीय** and
+sets the expected stem to **ख्यानीय**. Aṣṭādhyāyī Sahajabodha derives
+ख्यानीयम् via the ख्याञ् substitution of 2.4.54 before अनीयर्.
+[Aṣṭādhyāyī Sahajabodha on अनीयर्](https://vishvasa.github.io/sanskrit/vyAkaraNam/pANinIyam/dhAtu-prakriyA/articles/dIxita-puShpA/3_kRdanta-prakaraNa/024_anIyar_pratyaya/)
+
+For **06.0174 फुलँ सञ्चलने**, the override records the upstream **फोलनीय** and
+sets the expected stem to **फुलनीय**. As in the तुमुन् and तव्य audits, फुल्
+is treated as a कुटादि variant of स्फुल्. Under 1.2.1, अनीयर् is ङिद्वत्, so
+1.1.5 blocks the guṇa prescribed by 7.3.86.
+[Kṛdantarūpamālā entry](https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2)

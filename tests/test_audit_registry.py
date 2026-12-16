@@ -161,6 +161,7 @@ class AuditRegistryTest(TestCase):
 
     def test_page_runs_only_selected_audit_and_retains_results(self) -> None:
         from streamlit.testing.v1 import AppTest
+        from streamlit.testing.v1.element_tree import Element
 
         result = run_audit("tumun", [find_dhatus(i)[0] for i in ("08.0010", "04.0062")])
         matching, nah = result.rows
@@ -174,8 +175,23 @@ class AuditRegistryTest(TestCase):
             run.assert_called_once_with("tumun")
         self.assertFalse(app.exception)
         self.assertEqual(app.dataframe[0].value.iloc[0]["Dhātu"], "नह्")
+        overview = next(
+            item.value
+            for item in app.get("html")
+            if isinstance(item, Element)
+            and item.value.startswith('<div class="sv-audit-overview">')
+        )
+        self.assertEqual(overview.count('title="'), len(result.rows))
+        self.assertIn('title="04.0062 · नह् · Mismatching"', overview)
+        self.assertIn('title="08.0010 · कृ · Matching"', overview)
         app.multiselect[0].set_value(["Matching"]).run()
         self.assertEqual(app.dataframe[0].value.iloc[0]["Derived"], "कर्तुम्")
+        self.assertTrue(
+            any(
+                isinstance(item, Element) and item.value == overview
+                for item in app.get("html")
+            )
+        )
         app.selectbox[0].select("dhatu").run()
         self.assertFalse(app.metric)
         app.selectbox[0].select("tumun").run()

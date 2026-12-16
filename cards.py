@@ -20,6 +20,7 @@ TAG_STYLES = {
     "विभक्ति": "affix",
     "तद्धित": "affix",
     "कृत्": "affix",
+    "कृत्य": "affix",
     "इत्": "marker",
     "उपदेश": "source",
     "उच्चारणार्थ": "source",

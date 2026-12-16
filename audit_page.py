@@ -2,11 +2,65 @@
 
 import csv
 import io
+from collections import Counter, defaultdict
+from html import escape
 
 import streamlit as st
 
-from audit_registry import AUDITS, REFERENCE_PATH, AuditResult, run_audit
-from dhatupatha import DATA_PATH
+from audit_registry import AUDITS, AuditResult, AuditRow, run_audit
+from dhatupatha import DATA_PATH, GANA_NAMES
+
+
+STATUS_CLASSES = {
+    "Matching": "match",
+    "Mismatching": "mismatch",
+    "Unresolved": "unresolved",
+    "No reference": "missing",
+    "Error": "error",
+    "Excluded": "excluded",
+}
+
+
+def _square(row: AuditRow) -> str:
+    entry = row.entry
+    title = escape(f"{entry.base_index} · {entry.dhatu} · {row.status}")
+    status = STATUS_CLASSES[row.status]
+    return f'<span class="sv-audit-square sv-audit-{status}" title="{title}"></span>'
+
+
+def audit_overview(result: AuditResult) -> str:
+    """Render the full audit in Dhātupāṭha order, independent of table filters."""
+    counts = Counter(row.status for row in result.rows)
+    legend = "".join(
+        f'<li><span aria-hidden="true" class="sv-audit-square sv-audit-{style}"></span>'
+        f'{label}<span class="sv-audit-count">{counts[label]:,}</span></li>'
+        for label, style in STATUS_CLASSES.items()
+    )
+    by_gana: dict[int, list[AuditRow]] = defaultdict(list)
+    for row in result.rows:
+        by_gana[row.entry.gana].append(row)
+
+    groups = []
+    for gana, rows in sorted(by_gana.items()):
+        rows.sort(key=lambda row: row.entry.base_index)
+        columns = "".join(
+            '<div class="sv-audit-column">'
+            + "".join(_square(row) for row in rows[start : start + 7])
+            + "</div>"
+            for start in range(0, len(rows), 7)
+        )
+        name = escape(GANA_NAMES.get(gana, f"Gaṇa {gana}"))
+        groups.append(
+            '<div class="sv-audit-gana">'
+            f'<span class="sv-audit-gana-name" lang="sa">{name}</span>'
+            f'<div class="sv-audit-cells">{columns}</div></div>'
+        )
+
+    return (
+        '<div class="sv-audit-overview">'
+        f'<ul class="sv-audit-legend" aria-label="Audit status totals">{legend}</ul>'
+        f'<div class="sv-audit-groups" aria-hidden="true">{"".join(groups)}</div></div>'
+    )
 
 
 def audit_csv(result: AuditResult) -> str:
@@ -31,7 +85,11 @@ def show_audits() -> None:
     st.write(definition.description)
     st.link_button("View reference source", definition.source_url)
     result_key = f"audit_result_{audit_id}"
-    paths = (DATA_PATH, REFERENCE_PATH) if audit_id == "tumun" else (DATA_PATH,)
+    paths = (
+        (DATA_PATH, definition.reference_path)
+        if definition.reference_path
+        else (DATA_PATH,)
+    )
     revision = tuple(
         (info.st_mtime_ns, info.st_size) for info in (p.stat() for p in paths)
     )
@@ -58,6 +116,11 @@ def show_audits() -> None:
         f"{result.count('Unresolved')} unresolved · {result.count('Error')} errors. "
         "A match requires a settled derivation and a listed reference form."
     )
+    st.subheader("Dhātu overview")
+    st.caption("Each square is one record. Hover for its index, dhātu, and status.")
+    st.html(audit_overview(result))
+
+    st.subheader("Result details")
     st.download_button(
         "Download all results (CSV)",
         audit_csv(result),
@@ -66,7 +129,7 @@ def show_audits() -> None:
     )
     statuses = st.multiselect(
         "Status",
-        ("Matching", "Mismatching", "Unresolved", "No reference", "Error", "Excluded"),
+        tuple(STATUS_CLASSES),
         default=["Mismatching", "Unresolved", "Error"],
         key=f"audit_status_{audit_id}",
     )

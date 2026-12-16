@@ -6,6 +6,7 @@ from step import BlockedApplication, DerivationState, Designation, ElementRef, S
 from sutra import Sutra
 from sutras.adhyaya_01.pada_01._grade import DIDHI_VEVI
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
+from sutras.adhyaya_06.pada_04.sutra_082 import ErAnekachoAsamyogapurvasya
 
 IVARNA = frozenset({"इ", "ई"})
 
@@ -71,14 +72,15 @@ class YivarnayorDidhiVevyoh(Sutra):
         targets: tuple[ElementRef, ...],
     ) -> Step:
         explanation = self.detail(
-            "This specific लोप takes precedence over इयङ् on the same vowel."
+            "This specific लोप takes precedence over इयङ् or यण् on the same vowel."
         )
         return replace(
             super().record(before, after, targets),
             supporting_sutras=("1.1.51", "1.1.60"),
             blocked_applications=tuple(
-                BlockedApplication("6.4.77", refs, explanation)
-                for refs in AchiShnudhatubhruvam().find_targets(before)
+                BlockedApplication(rule.sutra_id, refs, explanation)
+                for rule in (AchiShnudhatubhruvam(), ErAnekachoAsamyogapurvasya())
+                for refs in rule.find_targets(before)
                 if set(targets).intersection(refs)
             ),
         )

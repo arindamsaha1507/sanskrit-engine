@@ -1,8 +1,16 @@
 """7.1.61 रधिजभोरचि."""
 
 from dataclasses import replace
+from typing import ClassVar
 
-from step import BlockedApplication, DerivationState, ElementRef, Step, Varna
+from step import (
+    BlockedApplication,
+    DerivationState,
+    ElementRef,
+    Step,
+    Varna,
+    VarnaGroup,
+)
 from sutra import Sutra
 from sutras._augment import insert_after
 from sutras.adhyaya_01.pada_01.sutra_047 import MidachoNtyatParah
@@ -22,6 +30,11 @@ class RadhijabhorAchi(Sutra):
         "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/7/7.1.61.htm"
     )
 
+    root_indices: ClassVar[frozenset[str]] = frozenset({RADH, JABH})
+
+    def allows_affix(self, affix: VarnaGroup, names: set[str]) -> bool:
+        return "प्रत्यय" in names and "उपदेश" not in names
+
     def matches(
         self, state: DerivationState
     ) -> tuple[dict[ElementRef, Varna], tuple[ElementRef, ...]]:
@@ -37,13 +50,13 @@ class RadhijabhorAchi(Sutra):
             entry = base.dhatupatha_entry
             if (
                 entry is None
-                or entry.base_index not in {RADH, JABH}
+                or entry.base_index not in self.root_indices
                 or base.ref not in roots
                 or inserted.intersection(base.members)
             ):
                 continue
             names = {fact.name for fact in state.designations_for(affix.ref)}
-            if "प्रत्यय" not in names or "उपदेश" in names:
+            if not self.allows_affix(affix, names):
                 continue
             left, right = state.visible_varnas(base), state.visible_varnas(affix)
             if (
@@ -88,6 +101,9 @@ class RadhijabhorAchi(Sutra):
             state = insert_after(state, matches[ref], "न्", "नुम्", self.sutra_id)
         return state
 
+    def supporting_rules(self) -> tuple[str, ...]:
+        return ("7.1.58", "1.1.47")
+
     def record(
         self,
         before: DerivationState,
@@ -97,12 +113,12 @@ class RadhijabhorAchi(Sutra):
         matches, _ = self.matches(before)
         vowels = {matches[ref].ref for ref in targets}
         explanation = self.detail(
-            "The Kāśikā gives नुम् precedence over वृद्धि. After insertion, "
+            "नुम् takes precedence over उपधावृद्धि. After insertion, "
             "the vowel no longer occupies the उपधा position."
         )
         return replace(
             super().record(before, after, targets),
-            supporting_sutras=("7.1.58", "1.1.47"),
+            supporting_sutras=self.supporting_rules(),
             blocked_applications=tuple(
                 BlockedApplication("7.2.116", refs, explanation)
                 for refs in AtaUpadhayah().find_targets(before)

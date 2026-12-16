@@ -12,12 +12,14 @@ uv sync
 uv run streamlit run app.py
 ```
 
-Search the dhātu list by its displayed index, form, or meaning, select an entry,
-and choose **Run derivation**. The result shows the combined visible form, the
-uncollapsed prakriyā with rule text, explanations, successive states, and
-any recorded blocks or unresolved conflicts. The **Audit** page in the sidebar
-offers dhātu-preparation and तुमुन्
-comparisons against reference forms. Select an audit and choose **Run audit**.
+Select a dhātu by index, form, or meaning. Then choose a प्रत्यय, its main
+अर्थ category, and the specific use when more than one is available. Expand
+**All 12 artha categories** for the course classification. Leave the affix
+empty for dhātu preparation. Choose **Run derivation** to see the derived form,
+successive states, rule explanations, and any blocks or unresolved conflicts.
+
+The **Audit** page offers dhātu-preparation, तुमुन्, तव्य, तव्यत् and अनीयर् audits.
+Select an audit and choose **Run audit**.
 
 **Filter dhātus** narrows the selector by गण, अन्तर्गण, पद, इडागम, and कर्म.
 **Advanced dhātu filters** include sound shape, उपदेश, इत् markers, and source
@@ -186,9 +188,9 @@ occurrences as markers.
 
 ### तुमुन् purpose infinitive (3.3.10)
 
-Choose **धातु → अर्थ (भविष्यति) → प्रत्यय (तुमुन्)** before running a
-derivation. Leave प्रत्यय empty for dhātu preparation only. Selecting तुमुन्
-chooses the तुमुन् branch of 3.3.10 तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्:
+Choose **धातु → तुमुन् → भविष्यत्कालनिर्देशकाः**. The specific use is
+**Purpose of another action** under 3.3.10 तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्.
+In this use,
 another action is undertaken for the future action expressed by the root.
 The default derivation remains unchanged. The engine API enables the rule
 with `TumunnvulauKriyayamKriyarthayam(purpose_infinitive=True)` in its rule set.
@@ -237,6 +239,49 @@ Sources: [7.2.35](https://ashtadhyayi-lite.github.io/sutra/7.2.35.html),
 
 Source: [Kāśikā and Nyāsa on 3.3.10](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.3.10.htm).
 
+### तव्य, तव्यत् and अनीयर् stems (3.1.95–96)
+
+Choose **तव्य**, **तव्यत्** or **अनीयर्**, then use **कृत्याः** and select **भावे**
+(the action itself) or **कर्मणि** (the object) where available. Examples
+include कर्तव्य, भवितव्य and चोरयितव्य. 3.1.96 introduces the
+selected affix after the prepared dhātu, including any required सनादि affix.
+3.1.95 assigns कृत्य-संज्ञा and 1.2.46 assigns प्रातिपदिक-संज्ञा to the combined
+form. The app displays the unaccented stem before nominal endings. For तव्यत्,
+1.3.3 marks final त् as इत् and 1.3.9 elides it. The trace links to
+[6.1.185 तित्स्वरितम्](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.185.htm)
+for its accent function. For अनीयर्, final र् is इत्. The trace documents
+[6.1.217 उपोत्तमं रिति](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.217.htm).
+The unaccented output includes forms such as करणीय and दानीय. 6.1.101
+merges अ or आ with the initial अ of this affix. In चुरादि forms such as
+चोरणीय, 6.4.51 removes the retained इ of णिच् before अनीयर्. A following
+इट् preserves णिच् in forms such as चोरयितुम्.
+[Kāśikā and Nyāsa on 6.4.51](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.4.51.htm)
+
+See [3.1.95](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.95.htm),
+[3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)
+and [3.4.70](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.4.70.htm).
+
+The app supports both vārttikas on 3.1.96.
+[Kāśikā and Nyāsa on 3.1.96](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm)
+
+- **वस् निवासे (01.1160) → तव्यत् → कृत्याः → कर्तरि** gives **वास्तव्य**. The
+  vārttika treats तव्यत् as णित्, triggering उपधावृद्धि under 7.2.116.
+- **केलिमर् → कृत्याः → भावे, कर्मणि, or कर्मकर्तरि** gives stems such as
+  **पचेलिम** and **भिदेलिम**. Initial क् and final र् are इत् markers.
+  The app follows the Kāśikā in offering कर्मकर्तरि.
+
+For अज् (01.0262), 2.4.56 supplies वी before eligible आर्धधातुक affixes.
+This gives **वयनीय**, **वेतुम्**, and **वेतव्य**. Before a वलादि affix, the
+Kāśikā also permits retaining अज्, giving **अजितुम्** or **अजितव्य**. The
+engine selects the वी branch and the audits accept the listed alternatives.
+[Kāśikā on 2.4.56](https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/2/2.4.56.htm)
+
+For दीधीङ् and वेवीङ्, 1.1.6 blocks गुण and वृद्धि. Before अनीयर्,
+6.4.82 replaces final ई with य्, giving **दीध्यनीय** and **वेव्यनीय**.
+Before the इ of इट्, 7.4.53 elides final ई, giving **दीधितुम्** and
+**वेवितुम्**.
+[Commentary on 1.1.6](https://sanskritvidya.com/panini/1/1/6)
+
 ## Audit workspace
 
 Open **Audit** from the sidebar (direct URL: `/audit`). Each audit runs only
@@ -253,12 +298,19 @@ reports roots without a reference separately. The source is bundled locally;
 running the audit does not require network access. Further इट् exceptions
 and later operations currently account for many mismatches.
 
+The **तव्य stems** audit uses the तव्य column from the same pinned source.
+It compares uninflected stems and includes source notes for reviewed entries.
+The **तव्यत् stems** audit uses the same unaccented forms and additionally
+checks that final त् receives इत्-संज्ञा and undergoes लोप. The **अनीयर् stems**
+audit compares unaccented stems against the अनीयर् column of the pinned export.
+The [reference data notes](data/README.md#तव्य-audit-reference) document the
+differences from the raw export.
+
 To add an audit, register an `AuditDefinition` in `audit_registry.AUDITS` with
 its title, explanation, source URL, reference loader, and derivation function.
-The page, filters and export automatically use that registration. Shared तुमुन्
-rule selection lives in `derivation_options.py`, so the app and audit use the
-same derivation pipeline. The existing `python -m audit` dhātu snapshot command
-remains available.
+The page, filters and export automatically use that registration. The app and
+audit share the affix rule selections in `derivation_options.py`.
+The existing `python -m audit` dhātu snapshot command remains available.
 
 ### त्रिपादी consonant changes (8.2.30–31, 8.2.39–40, 8.4.55)
 

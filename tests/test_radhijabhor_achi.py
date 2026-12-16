@@ -94,3 +94,53 @@ class RadhijabhorAchiTest(TestCase):
                     ],
                     ["7.2.116"],
                 )
+
+
+class RabherAshablitohTest(TestCase):
+    def test_rabh_takes_num_before_aniiyar_and_retains_rabh_before_tumun(self):
+        entries = find_dhatus("01.1129")
+        (aniiyar,) = run_audit("aniiyar", entries).rows
+        self.assertEqual((aniiyar.actual, aniiyar.status), ("रम्भणीय", "Matching"))
+        self.assertLess(aniiyar.rules.index("7.1.63"), aniiyar.rules.index("8.4.58"))
+        (tumun,) = run_audit("tumun", entries).rows
+        self.assertEqual((tumun.actual, tumun.status), ("रब्धुम्", "Matching"))
+        self.assertNotIn("7.1.63", tumun.rules)
+
+    def test_rabh_excludes_shap_and_lit_even_when_vowel_initial(self):
+        initial = DerivationState.from_forms(find_dhatus("01.1129")[0])
+        for form, source in (("शप्", "3.1.68"), ("एश्", "3.4.81"), ("अतुस्", "3.4.82")):
+            with self.subTest(affix=form):
+                affix = Pratyaya(form, source, vibhakti=False, taddhita=False)
+                result = derive(initial.attach_pratyaya(initial.groups[0], affix))
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertNotIn("7.1.63", [step.sutra for step in result.steps])
+
+    def test_rabh_num_blocks_upadha_vriddhi_before_nic(self):
+        state = DerivationState.from_forms(find_dhatus("01.1129")[0])
+        nic = Pratyaya("णिच्", "3.1.26", dhatoh=True)
+        result = derive(state.attach_pratyaya(state.groups[0], nic))
+        self.assertIs(result.stop_reason, StopReason.SETTLED)
+        self.assertEqual(render_varnas(result.state.visible_varnas()), "रम्भि")
+        self.assertTrue(
+            any(
+                (block.blocker.sutra, block.candidate.sutra) == ("7.1.63", "7.2.116")
+                for round_ in result.rounds
+                for block in round_.blocks
+            )
+        )
+
+
+class LabheshChaTest(TestCase):
+    def test_labh_takes_num_before_aniiyar(self):
+        (row,) = run_audit("aniiyar", find_dhatus("01.1130")).rows
+        self.assertEqual((row.actual, row.status), ("लम्भनीय", "Matching"))
+        self.assertLess(row.rules.index("7.1.64"), row.rules.index("8.4.58"))
+
+    def test_labh_excludes_shap_and_lit_even_when_vowel_initial(self):
+        initial = DerivationState.from_forms(find_dhatus("01.1130")[0])
+        for form, source in (("शप्", "3.1.68"), ("एश्", "3.4.81"), ("अतुस्", "3.4.82")):
+            with self.subTest(affix=form):
+                affix = Pratyaya(form, source, vibhakti=False, taddhita=False)
+                result = derive(initial.attach_pratyaya(initial.groups[0], affix))
+                self.assertIs(result.stop_reason, StopReason.SETTLED)
+                self.assertNotIn("7.1.64", [step.sutra for step in result.steps])

@@ -6,13 +6,15 @@ from step import DerivationState, Designation, ElementRef, Step, VarnaGroup
 from sutra import Sutra
 
 
-def has_final_a_lopa(state: DerivationState, base: VarnaGroup) -> bool:
-    """Retain the deleted अ for preceding गुण/वृद्धि conditions (1.1.57).
+def has_final_vowel_lopa(state: DerivationState, base: VarnaGroup) -> bool:
+    """Retain affix-conditioned अ or इ deletion for prior grading (1.1.57).
 
     Match this attachment's base, not a component inside a later सनाद्यन्त.
     """
     deleted = {
-        f.bearer for f in state.designations if f.sutra == "6.4.48" and f.name == "लोप"
+        f.bearer
+        for f in state.designations
+        if f.sutra in {"6.4.48", "6.4.51"} and f.name == "लोप"
     }
     return any(
         link.base == base.ref

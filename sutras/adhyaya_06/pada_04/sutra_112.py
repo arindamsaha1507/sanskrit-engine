@@ -102,14 +102,14 @@ class ShnabhyastayorAtah(FinalAaLopa):
 
 
 class DaridraArdhadhatukaLopa(FinalAaLopa):
-    """Apply the दरिद्रा vārttika in the supported तुमुन् context."""
+    """Apply the दरिद्रा vārttika before the supported आर्धधातुक affixes."""
 
     chapter = quarter = number = 0
     text = "दरिद्रातेरार्धधातुके विवक्षित आलोपो वाच्यः"
     source_url = ShnabhyastayorAtah.source_url
 
-    def __init__(self, *, purpose_infinitive: bool = False) -> None:
-        self.purpose_infinitive = purpose_infinitive
+    def __init__(self, *, intended_affix: str | None = None) -> None:
+        self.intended_affix = intended_affix
 
     @property
     def sutra_id(self) -> str:
@@ -120,11 +120,11 @@ class DaridraArdhadhatukaLopa(FinalAaLopa):
     ) -> tuple[tuple[ElementRef, ...], ...]:
         groups = {group.ref: group for group in state.groups}
         attached = {link.base for link in state.attachments}
-        tumun_bases = {
+        supported_bases = {
             link.base
             for link in state.attachments
             if (affix := groups[link.affix].pratyaya) is not None
-            and affix.aupadeshika == "तुमुन्"
+            and affix.aupadeshika in {"तुमुन्", "तव्य", "तव्यत्", "अनीयर्"}
             and any(
                 fact.name == "आर्धधातुक" for fact in state.designations_for(link.affix)
             )
@@ -137,8 +137,8 @@ class DaridraArdhadhatukaLopa(FinalAaLopa):
             and entry.base_index == "02.0068"
             and any(f.name == "अभ्यस्त" for f in state.designations_for(group.ref))
             and (
-                group.ref in tumun_bases
-                or (self.purpose_infinitive and group.ref not in attached)
+                group.ref in supported_bases
+                or (self.intended_affix and group.ref not in attached)
             )
             and (part := state.visible_varnas(group))
             and part[-1].sound == "आ"
@@ -150,7 +150,7 @@ class DaridraArdhadhatukaLopa(FinalAaLopa):
         after: DerivationState,
         targets: tuple[ElementRef, ...],
     ) -> str:
-        return "An आर्धधातुक affix, तुमुन्, is intended. The vārttika on 6.4.112 elides the final आ of दरिद्रा."
+        return "An आर्धधातुक affix is intended. The vārttika on 6.4.112 elides the final आ of दरिद्रा."
 
     def record(
         self,

@@ -25,8 +25,8 @@ class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
         "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.50.htm"
     )
 
-    def __init__(self, *, purpose_infinitive: bool = False) -> None:
-        self.purpose_infinitive = purpose_infinitive
+    def __init__(self, *, anticipate_ech: bool = False) -> None:
+        self.anticipate_ech = anticipate_ech
 
     def find_targets(
         self, state: DerivationState
@@ -50,7 +50,7 @@ class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
         refs = [
             vowel
             for base, vowel in endings.items()
-            if self.purpose_infinitive and base not in attached
+            if self.anticipate_ech and base not in attached
         ]
         if endings.keys() & attached:
             groups = {group.ref: group for group in state.groups}

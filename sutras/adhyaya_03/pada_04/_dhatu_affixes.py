@@ -30,7 +30,7 @@ TING = frozenset(
 def in_dhatoh_heading(affix: Pratyaya) -> bool:
     """Check whether the prescribing rule falls under the 3.1.91 heading."""
     try:
-        chapter, pada, number = map(int, affix.introduced_by.split("."))
+        chapter, pada, number = map(int, affix.scope_sutra.split("."))
     except ValueError:
         return False
     return (3, 1, 91) <= (chapter, pada, number) <= (3, 4, 117)

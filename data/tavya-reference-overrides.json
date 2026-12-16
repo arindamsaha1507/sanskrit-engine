@@ -1,0 +1,32 @@
+{
+  "01.0114": {
+    "upstream_forms": ["स्वक्कितव्य"],
+    "forms": ["ष्वक्कितव्य"],
+    "note": "The सत्व-प्रतिषेध vārttika on 6.1.64 retains initial ष्. The Nyāsa discusses ष्वक्क् and gives ष्वक्कते. The corresponding तव्य stem retains ष् as well.",
+    "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.64.htm"
+  },
+  "01.0922": {
+    "upstream_forms": ["श्रितव्य"],
+    "forms": [],
+    "note": "Ashtadhyayi.com lists 01.0922 श्रा पाके as a घटादि cross-reference to 01.1067 श्रै and 02.0048 श्रा in the sense पाके. The site displays no independent कृदन्त forms for this entry.",
+    "source_url": "https://ashtadhyayi.com/dhatu/01.0922?tab=krut"
+  },
+  "01.0923": {
+    "upstream_forms": ["ज्ञितव्य"],
+    "forms": [],
+    "note": "Ashtadhyayi.com lists 01.0923 ज्ञा मारणतोषणनिशामनेषु as a घटादि cross-reference to 09.0043 ज्ञा and 10.0118 ज्ञप् in the specified senses. The site displays no independent कृदन्त forms for this entry.",
+    "source_url": "https://ashtadhyayi.com/dhatu/01.0923?tab=krut"
+  },
+  "02.0007": {
+    "upstream_forms": ["चष्टव्य"],
+    "forms": ["ख्यातव्य", "क्शातव्य"],
+    "note": "The Kāśikā on 2.4.54 gives आख्यातव्यम् and आक्शातव्यम् with आङ्. For the unprefixed entry the corresponding तव्य stems are ख्यातव्य and क्शातव्य.",
+    "source_url": "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/2/2.4.54.htm"
+  },
+  "06.0174": {
+    "upstream_forms": ["फोलितव्य"],
+    "forms": ["फुलितव्य"],
+    "note": "The Kṛdantarūpamālā (entry 1091) treats फुल् as a कुटादि variant of स्फुल् and follows the forms of कुट्. Here 1.2.1 makes तव्य with इट् ङिद्वत् and 1.1.5 blocks guṇa.",
+    "source_url": "https://kosha.sanskrit.today/word/sa/%E0%A4%AB%E0%A5%81%E0%A4%B2"
+  }
+}

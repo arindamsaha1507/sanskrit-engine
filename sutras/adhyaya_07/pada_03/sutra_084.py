@@ -6,7 +6,7 @@ from step import DerivationState, ElementRef, Step, Varna, VarnaGroup
 from sutra import Sutra
 from sutras.adhyaya_01.pada_01._grade import grade_target_groups
 from sutras.adhyaya_01.pada_02.sutra_001 import affix_it_sounds
-from sutras.adhyaya_06.pada_04.sutra_048 import has_final_a_lopa
+from sutras.adhyaya_06.pada_04.sutra_048 import has_final_vowel_lopa
 from sutras.adhyaya_01.pada_01.sutra_070 import TaparasTatkalasya
 
 from sutras.adhyaya_01.pada_01.sutra_002 import Adengunah
@@ -23,7 +23,7 @@ def guna_contexts(
     contexts = []
     for link in state.attachments:
         base, affix = groups[link.base], groups[link.affix]
-        if has_final_a_lopa(state, base):
+        if has_final_vowel_lopa(state, base):
             continue
         names = {f.name for f in state.designations_for(affix.ref)}
         if not names.intersection({"सार्वधातुक", "आर्धधातुक"}):
