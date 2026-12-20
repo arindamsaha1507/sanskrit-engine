@@ -37,6 +37,17 @@ class AuditRegistryTest(TestCase):
         self.assertEqual(len(tumun_references()), 2227)
         self.assertEqual(tumun_references()["01.0023"], ("गूर्दितुम्",))
 
+    def test_yat_audit_compares_stems_and_omits_bare_roots(self) -> None:
+        bhū, kṛ = (find_dhatus(index)[0] for index in ("01.0001", "08.0010"))
+        match, no_reference = run_audit("yat", (bhū, kṛ)).rows
+        self.assertEqual(
+            (match.status, match.expected, match.actual), ("Matching", ("भव्य",), "भव्य")
+        )
+        self.assertIn("6.1.80", match.rules)
+        self.assertEqual(
+            (no_reference.status, no_reference.actual), ("No reference", "")
+        )
+
     def test_kshiv_uses_the_short_vowel_in_both_audits(self) -> None:
         entry = find_dhatus("01.0648")[0]
         self.assertEqual(entry.aupadeshika, "क्षिवुँ")

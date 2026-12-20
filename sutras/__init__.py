@@ -50,6 +50,15 @@ from sutras.adhyaya_03.pada_01.sutra_025 import SatyapadibhyahNic
 from sutras.adhyaya_03.pada_01.sutra_093 import KridAting
 from sutras.adhyaya_03.pada_01.sutra_095 import Krityah
 from sutras.adhyaya_03.pada_01.sutra_096 import Tavyattavyaniyarah
+from sutras.adhyaya_03.pada_01.sutra_097 import AchoYat
+from sutras.adhyaya_03.pada_01.sutra_098 import PorAdupadhaat
+from sutras.adhyaya_03.pada_01.sutra_099 import ShakisahoshCha
+from sutras.adhyaya_03.pada_01.sutra_100 import GadamadacharayamashChanupasarge
+from sutras.adhyaya_03.pada_01.sutra_028 import GupadiAya
+from sutras.adhyaya_03.pada_01.sutra_029 import RiterIyang
+from sutras.adhyaya_03.pada_01.sutra_102 import VahyamKaranam
+from sutras.adhyaya_03.pada_01.sutra_103 import AryahSvamivaishyayoh
+from sutras.adhyaya_03.pada_01.varttikas_097 import HanoVaVadhaCha, TakishasiYat
 from sutras.adhyaya_03.pada_01.varttikas_096 import (
     KelimaraUpasankhyanam,
     VasestavyatKartariNichCha,
@@ -69,9 +78,12 @@ from sutras.adhyaya_06.pada_01.sutra_073 import Chhe
 from sutras.adhyaya_06.pada_01.sutra_075 import Dirghat
 from sutras.adhyaya_06.pada_01.sutra_077 import IkoYanAchi
 from sutras.adhyaya_06.pada_01.sutra_078 import EchoYavayavah
+from sutras.adhyaya_06.pada_01.sutra_079 import VantoYiPratyaye
+from sutras.adhyaya_06.pada_01.sutra_080 import Dhatostannimittasyaiva
 from sutras.adhyaya_06.pada_03.sutra_111 import DhralopePurvasyaDirghonah
 from sutras.adhyaya_06.pada_03.sutra_112 import SahivahorOdAvarnasya
 from sutras.adhyaya_06.pada_04.sutra_048 import AtoLopah
+from sutras.adhyaya_06.pada_04.sutra_065 import Idyati
 from sutras.adhyaya_06.pada_04.sutra_051 import NerAniti
 from sutras.adhyaya_06.pada_04.sutra_077 import AchiShnudhatubhruvam
 from sutras.adhyaya_06.pada_04.sutra_082 import ErAnekachoAsamyogapurvasya
@@ -175,11 +187,19 @@ SUTRAS: dict[str, Sutra] = {
         AnudattauSuppitau(),
         GuptijkidbhyahSan(),
         ManbadhadanShanbhyoDirghashcha(),
+        GupadiAya(),
+        RiterIyang(),
         SanadyantaDhatavah(),
         SatyapadibhyahNic(),
         KridAting(),
         Krityah(),
         Tavyattavyaniyarah(),
+        AchoYat(),
+        PorAdupadhaat(),
+        ShakisahoshCha(),
+        GadamadacharayamashChanupasarge(),
+        VahyamKaranam(),
+        AryahSvamivaishyayoh(),
         TumunnvulauKriyayamKriyarthayam(),
         TingshitSarvadhatukam(),
         ArdhadhatukamSheshah(),
@@ -198,10 +218,13 @@ SUTRAS: dict[str, Sutra] = {
         Dirghat(),
         IkoYanAchi(),
         EchoYavayavah(),
+        VantoYiPratyaye(),
+        Dhatostannimittasyaiva(),
         AkahSavarnedirghah(),
         DhralopePurvasyaDirghonah(),
         SahivahorOdAvarnasya(),
         AtoLopah(),
+        Idyati(),
         NerAniti(),
         AchiShnudhatubhruvam(),
         ErAnekachoAsamyogapurvasya(),
@@ -264,6 +287,8 @@ VARTTIKAS: dict[str, Sutra] = {
         RVarnaNatva(),
         VasestavyatKartariNichCha(),
         KelimaraUpasankhyanam(),
+        TakishasiYat(),
+        HanoVaVadhaCha(),
     )
 }
 

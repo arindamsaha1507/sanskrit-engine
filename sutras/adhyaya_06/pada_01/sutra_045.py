@@ -60,10 +60,11 @@ class AdechaUpadesheShiti(Sutra):
                 ),
                 None,
             )
+            # The occurrence ID survives substitution. A later गुण vowel at
+            # that position is not the एच् of the taught form (उपदेशे).
             if (
-                taught_final
-                and taught_final[0] == left[-1].ref
-                and taught_final[1] in ECH_SUBSTITUTES
+                taught_final == (left[-1].ref, left[-1].sound)
+                and left[-1].grade_affix is None
             ):
                 targets.append(left[-1].ref)
         return (tuple(dict.fromkeys(targets)),) if targets else ()

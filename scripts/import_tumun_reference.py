@@ -31,7 +31,7 @@ def extract(source: dict, pratyaya: str = "तुमुन्") -> dict[str, lis
     }
 
 
-def import_reference(name: str, pratyaya: str) -> None:
+def import_reference(name: str, pratyaya: str, *, source_page: str = PAGE_URL) -> None:
     with urlopen(URL) as response:
         forms = extract(json.load(response), pratyaya)
     override_path = DATA_DIR / f"{name}-reference-overrides.json"
@@ -70,7 +70,7 @@ def import_reference(name: str, pratyaya: str) -> None:
     output = {
         "source_url": URL,
         "source_commit": COMMIT,
-        "source_page": PAGE_URL,
+        "source_page": source_page,
         "source_name": "Ashtadhyayi.com कृदन्त tab (Vidyut-generated forms)",
         "pratyaya": pratyaya,
         "forms": forms,

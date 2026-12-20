@@ -524,8 +524,8 @@ def show_derivation() -> None:
             rules = tumun_rules()
         elif selected_affix == "तव्यत्" and selected_artha == "कर्तरि":
             rules = kartari_tavyat_rules()
-        elif selected_affix in ("तव्य", "तव्यत्", "अनीयर्"):
-            rules = krtya_rules(selected_affix)
+        elif selected_affix in ("तव्य", "तव्यत्", "अनीयर्", "यत्"):
+            rules = krtya_rules(selected_affix, sense=selected_artha)
         elif selected_affix == "केलिमर्":
             rules = kelimar_rules()
         show_result(

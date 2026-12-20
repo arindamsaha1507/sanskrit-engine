@@ -1,0 +1,26 @@
+{
+  "01.0167": {
+    "upstream_forms": ["कक्ख्य"],
+    "forms": [],
+    "note": "The export derives कक्ख्य from the reading कक्ख with oral final अ. This project uses the corrected उपदेश कक्खँ, whose final अ is इत् and disappears. No comparable यत् reference is available for that reading.",
+    "source_url": "https://github.com/ashtadhyayi-com/data/blob/1ad4bfdf66bf73763e4be689d37382e46288bfe4/dhatu/data.txt"
+  },
+  "01.0828": {
+    "upstream_forms": null,
+    "forms": ["शस्य"],
+    "note": "The pinned export omits यत् for शसुँ हिंसायाम्. The Kāśikā under 3.1.97 explicitly gives शस्यम्, whose stem is शस्य.",
+    "source_url": "https://ashtadhyayi.com/kashika/10?scroll=kashika-31097"
+  },
+  "02.0039": {
+    "upstream_forms": ["वच्य"],
+    "forms": [],
+    "note": "Vidyut selects यत् from ब्रू before substituting वच् under 2.4.53. This engine follows the Kāśikā on 2.4.35 by making the substitution before affix selection. वच्य is retained here as an upstream form and excluded from the यत् comparison for that rule order.",
+    "source_url": "https://sanskritdocuments.org/~sanskrit/learning_tools/ashtadhyayi/vyakhya/2/2.4.35.htm"
+  },
+  "02.0068": {
+    "upstream_forms": ["दरिद्र्य"],
+    "forms": [],
+    "note": "Vidyut selects यत् while दरिद्रा retains final आ. The Kāśikā on 6.4.114 gives the vārttika that makes the आ-lopa effective for affix selection. The resulting दरिद्र् has no यत् reference under that rule order.",
+    "source_url": "https://sanskritdocuments.org/~sanskrit/learning_tools/ashtadhyayi/vyakhya/6/6.4.114.htm"
+  }
+}

@@ -22,10 +22,13 @@ from dhatupatha import (
 from render import render_varnas
 from resolver import DerivationResult, StopReason, derive
 from sutra import Sutra
+from sutras.adhyaya_03.pada_01.sutra_102 import VAH_PRAPANE, VAHYA_SENSE
+from sutras.adhyaya_03.pada_01.sutra_103 import ARYA_ROOTS
 
 REFERENCE_PATH = Path(__file__).with_name("data") / "tumun-reference.json"
 TAVYA_REFERENCE_PATH = REFERENCE_PATH.with_name("tavya-reference.json")
 ANIIYAR_REFERENCE_PATH = REFERENCE_PATH.with_name("aniiyar-reference.json")
+YAT_REFERENCE_PATH = REFERENCE_PATH.with_name("yat-reference.json")
 SOURCE_COMMIT = "1ad4bfdf66bf73763e4be689d37382e46288bfe4"
 
 
@@ -155,6 +158,24 @@ def _tavyat_form(entry: Dhatu) -> DerivedForm:
     return _render_derivation(result)
 
 
+def _yat_form(entry: Dhatu) -> DerivedForm:
+    # The export compares spelling alone. Both senses of 3.1.103 give अर्य.
+    sense = "स्वामिन्" if entry.base_index in ARYA_ROOTS else None
+    if entry.base_index == VAH_PRAPANE:
+        sense = VAHYA_SENSE
+    result = derive(verbal_derivation_state(entry), krtya_rules("यत्", sense=sense))
+    form = _render_derivation(result)
+    if not any(
+        group.pratyaya is not None
+        and group.pratyaya.aupadeshika == "यत्"
+        and result.state.visible_varnas(group)
+        for group in result.state.groups
+    ):
+        # Root preparation can settle without producing a यत् stem.
+        return DerivedForm("", form.rules, form.stopped)
+    return form
+
+
 def _render_derivation(result: DerivationResult) -> DerivedForm:
     return DerivedForm(
         render_varnas(result.state.visible_varnas()),
@@ -206,6 +227,17 @@ AUDITS = {
         lambda entry: _verbal_form(entry, krtya_rules("अनीयर्")),
         lambda: reference_notes(ANIIYAR_REFERENCE_PATH),
         ANIIYAR_REFERENCE_PATH,
+    ),
+    "yat": AuditDefinition(
+        "यत् stems",
+        "Compare derived unaccented यत् stems with the pinned Vidyut export. "
+        "Listed alternatives are accepted. A blank derived form means the engine "
+        "produced no visible यत् affix.",
+        "https://ashtadhyayi.com/dhatu/01.0001?tab=krut",
+        lambda: reference_forms(YAT_REFERENCE_PATH),
+        _yat_form,
+        lambda: reference_notes(YAT_REFERENCE_PATH),
+        YAT_REFERENCE_PATH,
     ),
 }
 

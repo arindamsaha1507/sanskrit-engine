@@ -16,6 +16,15 @@ from sutras.adhyaya_03.pada_01.sutra_096 import (
     TavyaHeadingAffix,
     Tavyattavyaniyarah,
 )
+from sutras.adhyaya_03.pada_01.sutra_097 import AchoYat
+from sutras.adhyaya_03.pada_01.sutra_098 import PorAdupadhaat
+from sutras.adhyaya_03.pada_01.sutra_099 import ShakisahoshCha
+from sutras.adhyaya_03.pada_01.sutra_100 import GadamadacharayamashChanupasarge
+from sutras.adhyaya_03.pada_01.sutra_028 import GupadiAya
+from sutras.adhyaya_03.pada_01.sutra_029 import RiterIyang
+from sutras.adhyaya_03.pada_01.sutra_102 import VahyamKaranam
+from sutras.adhyaya_03.pada_01.sutra_103 import AryahSvamivaishyayoh
+from sutras.adhyaya_03.pada_01.varttikas_097 import HanoVaVadhaCha, TakishasiYat
 from sutras.adhyaya_03.pada_01.varttikas_096 import (
     KelimaraUpasankhyanam,
     VasestavyatKartariNichCha,
@@ -51,7 +60,15 @@ def _ardhadhatuka_rules(affix: str) -> tuple[Sutra, ...]:
                 "2.4.53",
                 "2.4.54",
                 "2.4.56",
+                "3.1.28",
+                "3.1.29",
                 "3.1.96",
+                "3.1.97",
+                "3.1.98",
+                "3.1.99",
+                "3.1.100",
+                "3.1.102",
+                "3.1.103",
                 "3.3.10",
                 "6.1.50",
             }
@@ -78,8 +95,25 @@ def tumun_rules() -> tuple[Sutra, ...]:
     )
 
 
-def krtya_rules(affix: KrtyaAffix) -> tuple[Sutra, ...]:
-    return (*_ardhadhatuka_rules(affix), Tavyattavyaniyarah(affix=affix))
+def krtya_rules(
+    affix: KrtyaAffix, *, sense: str | None = None, include_ayadi: bool = True
+) -> tuple[Sutra, ...]:
+    rules = _ardhadhatuka_rules(affix)
+    if affix == "यत्":
+        return (
+            *rules,
+            GupadiAya(selected=include_ayadi),
+            RiterIyang(selected=include_ayadi),
+            AchoYat(selected=True),
+            VahyamKaranam(sense=sense),
+            PorAdupadhaat(selected=True),
+            ShakisahoshCha(selected=True),
+            GadamadacharayamashChanupasarge(selected=True),
+            AryahSvamivaishyayoh(sense=sense),
+            TakishasiYat(selected=True),
+            HanoVaVadhaCha(selected=True),
+        )
+    return (*rules, Tavyattavyaniyarah(affix=affix))
 
 
 def tavya_rules(affix: TavyaAffix = "तव्य") -> tuple[Sutra, ...]:

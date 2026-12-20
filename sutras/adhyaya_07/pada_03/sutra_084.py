@@ -47,10 +47,30 @@ def guna_contexts(
     return tuple(contexts)
 
 
+def grade_affix_causes(
+    state: DerivationState, bases: tuple[VarnaGroup, ...]
+) -> dict[ElementRef, ElementRef]:
+    """Associate grade targets with the adjacent affix that licenses the grade."""
+    groups = {group.ref: group for group in state.groups}
+    positions = {v.ref: i for i, v in enumerate(state.visible_varnas())}
+    return {
+        member: link.affix
+        for base in bases
+        for link in state.attachments
+        if link.base == base.ref
+        and (left := state.visible_varnas(base))
+        and (right := state.visible_varnas(groups[link.affix]))
+        and positions[right[0].ref] == positions[left[-1].ref] + 1
+        for member in base.members
+    }
+
+
 def substitute_vowels(
     state: DerivationState,
     targets: tuple[ElementRef, ...],
     replacements: dict[str, tuple[str, ...]],
+    *,
+    grade_affixes: dict[ElementRef, ElementRef] | None = None,
 ) -> DerivationState:
     """Keep the vowel occurrence and extend all containing groups for a second sound."""
     for ref in targets:
@@ -59,7 +79,14 @@ def substitute_vowels(
         state = replace(
             state,
             varnas=tuple(
-                replace(v, sound=sounds[0]) if v.ref == ref else v for v in state.varnas
+                replace(
+                    v,
+                    sound=sounds[0],
+                    grade_affix=(grade_affixes or {}).get(ref),
+                )
+                if v.ref == ref
+                else v
+                for v in state.varnas
             ),
         )
         if len(sounds) == 2:
@@ -139,7 +166,14 @@ class Sarvadhatukardhadhatukayoh(Sutra):
     ) -> DerivationState | None:
         if targets not in self.find_targets(state):
             return None
-        return substitute_vowels(state, targets, GUNA)
+        return substitute_vowels(
+            state,
+            targets,
+            GUNA,
+            grade_affixes=grade_affix_causes(
+                state, tuple(base for base, _ in guna_contexts(state))
+            ),
+        )
 
     def explain(
         self,

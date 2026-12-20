@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 
 from dhatupatha import Dhatu
+from sutras.adhyaya_03.pada_01.sutra_102 import VAH_PRAPANE, VAHYA_SENSE
+from sutras.adhyaya_03.pada_01.sutra_103 import ARYA_ROOTS, ARYA_SENSES
 from sutras.adhyaya_03.pada_01.varttikas_096 import VAS_NIVASE
 
 ARTHA_SOURCE = (
@@ -38,6 +40,18 @@ class ArthaDetail:
 
 
 ARTHA_DETAILS = {
+    VAHYA_SENSE: ArthaDetail(
+        "करणे · Instrument of carrying",
+        "Under 3.1.102, वह् takes यत् to form वह्य, a means of carrying.",
+    ),
+    "स्वामिन्": ArthaDetail(
+        "स्वामिन् · Master",
+        "Under 3.1.103, ऋ takes यत् to form अर्य in the sense of a master.",
+    ),
+    "वैश्य": ArthaDetail(
+        "वैश्य · Vaiśya",
+        "Under 3.1.103, ऋ takes यत् to form अर्य in the sense of a Vaiśya.",
+    ),
     "भविष्यति": ArthaDetail(
         "Purpose of another action (क्रियायां क्रियार्थायाम्)",
         "The infinitive names the future purpose of another action. In भोक्तुं व्रजति, the person goes in order to eat (3.3.10).",
@@ -64,14 +78,18 @@ ARTHA_DETAILS = {
 def available_pratyayas(root: Dhatu | None) -> tuple[str, ...]:
     if root is None or "ganasutra" in root.tags:
         return ()
-    return ("तुमुन्", "तव्य", "तव्यत्", "अनीयर्", "केलिमर्")
+    return ("तुमुन्", "तव्य", "तव्यत्", "अनीयर्", "यत्", "केलिमर्")
 
 
 def available_arthas(root: Dhatu, affix: str) -> dict[str, tuple[str, ...]]:
     if affix == "तुमुन्":
         return {FUTURE: ("भविष्यति",)}
-    if affix not in {"तव्य", "तव्यत्", "अनीयर्", "केलिमर्"}:
+    if affix not in {"तव्य", "तव्यत्", "अनीयर्", "यत्", "केलिमर्"}:
         return {}
+    if affix == "यत्" and root.base_index in ARYA_ROOTS:
+        return {KRTYA: ARYA_SENSES}
+    if affix == "यत्" and root.base_index == VAH_PRAPANE:
+        return {KRTYA: (VAHYA_SENSE,)}
     details: tuple[str, ...] = ("भावे",) if root.karma == "A" else ("भावे", "कर्मणि")
     if affix == "तव्यत्" and root.base_index == VAS_NIVASE:
         details += ("कर्तरि",)

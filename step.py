@@ -38,6 +38,8 @@ class Varna:
     lupta: bool = False
     # (rule, previous sound) for tripādī substitutions, in application order.
     sound_history: tuple[tuple[str, str], ...] = ()
+    # The exact affix occurrence that caused the current vowel grade (6.1.80).
+    grade_affix: ElementRef | None = None
 
 
 def _parse_varnas(form: str, first_id: int) -> tuple[Varna, ...]:
