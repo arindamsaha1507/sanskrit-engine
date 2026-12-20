@@ -148,6 +148,22 @@ def _propose(
             step for step in affix_introductions if preparation or step.sutra == "3.1.6"
         )
     pending = tuple(step for step in steps if step not in affix_deferred)
+    # Take the selected आय/ईयङ् branch before testing the same base for a kṛt affix.
+    ayadi = {"3.1.28", "3.1.29"}
+    ayadi_bases = {
+        ref for step in pending if step.sutra in ayadi for ref in step.targets
+    }
+    pending = hold(
+        pending,
+        tuple(
+            step
+            for step in pending
+            if step in affix_introductions
+            and step.sutra not in ayadi
+            and ayadi_bases.intersection(step.targets)
+        ),
+        "Prepare the selected आय/ईयङ् base before attaching the kṛt affix",
+    )
     active_pending, _, _ = _resolve_blocks(pending)
     kept, deferred = PurvatraAsiddham.defer(pending, active_pending)
     deferrals.extend(

@@ -167,6 +167,50 @@ class YatTest(TestCase):
                     )
                 )
 
+    def test_ayadi_audit_derives_yat_from_the_extended_roots(self) -> None:
+        from audit_registry import run_audit
+
+        cases = {
+            "01.0461": ("गोपाय्य", "3.1.28"),
+            "01.0462": ("धूपाय्य", "3.1.28"),
+            "06.0159": ("विच्छाय्य", "3.1.28"),
+            "01.0507": ("पणाय्य", "3.1.28"),
+            "01.0508": ("पनाय्य", "3.1.28"),
+            "01.1166": ("ऋतीय्य", "3.1.29"),
+        }
+        entries = [find_dhatus(index)[0] for index in cases]
+        for row in run_audit("yat", entries).rows:
+            with self.subTest(index=row.entry.base_index):
+                expected, rule = cases[row.entry.base_index]
+                self.assertEqual((row.actual, row.status), (expected, "Matching"))
+                order = (rule, "3.1.32", "3.1.97", "6.4.48")
+                self.assertEqual([s for s in row.rules if s in order], list(order))
+        self.assertFalse(
+            {"3.1.28", "3.1.29"}
+            & {
+                s.sutra
+                for entry in entries
+                for s in derive(
+                    verbal_derivation_state(entry),
+                    krtya_rules("यत्", include_ayadi=False),
+                ).steps
+            }
+        )
+
+    def test_vahya_requires_the_instrument_sense(self) -> None:
+        from audit_registry import run_audit
+
+        entry = find_dhatus("01.1159")[0]
+        self.assertEqual(available_arthas(entry, "यत्"), {"कृत्याः": ("करणे",)})
+        (row,) = run_audit("yat", [entry]).rows
+        self.assertEqual((row.status, row.actual), ("Matching", "वह्य"))
+        self.assertIn("3.1.102", row.rules)
+        for sense in (None, "कर्मणि"):
+            result = derive(
+                verbal_derivation_state(entry), krtya_rules("यत्", sense=sense)
+            )
+            self.assertNotIn("3.1.102", [s.sutra for s in result.steps])
+
     def test_available_in_krtya_selection(self) -> None:
         entry = find_dhatus("05.0005")[0]
         self.assertIn("यत्", available_pratyayas(entry))

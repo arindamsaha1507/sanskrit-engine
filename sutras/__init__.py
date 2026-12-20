@@ -54,6 +54,9 @@ from sutras.adhyaya_03.pada_01.sutra_097 import AchoYat
 from sutras.adhyaya_03.pada_01.sutra_098 import PorAdupadhaat
 from sutras.adhyaya_03.pada_01.sutra_099 import ShakisahoshCha
 from sutras.adhyaya_03.pada_01.sutra_100 import GadamadacharayamashChanupasarge
+from sutras.adhyaya_03.pada_01.sutra_028 import GupadiAya
+from sutras.adhyaya_03.pada_01.sutra_029 import RiterIyang
+from sutras.adhyaya_03.pada_01.sutra_102 import VahyamKaranam
 from sutras.adhyaya_03.pada_01.sutra_103 import AryahSvamivaishyayoh
 from sutras.adhyaya_03.pada_01.varttikas_097 import HanoVaVadhaCha, TakishasiYat
 from sutras.adhyaya_03.pada_01.varttikas_096 import (
@@ -184,6 +187,8 @@ SUTRAS: dict[str, Sutra] = {
         AnudattauSuppitau(),
         GuptijkidbhyahSan(),
         ManbadhadanShanbhyoDirghashcha(),
+        GupadiAya(),
+        RiterIyang(),
         SanadyantaDhatavah(),
         SatyapadibhyahNic(),
         KridAting(),
@@ -193,6 +198,7 @@ SUTRAS: dict[str, Sutra] = {
         PorAdupadhaat(),
         ShakisahoshCha(),
         GadamadacharayamashChanupasarge(),
+        VahyamKaranam(),
         AryahSvamivaishyayoh(),
         TumunnvulauKriyayamKriyarthayam(),
         TingshitSarvadhatukam(),

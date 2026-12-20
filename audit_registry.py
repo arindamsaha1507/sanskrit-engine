@@ -22,6 +22,7 @@ from dhatupatha import (
 from render import render_varnas
 from resolver import DerivationResult, StopReason, derive
 from sutra import Sutra
+from sutras.adhyaya_03.pada_01.sutra_102 import VAH_PRAPANE, VAHYA_SENSE
 from sutras.adhyaya_03.pada_01.sutra_103 import ARYA_ROOTS
 
 REFERENCE_PATH = Path(__file__).with_name("data") / "tumun-reference.json"
@@ -160,6 +161,8 @@ def _tavyat_form(entry: Dhatu) -> DerivedForm:
 def _yat_form(entry: Dhatu) -> DerivedForm:
     # The export compares spelling alone. Both senses of 3.1.103 give अर्य.
     sense = "स्वामिन्" if entry.base_index in ARYA_ROOTS else None
+    if entry.base_index == VAH_PRAPANE:
+        sense = VAHYA_SENSE
     result = derive(verbal_derivation_state(entry), krtya_rules("यत्", sense=sense))
     form = _render_derivation(result)
     if not any(

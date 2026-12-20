@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from dhatupatha import Dhatu
+from sutras.adhyaya_03.pada_01.sutra_102 import VAH_PRAPANE, VAHYA_SENSE
 from sutras.adhyaya_03.pada_01.sutra_103 import ARYA_ROOTS, ARYA_SENSES
 from sutras.adhyaya_03.pada_01.varttikas_096 import VAS_NIVASE
 
@@ -39,6 +40,10 @@ class ArthaDetail:
 
 
 ARTHA_DETAILS = {
+    VAHYA_SENSE: ArthaDetail(
+        "करणे · Instrument of carrying",
+        "Under 3.1.102, वह् takes यत् to form वह्य, a means of carrying.",
+    ),
     "स्वामिन्": ArthaDetail(
         "स्वामिन् · Master",
         "Under 3.1.103, ऋ takes यत् to form अर्य in the sense of a master.",
@@ -83,6 +88,8 @@ def available_arthas(root: Dhatu, affix: str) -> dict[str, tuple[str, ...]]:
         return {}
     if affix == "यत्" and root.base_index in ARYA_ROOTS:
         return {KRTYA: ARYA_SENSES}
+    if affix == "यत्" and root.base_index == VAH_PRAPANE:
+        return {KRTYA: (VAHYA_SENSE,)}
     details: tuple[str, ...] = ("भावे",) if root.karma == "A" else ("भावे", "कर्मणि")
     if affix == "तव्यत्" and root.base_index == VAS_NIVASE:
         details += ("कर्तरि",)
