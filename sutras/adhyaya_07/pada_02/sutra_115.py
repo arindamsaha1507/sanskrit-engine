@@ -19,6 +19,7 @@ from sutras.adhyaya_01.pada_01.sutra_003 import IK_VRIDDHI
 from sutras.adhyaya_07.pada_03.sutra_084 import (
     Sarvadhatukardhadhatukayoh,
     substitute_vowels,
+    grade_affix_causes,
 )
 from sutras.adhyaya_07.pada_03.sutra_086 import PugantalaghupadhasyaCha
 
@@ -91,7 +92,12 @@ class AchoNniti(Sutra):
     ) -> DerivationState | None:
         if targets not in self.find_targets(state):
             return None
-        return substitute_vowels(state, targets, VRIDDHI)
+        return substitute_vowels(
+            state,
+            targets,
+            VRIDDHI,
+            grade_affixes=grade_affix_causes(state, nnit_bases(state)),
+        )
 
     def explain(
         self,

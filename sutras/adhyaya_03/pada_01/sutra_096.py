@@ -12,7 +12,8 @@ from sutras.adhyaya_06.pada_01.sutra_217 import UpottamamRiti
 
 
 TavyaAffix = Literal["तव्य", "तव्यत्"]
-KrtyaAffix = TavyaAffix | Literal["अनीयर्"]
+TavyaHeadingChoice = TavyaAffix | Literal["अनीयर्"]
+KrtyaAffix = TavyaHeadingChoice | Literal["यत्"]
 
 
 class TavyaHeadingAffix(Sutra):
@@ -24,6 +25,7 @@ class TavyaHeadingAffix(Sutra):
         "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.96.htm"
     )
     introduces_pratyaya = True
+    varttika_parent = "3.1.96"
 
     def __init__(self, *, affix: KrtyaAffix | Literal["केलिमर्"] | None = None) -> None:
         self.affix = affix
@@ -38,17 +40,26 @@ class TavyaHeadingAffix(Sutra):
     ) -> DerivationState | None:
         if self.affix is None or targets not in self.find_targets(state):
             return None
+        return self._attach(state, targets, self.affix)
+
+    def _attach(
+        self, state: DerivationState, targets: tuple[ElementRef, ...], affix: str
+    ) -> DerivationState:
         for target in targets:
             base = next(group for group in state.groups if group.ref == target)
             state = state.attach_pratyaya(
                 base,
                 Pratyaya(
-                    self.affix,
+                    affix,
                     self.sutra_id,
                     vibhakti=False,
                     taddhita=False,
                     dhatoh=True,
-                    under_sutra="3.1.96" if self.sutra_id != "3.1.96" else None,
+                    under_sutra=(
+                        self.varttika_parent
+                        if self.sutra_id.startswith("varttika.")
+                        else None
+                    ),
                 ),
             )
         return state
@@ -100,5 +111,5 @@ class TavyaHeadingAffix(Sutra):
 class Tavyattavyaniyarah(TavyaHeadingAffix):
     """Introduce तव्य, तव्यत् or अनीयर् after a dhātu in भाव or कर्म usage."""
 
-    def __init__(self, *, affix: KrtyaAffix | None = None) -> None:
+    def __init__(self, *, affix: TavyaHeadingChoice | None = None) -> None:
         super().__init__(affix=affix)

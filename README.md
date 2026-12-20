@@ -3,6 +3,20 @@
 A work-in-progress Sanskrit derivation engine with a simple Streamlit interface
 for exploring Dhātupāṭha entries and rule traces.
 
+## वान्तादेश restriction (6.1.80)
+
+6.1.80 धातोस्तन्निमित्तस्यैव restricts 6.1.79 for a धातु: final ओ/औ
+changes to अव्/आव् before a य्-initial प्रत्यय only when that very affix
+caused the vowel grade. Guṇa under 7.3.84 (and 7.3.86) and vṛddhi under
+7.2.115 retain the triggering affix occurrence. The derivation records the
+substitution under 6.1.80 for roots, as in भू + यत् → भव्य and लू + यत् → लव्य;
+an explicitly supplied ण्यत् context reaches लाव्य. This does not add a
+ण्यत् selection rule. A supplied root-final ओ/औ without that provenance
+is blocked, and the trace explains the restriction. Nominal bases remain
+outside this restriction, preserving गो + य → गव्य and नौ + य → नाव्य.
+
+Source: [Kāśikā on 6.1.80](https://sanskritdocuments.org/~sanskrit/learning_tools/ashtadhyayi/vyakhya/6/6.1.80.htm).
+
 ## Run the app
 
 With [uv](https://docs.astral.sh/uv/) installed:
@@ -18,7 +32,8 @@ Select a dhātu by index, form, or meaning. Then choose a प्रत्यय,
 empty for dhātu preparation. Choose **Run derivation** to see the derived form,
 successive states, rule explanations, and any blocks or unresolved conflicts.
 
-The **Audit** page offers dhātu-preparation, तुमुन्, तव्य, तव्यत् and अनीयर् audits.
+The **Audit** page offers dhātu-preparation, तुमुन्, तव्य, तव्यत्, अनीयर्,
+and यत् audits.
 Select an audit and choose **Run audit**.
 
 **Filter dhātus** narrows the selector by गण, अन्तर्गण, पद, इडागम, and कर्म.

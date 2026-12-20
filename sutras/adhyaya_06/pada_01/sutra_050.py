@@ -34,6 +34,13 @@ class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
         prepared = {f.bearer for f in state.designations if f.name == "धातु"} - {
             f.bearer for f in state.designations if f.name == "उपदेश"
         }
+        # 6.4.65 reuses the original occurrence when it creates ई from आ.
+        # That ई belongs to the यत् derivation, after the उपदेश substitution.
+        yat_substitutes = {
+            fact.bearer
+            for fact in state.designations
+            if fact.name == "आदेश" and fact.sutra == "6.4.65"
+        }
         endings = {
             group.ref: part[-1].ref
             for group in state.groups
@@ -42,6 +49,7 @@ class MinatiminotidingamLyapiCha(AdechaUpadesheShiti):
             and entry.base_index in ROOTS
             and (part := state.visible_varnas(group))
             and part[-1].sound in {"इ", "ई"}
+            and part[-1].ref not in yat_substitutes
         }
         if not endings:
             return ()

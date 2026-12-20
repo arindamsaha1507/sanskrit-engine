@@ -84,6 +84,7 @@ class AppTestCase(TestCase):
                 "तव्य stems",
                 "तव्यत् stems",
                 "अनीयर् stems",
+                "यत् stems",
             ],
         )
         self.assertFalse(app.metric)
